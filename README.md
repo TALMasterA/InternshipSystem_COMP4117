@@ -1,1 +1,1 @@
-# InternshipSystemScreenGen
+# COMP4117 Project
