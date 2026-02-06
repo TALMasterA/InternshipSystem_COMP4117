@@ -1,0 +1,2842 @@
+{
+  "version": "2.7",
+  "children": [
+    {
+      "type": "frame",
+      "id": "bi8Au",
+      "x": 0,
+      "y": 0,
+      "name": "Frame",
+      "clip": true,
+      "width": 800,
+      "height": 600,
+      "fill": "#FFFFFF",
+      "layout": "none"
+    },
+    {
+      "type": "frame",
+      "id": "jM0ZV",
+      "x": 0,
+      "y": 0,
+      "name": "1. Login Screen",
+      "width": 1024,
+      "height": 768,
+      "fill": "$color-background",
+      "children": [
+        {
+          "type": "frame",
+          "id": "8JWbS",
+          "name": "loginContent",
+          "width": "fill_container",
+          "height": "fill_container",
+          "layout": "vertical",
+          "gap": "$spacing-xl",
+          "justifyContent": "center",
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "frame",
+              "id": "5IS3D",
+              "name": "loginCard",
+              "width": 400,
+              "fill": "$color-background",
+              "cornerRadius": "$radius-lg",
+              "stroke": {
+                "thickness": 1,
+                "fill": "$color-border"
+              },
+              "layout": "vertical",
+              "gap": "$spacing-lg",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "kjsXF",
+                  "name": "headerSection",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": "$spacing-sm",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "zkUdY",
+                      "name": "titleText",
+                      "fill": "$color-foreground",
+                      "content": "Internship System",
+                      "fontFamily": "Inter",
+                      "fontSize": 24,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "text",
+                      "id": "Ewo46",
+                      "name": "subtitleText",
+                      "fill": "$color-foreground-secondary",
+                      "content": "HSWB3005 Summer Internship",
+                      "fontFamily": "Inter",
+                      "fontSize": 12,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "GaSLQ",
+                  "name": "formSection",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": "$spacing-md",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "JHr6I",
+                      "name": "emailLabel",
+                      "fill": "$color-foreground",
+                      "content": "Email Address",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "rectangle",
+                      "cornerRadius": "$radius-md",
+                      "id": "tXMEO",
+                      "name": "emailInput",
+                      "fill": "$color-background-secondary",
+                      "width": "fill_container",
+                      "height": 40,
+                      "stroke": {
+                        "thickness": 1,
+                        "fill": "$color-border"
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "id": "6Kir2",
+                      "name": "passwordLabel",
+                      "fill": "$color-foreground",
+                      "content": "Password",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "rectangle",
+                      "cornerRadius": "$radius-md",
+                      "id": "CuzbQ",
+                      "name": "passwordInput",
+                      "fill": "$color-background-secondary",
+                      "width": "fill_container",
+                      "height": 40,
+                      "stroke": {
+                        "thickness": 1,
+                        "fill": "$color-border"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "rectangle",
+                  "cornerRadius": "$radius-md",
+                  "id": "w1Eeh",
+                  "name": "loginBtn",
+                  "fill": "$color-primary",
+                  "width": "fill_container",
+                  "height": 44
+                },
+                {
+                  "type": "text",
+                  "id": "R3col",
+                  "name": "footerText",
+                  "fill": "$color-foreground-secondary",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Select your role (Student or Programme Office)",
+                  "textAlign": "center",
+                  "fontFamily": "Inter",
+                  "fontSize": 12,
+                  "fontWeight": "normal"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "iRBTC",
+      "x": 1100,
+      "y": 0,
+      "name": "2. Student Dashboard",
+      "width": 1024,
+      "height": 768,
+      "fill": "$color-background",
+      "children": [
+        {
+          "type": "frame",
+          "id": "0bdFE",
+          "name": "dashboardBody",
+          "width": "fill_container",
+          "height": "fill_container",
+          "layout": "vertical",
+          "gap": "$spacing-lg",
+          "children": [
+            {
+              "type": "frame",
+              "id": "1QpFU",
+              "name": "headerBar",
+              "width": "fill_container",
+              "stroke": {
+                "thickness": {
+                  "bottom": 1
+                },
+                "fill": "$color-border"
+              },
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "kUK1g",
+                  "name": "headerTitle",
+                  "fill": "$color-foreground",
+                  "content": "My Internship Submission",
+                  "fontFamily": "Inter",
+                  "fontSize": 20,
+                  "fontWeight": "600"
+                },
+                {
+                  "type": "text",
+                  "id": "iDTLn",
+                  "name": "userInfo",
+                  "fill": "$color-foreground-secondary",
+                  "content": "John Doe (S1234567)",
+                  "fontFamily": "Inter",
+                  "fontSize": 13,
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "ebb0r",
+              "name": "contentArea",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": "$spacing-md",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "dRdF2",
+                  "name": "statusCard",
+                  "width": "fill_container",
+                  "fill": "$color-primary-light",
+                  "cornerRadius": "$radius-lg",
+                  "stroke": {
+                    "thickness": 1,
+                    "fill": "$color-primary"
+                  },
+                  "layout": "vertical",
+                  "gap": "$spacing-md",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "eMMX8",
+                      "name": "statusLabel",
+                      "fill": "$color-primary",
+                      "content": "Current Status",
+                      "fontFamily": "Inter",
+                      "fontSize": 12,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "text",
+                      "id": "7pIzK",
+                      "name": "statusValue",
+                      "fill": "$color-primary",
+                      "content": "In Progress - Step 1 of 3",
+                      "fontFamily": "Inter",
+                      "fontSize": 16,
+                      "fontWeight": "600"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "mdL3W",
+                  "name": "progressSection",
+                  "layout": "vertical",
+                  "gap": "$spacing-md",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "MkecM",
+                      "name": "progressTitle",
+                      "fill": "$color-foreground",
+                      "content": "Form Progress",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Z6vHS",
+                      "name": "stepsContainer",
+                      "layout": "vertical",
+                      "gap": "$spacing-sm",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "nU0Hy",
+                          "name": "step1",
+                          "width": "fill_container",
+                          "gap": "$spacing-sm",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": "$radius-sm",
+                              "id": "Qt8PM",
+                              "name": "step1check",
+                              "fill": "$color-primary",
+                              "width": 24,
+                              "height": 24
+                            },
+                            {
+                              "type": "text",
+                              "id": "0N1RI",
+                              "name": "step1label",
+                              "fill": "$color-foreground",
+                              "content": "Step 1: Student Details",
+                              "fontFamily": "Inter",
+                              "fontSize": 13,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "OaXzU",
+                          "name": "step2",
+                          "width": "fill_container",
+                          "fill": "$color-background-secondary",
+                          "cornerRadius": "$radius-md",
+                          "gap": "$spacing-sm",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "id": "lry0M",
+                              "name": "step2indicator",
+                              "fill": "$color-primary",
+                              "width": 24,
+                              "height": 24
+                            },
+                            {
+                              "type": "text",
+                              "id": "0e9xS",
+                              "name": "step2label",
+                              "fill": "$color-foreground",
+                              "content": "Step 2: Internship Details (Current)",
+                              "fontFamily": "Inter",
+                              "fontSize": 13,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "Ej0JT",
+      "x": 1995,
+      "y": -490,
+      "name": "3. Form Step 1 - Student Details",
+      "enabled": false,
+      "width": 800,
+      "fill": "$color-background",
+      "children": [
+        {
+          "type": "frame",
+          "id": "arMmR",
+          "name": "step1Body",
+          "width": "fill_container",
+          "layout": "vertical",
+          "gap": "$spacing-lg",
+          "children": [
+            {
+              "type": "frame",
+              "id": "Uylkz",
+              "name": "step1Header",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": "$spacing-sm",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "st2zx",
+                  "name": "step1HeaderTitle",
+                  "fill": "$color-foreground",
+                  "content": "Student Details",
+                  "fontFamily": "Inter",
+                  "fontSize": 24,
+                  "fontWeight": "600"
+                },
+                {
+                  "type": "text",
+                  "id": "Y5mPV",
+                  "name": "step1HeaderSub",
+                  "fill": "$color-foreground-secondary",
+                  "content": "Step 1 of 3",
+                  "fontFamily": "Inter",
+                  "fontSize": 12,
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "Om2vk",
+              "name": "step1FormCard",
+              "width": "fill_container",
+              "fill": "$color-background-secondary",
+              "cornerRadius": "$radius-lg",
+              "stroke": {
+                "thickness": 1,
+                "fill": "$color-border"
+              },
+              "layout": "vertical",
+              "gap": "$spacing-md",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "B6Htd",
+                  "name": "fullNameFieldWrapper",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": "$spacing-xs",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "IVFnq",
+                      "name": "fullNameLabel",
+                      "fill": "$color-foreground",
+                      "content": "Full Name *",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "rectangle",
+                      "cornerRadius": "$radius-md",
+                      "id": "EUZCv",
+                      "name": "fullNameInput",
+                      "fill": "$color-background",
+                      "width": "fill_container",
+                      "height": 40,
+                      "stroke": {
+                        "thickness": 1,
+                        "fill": "$color-border"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "OQmwS",
+                  "name": "studentIDFieldWrapper",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": "$spacing-xs",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "7kL53",
+                      "name": "studentIDLabel",
+                      "fill": "$color-foreground",
+                      "content": "Student ID *",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "rectangle",
+                      "cornerRadius": "$radius-md",
+                      "id": "GTJ8x",
+                      "name": "studentIDInput",
+                      "fill": "$color-background",
+                      "width": "fill_container",
+                      "height": 40,
+                      "stroke": {
+                        "thickness": 1,
+                        "fill": "$color-border"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "CYvMx",
+                  "name": "programmeFieldWrapper",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": "$spacing-xs",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "EPYYB",
+                      "name": "programmeLabel",
+                      "fill": "$color-foreground",
+                      "content": "Programme & Concentration *",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "rectangle",
+                      "cornerRadius": "$radius-md",
+                      "id": "Gg9gU",
+                      "name": "programmeSelect",
+                      "fill": "$color-background",
+                      "width": "fill_container",
+                      "height": 40,
+                      "stroke": {
+                        "thickness": 1,
+                        "fill": "$color-border"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "uUpHu",
+              "name": "formActions",
+              "width": "fill_container",
+              "gap": "$spacing-md",
+              "justifyContent": "end",
+              "children": [
+                {
+                  "type": "rectangle",
+                  "cornerRadius": "$radius-md",
+                  "id": "uliZw",
+                  "name": "nextBtn",
+                  "fill": "$color-primary",
+                  "width": 120,
+                  "height": 40
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "34xK0",
+      "x": 3118,
+      "y": -630,
+      "name": "4. Form Step 2 - Internship Details",
+      "enabled": false,
+      "width": 800,
+      "fill": "$color-background",
+      "children": [
+        {
+          "type": "frame",
+          "id": "ifEbM",
+          "name": "step2Body",
+          "width": "fill_container",
+          "layout": "vertical",
+          "gap": "$spacing-lg",
+          "children": [
+            {
+              "type": "frame",
+              "id": "M2B9B",
+              "name": "step2Header",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": "$spacing-sm",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "rxPn2",
+                  "name": "step2HeaderTitle",
+                  "fill": "$color-foreground",
+                  "content": "Internship Details",
+                  "fontFamily": "Inter",
+                  "fontSize": 24,
+                  "fontWeight": "600"
+                },
+                {
+                  "type": "text",
+                  "id": "Mkh7C",
+                  "name": "step2HeaderSub",
+                  "fill": "$color-foreground-secondary",
+                  "content": "Step 2 of 3",
+                  "fontFamily": "Inter",
+                  "fontSize": 12,
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "kMukf",
+              "name": "step2FormCard",
+              "width": "fill_container",
+              "fill": "$color-background-secondary",
+              "cornerRadius": "$radius-lg",
+              "stroke": {
+                "thickness": 1,
+                "fill": "$color-border"
+              },
+              "layout": "vertical",
+              "gap": "$spacing-md",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "xyaig",
+                  "name": "orgNameField",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": "$spacing-xs",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "9eV8S",
+                      "name": "orgNameLabel",
+                      "fill": "$color-foreground",
+                      "content": "Organization Name *",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "rectangle",
+                      "cornerRadius": "$radius-md",
+                      "id": "n0a3c",
+                      "name": "orgNameInput",
+                      "fill": "$color-background",
+                      "width": "fill_container",
+                      "height": 40,
+                      "stroke": {
+                        "thickness": 1,
+                        "fill": "$color-border"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "tCYlS",
+                  "name": "positionField",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": "$spacing-xs",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "6LJs3",
+                      "name": "positionLabel",
+                      "fill": "$color-foreground",
+                      "content": "Position Title *",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "rectangle",
+                      "cornerRadius": "$radius-md",
+                      "id": "WI3cp",
+                      "name": "positionInput",
+                      "fill": "$color-background",
+                      "width": "fill_container",
+                      "height": 40,
+                      "stroke": {
+                        "thickness": 1,
+                        "fill": "$color-border"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "TooW0",
+                  "name": "durationRow",
+                  "width": "fill_container",
+                  "gap": "$spacing-md",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "P7RQ9",
+                      "name": "durationField",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": "$spacing-xs",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "PP6MG",
+                          "name": "durationLabel",
+                          "fill": "$color-foreground",
+                          "content": "Internship Duration *",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "500"
+                        },
+                        {
+                          "type": "rectangle",
+                          "cornerRadius": "$radius-md",
+                          "id": "TIJTS",
+                          "name": "durationInput",
+                          "fill": "$color-background",
+                          "width": "fill_container",
+                          "height": 40,
+                          "stroke": {
+                            "thickness": 1,
+                            "fill": "$color-border"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Qsjup",
+                      "name": "hoursField",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": "$spacing-xs",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "RUL3G",
+                          "name": "hoursLabel",
+                          "fill": "$color-foreground",
+                          "content": "Hours/Week *",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "500"
+                        },
+                        {
+                          "type": "rectangle",
+                          "cornerRadius": "$radius-md",
+                          "id": "7Pqfc",
+                          "name": "hoursInput",
+                          "fill": "$color-background",
+                          "width": "fill_container",
+                          "height": 40,
+                          "stroke": {
+                            "thickness": 1,
+                            "fill": "$color-border"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "zjGNd",
+                  "name": "websiteField",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": "$spacing-xs",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "CAT3U",
+                      "name": "websiteLabel",
+                      "fill": "$color-foreground",
+                      "content": "Organization Website",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "rectangle",
+                      "cornerRadius": "$radius-md",
+                      "id": "Wnw6C",
+                      "name": "websiteInput",
+                      "fill": "$color-background",
+                      "width": "fill_container",
+                      "height": 40,
+                      "stroke": {
+                        "thickness": 1,
+                        "fill": "$color-border"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "bOQs0",
+                  "name": "supervisorField",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": "$spacing-xs",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "Vvdhd",
+                      "name": "supervisorLabel",
+                      "fill": "$color-foreground",
+                      "content": "Supervisor Name *",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "rectangle",
+                      "cornerRadius": "$radius-md",
+                      "id": "DDx9r",
+                      "name": "supervisorInput",
+                      "fill": "$color-background",
+                      "width": "fill_container",
+                      "height": 40,
+                      "stroke": {
+                        "thickness": 1,
+                        "fill": "$color-border"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "u0VfO",
+                  "name": "supervisorContactRow",
+                  "width": "fill_container",
+                  "gap": "$spacing-md",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "OszrA",
+                      "name": "supervisorEmailField",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": "$spacing-xs",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "kVhVF",
+                          "name": "supervisorEmailLabel",
+                          "fill": "$color-foreground",
+                          "content": "Email",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "500"
+                        },
+                        {
+                          "type": "rectangle",
+                          "cornerRadius": "$radius-md",
+                          "id": "xaQB4",
+                          "name": "supervisorEmailInput",
+                          "fill": "$color-background",
+                          "width": "fill_container",
+                          "height": 40,
+                          "stroke": {
+                            "thickness": 1,
+                            "fill": "$color-border"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "7YaQA",
+                      "name": "supervisorPhoneField",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": "$spacing-xs",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "JM6dQ",
+                          "name": "supervisorPhoneLabel",
+                          "fill": "$color-foreground",
+                          "content": "Phone",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "500"
+                        },
+                        {
+                          "type": "rectangle",
+                          "cornerRadius": "$radius-md",
+                          "id": "GVanx",
+                          "name": "supervisorPhoneInput",
+                          "fill": "$color-background",
+                          "width": "fill_container",
+                          "height": 40,
+                          "stroke": {
+                            "thickness": 1,
+                            "fill": "$color-border"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "qZ8ml",
+                  "name": "docUploadField",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": "$spacing-xs",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "SjhDP",
+                      "name": "docUploadLabel",
+                      "fill": "$color-foreground",
+                      "content": "Supporting Documents (e.g., Job Advertisement)",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "rectangle",
+                      "cornerRadius": "$radius-md",
+                      "id": "ESCaQ",
+                      "name": "docUploadBox",
+                      "fill": "$color-background",
+                      "width": "fill_container",
+                      "height": 80,
+                      "stroke": {
+                        "thickness": 2,
+                        "fill": "$color-border"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "iFO0v",
+              "name": "step2Actions",
+              "width": "fill_container",
+              "gap": "$spacing-md",
+              "justifyContent": "space_between",
+              "children": [
+                {
+                  "type": "rectangle",
+                  "cornerRadius": "$radius-md",
+                  "id": "o0sqY",
+                  "name": "backBtn",
+                  "fill": "$color-background-secondary",
+                  "width": 120,
+                  "height": 40,
+                  "stroke": {
+                    "thickness": 1,
+                    "fill": "$color-border"
+                  }
+                },
+                {
+                  "type": "rectangle",
+                  "cornerRadius": "$radius-md",
+                  "id": "Svrvs",
+                  "name": "step2NextBtn",
+                  "fill": "$color-primary",
+                  "width": 120,
+                  "height": 40
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "Fn52M",
+      "x": 4300,
+      "y": -402,
+      "name": "5. Form Step 3 - Declaration",
+      "enabled": false,
+      "width": 800,
+      "fill": "$color-background",
+      "children": [
+        {
+          "type": "frame",
+          "id": "Qtngf",
+          "name": "step3Body",
+          "width": "fill_container",
+          "layout": "vertical",
+          "gap": "$spacing-lg",
+          "children": [
+            {
+              "type": "frame",
+              "id": "OipBG",
+              "name": "step3Header",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": "$spacing-sm",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "RPrIT",
+                  "name": "step3HeaderTitle",
+                  "fill": "$color-foreground",
+                  "content": "Academic Alignment & Declaration",
+                  "fontFamily": "Inter",
+                  "fontSize": 24,
+                  "fontWeight": "600"
+                },
+                {
+                  "type": "text",
+                  "id": "MWjLg",
+                  "name": "step3HeaderSub",
+                  "fill": "$color-foreground-secondary",
+                  "content": "Step 3 of 3",
+                  "fontFamily": "Inter",
+                  "fontSize": 12,
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "qfeM2",
+              "name": "step3FormCard",
+              "width": "fill_container",
+              "fill": "$color-background-secondary",
+              "cornerRadius": "$radius-lg",
+              "stroke": {
+                "thickness": 1,
+                "fill": "$color-border"
+              },
+              "layout": "vertical",
+              "gap": "$spacing-md",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "ce8Hm",
+                  "name": "alignmentField",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": "$spacing-xs",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "rWjjC",
+                      "name": "alignmentLabel",
+                      "fill": "$color-foreground",
+                      "content": "Internship Description & Alignment with Programme (Max 300 words) *",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "rectangle",
+                      "cornerRadius": "$radius-md",
+                      "id": "vxtAv",
+                      "name": "alignmentTextarea",
+                      "fill": "$color-background",
+                      "width": "fill_container",
+                      "height": 120,
+                      "stroke": {
+                        "thickness": 1,
+                        "fill": "$color-border"
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "id": "8jGKT",
+                      "name": "charCounterText",
+                      "fill": "$color-foreground-secondary",
+                      "content": "0 / 300 characters",
+                      "fontFamily": "Inter",
+                      "fontSize": 11,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "YQ9lT",
+                  "name": "declarationSection",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": "$spacing-md",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "9eIWg",
+                      "name": "declarationTitle",
+                      "fill": "$color-foreground",
+                      "content": "Declarations",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "YqXCq",
+                      "name": "declaration1",
+                      "width": "fill_container",
+                      "gap": "$spacing-md",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "cornerRadius": "$radius-sm",
+                          "id": "HZByF",
+                          "name": "checkbox1",
+                          "fill": "$color-background",
+                          "width": 20,
+                          "height": 20,
+                          "stroke": {
+                            "thickness": 1,
+                            "fill": "$color-border"
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "id": "hT6Qs",
+                          "name": "decl1Text",
+                          "fill": "$color-foreground",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "I confirm that I have not yet started this internship and will only begin after receiving final approval from the Programme Office.",
+                          "fontFamily": "Inter",
+                          "fontSize": 12,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "pHBNE",
+                      "name": "declaration2",
+                      "width": "fill_container",
+                      "gap": "$spacing-md",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "cornerRadius": "$radius-sm",
+                          "id": "ErS1h",
+                          "name": "checkbox2",
+                          "fill": "$color-background",
+                          "width": 20,
+                          "height": 20,
+                          "stroke": {
+                            "thickness": 1,
+                            "fill": "$color-border"
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "id": "QIG8V",
+                          "name": "decl2Text",
+                          "fill": "$color-foreground",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "I understand that failure to comply with submission guidelines may result in no academic credit.",
+                          "fontFamily": "Inter",
+                          "fontSize": 12,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "TDdiM",
+              "name": "step3Actions",
+              "width": "fill_container",
+              "gap": "$spacing-md",
+              "justifyContent": "space_between",
+              "children": [
+                {
+                  "type": "rectangle",
+                  "cornerRadius": "$radius-md",
+                  "id": "r6fjn",
+                  "name": "step3BackBtn",
+                  "fill": "$color-background-secondary",
+                  "width": 120,
+                  "height": 40,
+                  "stroke": {
+                    "thickness": 1,
+                    "fill": "$color-border"
+                  }
+                },
+                {
+                  "type": "rectangle",
+                  "cornerRadius": "$radius-md",
+                  "id": "xWy2B",
+                  "name": "submitBtn",
+                  "fill": "$color-success",
+                  "width": 120,
+                  "height": 40
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "8juK6",
+      "x": 0,
+      "y": 900,
+      "name": "6. PO Review Dashboard",
+      "width": 1200,
+      "height": 768,
+      "fill": "$color-background",
+      "children": [
+        {
+          "type": "frame",
+          "id": "0WgVd",
+          "name": "poDashboardBody",
+          "width": "fill_container",
+          "height": "fill_container",
+          "layout": "vertical",
+          "gap": "$spacing-lg",
+          "children": [
+            {
+              "type": "frame",
+              "id": "otUJ7",
+              "name": "poDashHeader",
+              "width": "fill_container",
+              "stroke": {
+                "thickness": {
+                  "bottom": 1
+                },
+                "fill": "$color-border"
+              },
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "N2bNc",
+                  "name": "poDashTitle",
+                  "fill": "$color-foreground",
+                  "content": "Internship Submissions - Review Queue",
+                  "fontFamily": "Inter",
+                  "fontSize": 20,
+                  "fontWeight": "600"
+                },
+                {
+                  "type": "text",
+                  "id": "3mz31",
+                  "name": "poUserInfo",
+                  "fill": "$color-foreground-secondary",
+                  "content": "Programme Office",
+                  "fontFamily": "Inter",
+                  "fontSize": 13,
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "Blcwk",
+              "name": "poFiltersSection",
+              "width": "fill_container",
+              "gap": "$spacing-md",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "vHMuX",
+                  "name": "filterLabel",
+                  "fill": "$color-foreground",
+                  "content": "Filter:",
+                  "fontFamily": "Inter",
+                  "fontSize": 12,
+                  "fontWeight": "500"
+                },
+                {
+                  "type": "rectangle",
+                  "cornerRadius": "$radius-md",
+                  "id": "x8RR3",
+                  "name": "statusFilterBtn",
+                  "fill": "$color-background",
+                  "width": 120,
+                  "height": 36,
+                  "stroke": {
+                    "thickness": 1,
+                    "fill": "$color-border"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "WKCoj",
+              "name": "poTableContainer",
+              "width": "fill_container",
+              "fill": "$color-background",
+              "cornerRadius": "$radius-lg",
+              "stroke": {
+                "thickness": 1,
+                "fill": "$color-border"
+              },
+              "layout": "vertical",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "JU4Ry",
+                  "name": "tableHeader",
+                  "width": "fill_container",
+                  "height": 48,
+                  "fill": "$color-background-secondary",
+                  "stroke": {
+                    "thickness": {
+                      "bottom": 1
+                    },
+                    "fill": "$color-border"
+                  },
+                  "gap": "$spacing-md",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "ioaZd",
+                      "name": "headerCol1",
+                      "width": 200,
+                      "layout": "vertical",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "tQ7fR",
+                          "name": "headerCol1Text",
+                          "fill": "$color-foreground",
+                          "content": "Student",
+                          "fontFamily": "Inter",
+                          "fontSize": 12,
+                          "fontWeight": "600"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "s1sry",
+                      "name": "headerCol2",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "rG3hm",
+                          "name": "headerCol2Text",
+                          "fill": "$color-foreground",
+                          "content": "Organization / Position",
+                          "fontFamily": "Inter",
+                          "fontSize": 12,
+                          "fontWeight": "600"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "1B4rq",
+                      "name": "headerCol3",
+                      "width": 120,
+                      "layout": "vertical",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "DFZEl",
+                          "name": "headerCol3Text",
+                          "fill": "$color-foreground",
+                          "content": "Status",
+                          "fontFamily": "Inter",
+                          "fontSize": 12,
+                          "fontWeight": "600"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "F6EIU",
+                      "name": "headerCol4",
+                      "width": 100,
+                      "layout": "vertical",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "ZHfEz",
+                          "name": "headerCol4Text",
+                          "fill": "$color-foreground",
+                          "content": "Action",
+                          "fontFamily": "Inter",
+                          "fontSize": 12,
+                          "fontWeight": "600"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "gZWVc",
+                  "name": "tableRow1",
+                  "width": "fill_container",
+                  "height": 56,
+                  "stroke": {
+                    "thickness": {
+                      "bottom": 1
+                    },
+                    "fill": "$color-border"
+                  },
+                  "gap": "$spacing-md",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "WkrCo",
+                      "name": "row1Col1",
+                      "width": 200,
+                      "layout": "vertical",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "9g9fH",
+                          "name": "row1Col1Text",
+                          "fill": "$color-foreground",
+                          "content": "John Doe",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "XNWRL",
+                      "name": "row1Col2",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "xAL1l",
+                          "name": "row1Col2Text",
+                          "fill": "$color-foreground",
+                          "content": "Tech Corp / Software Engineer",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "v7Rjr",
+                      "name": "row1Col3",
+                      "width": 120,
+                      "layout": "vertical",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "cornerRadius": "$radius-md",
+                          "id": "Lumqh",
+                          "name": "row1StatusBadge",
+                          "fill": "$color-warning-light",
+                          "width": 0,
+                          "height": 24
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "fJ883",
+                      "name": "row1Col4",
+                      "width": 100,
+                      "layout": "vertical",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "cornerRadius": "$radius-md",
+                          "id": "LsI8l",
+                          "name": "reviewBtn",
+                          "fill": "$color-primary",
+                          "width": "fill_container",
+                          "height": 32
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "KYjtD",
+      "x": 1300,
+      "y": 900,
+      "name": "7. PO Review Details",
+      "width": 1000,
+      "height": 900,
+      "fill": "$color-background",
+      "children": [
+        {
+          "type": "frame",
+          "id": "BpVm2",
+          "name": "reviewDetailBody",
+          "width": "fill_container",
+          "height": "fill_container",
+          "layout": "vertical",
+          "gap": "$spacing-lg",
+          "children": [
+            {
+              "type": "frame",
+              "id": "sntje",
+              "name": "reviewDetailHeader",
+              "width": "fill_container",
+              "stroke": {
+                "thickness": {
+                  "bottom": 1
+                },
+                "fill": "$color-border"
+              },
+              "gap": "$spacing-md",
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "AN1FB",
+                  "name": "reviewDetailTitle",
+                  "fill": "$color-foreground",
+                  "content": "Review: John Doe - Tech Corp",
+                  "fontFamily": "Inter",
+                  "fontSize": 18,
+                  "fontWeight": "600"
+                },
+                {
+                  "type": "text",
+                  "id": "Pc0lP",
+                  "name": "backLink",
+                  "fill": "$color-primary",
+                  "content": "← Back to Queue",
+                  "fontFamily": "Inter",
+                  "fontSize": 12,
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "E91VI",
+              "name": "reviewContent",
+              "width": "fill_container",
+              "gap": "$spacing-lg",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "eK0Ks",
+                  "name": "reviewMainCol",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": "$spacing-lg",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "JIcGq",
+                      "name": "validationSection",
+                      "width": "fill_container",
+                      "fill": "$color-background-secondary",
+                      "cornerRadius": "$radius-lg",
+                      "stroke": {
+                        "thickness": 1,
+                        "fill": "$color-border"
+                      },
+                      "layout": "vertical",
+                      "gap": "$spacing-md",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "PTyZt",
+                          "name": "validationTitle",
+                          "fill": "$color-foreground",
+                          "content": "Validation Checklist",
+                          "fontFamily": "Inter",
+                          "fontSize": 14,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "lmKiz",
+                          "name": "validationItem1",
+                          "width": "fill_container",
+                          "gap": "$spacing-md",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "id": "RmTqa",
+                              "name": "checkIcon1",
+                              "fill": "$color-success",
+                              "width": 20,
+                              "height": 20
+                            },
+                            {
+                              "type": "text",
+                              "id": "L5s3t",
+                              "name": "validationItemText1",
+                              "fill": "$color-foreground",
+                              "content": "Internship aligns with HSWB3005 objectives",
+                              "fontFamily": "Inter",
+                              "fontSize": 12,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Hbih7",
+                          "name": "validationItem2",
+                          "width": "fill_container",
+                          "gap": "$spacing-md",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "id": "xPX3u",
+                              "name": "checkIcon2",
+                              "fill": "$color-success",
+                              "width": 20,
+                              "height": 20
+                            },
+                            {
+                              "type": "text",
+                              "id": "5PlQX",
+                              "name": "validationItemText2",
+                              "fill": "$color-foreground",
+                              "content": "Sufficient detail for academic assessment",
+                              "fontFamily": "Inter",
+                              "fontSize": 12,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "T1uKd",
+                          "name": "validationItem3",
+                          "width": "fill_container",
+                          "gap": "$spacing-md",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "id": "iCpdB",
+                              "name": "checkIcon3",
+                              "fill": "$color-success",
+                              "width": 20,
+                              "height": 20
+                            },
+                            {
+                              "type": "text",
+                              "id": "C0vNo",
+                              "name": "validationItemText3",
+                              "fill": "$color-foreground",
+                              "content": "Start date confirmed - not started yet",
+                              "fontFamily": "Inter",
+                              "fontSize": 12,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "3HDcL",
+                      "name": "submissionInfoSection",
+                      "width": "fill_container",
+                      "fill": "$color-background-secondary",
+                      "cornerRadius": "$radius-lg",
+                      "stroke": {
+                        "thickness": 1,
+                        "fill": "$color-border"
+                      },
+                      "layout": "vertical",
+                      "gap": "$spacing-md",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "uoaBR",
+                          "name": "submissionInfoTitle",
+                          "fill": "$color-foreground",
+                          "content": "Submission Information",
+                          "fontFamily": "Inter",
+                          "fontSize": 14,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "2thXA",
+                          "name": "infoRow1",
+                          "width": "fill_container",
+                          "gap": "$spacing-xl",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "pPhmn",
+                              "name": "infoField1",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": "$spacing-xs",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "lUG1O",
+                                  "name": "infoLabel1",
+                                  "fill": "$color-foreground-secondary",
+                                  "content": "Student",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 11,
+                                  "fontWeight": "500"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "1C6IH",
+                                  "name": "infoValue1",
+                                  "fill": "$color-foreground",
+                                  "content": "John Doe (S1234567)",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 13,
+                                  "fontWeight": "600"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "iwRcy",
+                              "name": "infoField2",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": "$spacing-xs",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "h6On9",
+                                  "name": "infoLabel2",
+                                  "fill": "$color-foreground-secondary",
+                                  "content": "Organization",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 11,
+                                  "fontWeight": "500"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "Ul9bi",
+                                  "name": "infoValue2",
+                                  "fill": "$color-foreground",
+                                  "content": "Tech Corp Ltd",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 13,
+                                  "fontWeight": "600"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "XGM6b",
+                          "name": "infoRow2",
+                          "width": "fill_container",
+                          "gap": "$spacing-xl",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "o2HRp",
+                              "name": "infoField3",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": "$spacing-xs",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "Z9xl0",
+                                  "name": "infoLabel3",
+                                  "fill": "$color-foreground-secondary",
+                                  "content": "Position",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 11,
+                                  "fontWeight": "500"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "AmguI",
+                                  "name": "infoValue3",
+                                  "fill": "$color-foreground",
+                                  "content": "Software Engineer Intern",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 13,
+                                  "fontWeight": "600"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "9GFG8",
+                              "name": "infoField4",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": "$spacing-xs",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "vnIJJ",
+                                  "name": "infoLabel4",
+                                  "fill": "$color-foreground-secondary",
+                                  "content": "Duration",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 11,
+                                  "fontWeight": "500"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "HmYdS",
+                                  "name": "infoValue4",
+                                  "fill": "$color-foreground",
+                                  "content": "June - August 2024",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 13,
+                                  "fontWeight": "600"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "mTVh9",
+                      "name": "feedbackSection",
+                      "width": "fill_container",
+                      "fill": "$color-background-secondary",
+                      "cornerRadius": "$radius-lg",
+                      "stroke": {
+                        "thickness": 1,
+                        "fill": "$color-border"
+                      },
+                      "layout": "vertical",
+                      "gap": "$spacing-md",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "O1f7C",
+                          "name": "feedbackLabel",
+                          "fill": "$color-foreground",
+                          "content": "PO Feedback (if rejecting)",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "500"
+                        },
+                        {
+                          "type": "rectangle",
+                          "cornerRadius": "$radius-md",
+                          "id": "VSDbK",
+                          "name": "feedbackTextarea",
+                          "fill": "$color-background",
+                          "width": "fill_container",
+                          "height": 80,
+                          "stroke": {
+                            "thickness": 1,
+                            "fill": "$color-border"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "mMvFN",
+                      "name": "decisionSection",
+                      "width": "fill_container",
+                      "gap": "$spacing-md",
+                      "justifyContent": "end",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "cornerRadius": "$radius-md",
+                          "id": "rk8Xw",
+                          "name": "rejectDecisionBtn",
+                          "fill": "$color-error-light",
+                          "width": 140,
+                          "height": 44,
+                          "stroke": {
+                            "thickness": 1,
+                            "fill": "$color-error"
+                          }
+                        },
+                        {
+                          "type": "rectangle",
+                          "cornerRadius": "$radius-md",
+                          "id": "iDd14",
+                          "name": "approveDecisionBtn",
+                          "fill": "$color-success",
+                          "width": 140,
+                          "height": 44
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "HGn1R",
+      "x": 2888,
+      "y": 2285,
+      "name": "8. Approval Decision",
+      "width": 900,
+      "height": 700,
+      "fill": "$color-background"
+    },
+    {
+      "type": "frame",
+      "id": "ieqRP",
+      "x": 4000,
+      "y": 900,
+      "name": "8. Approval Decision",
+      "width": 900,
+      "height": 700,
+      "fill": "$color-background",
+      "children": [
+        {
+          "type": "frame",
+          "id": "BiRoX",
+          "name": "approvalBody",
+          "width": "fill_container",
+          "height": "fill_container",
+          "layout": "vertical",
+          "gap": "$spacing-lg",
+          "justifyContent": "center",
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "rectangle",
+              "id": "eGneA",
+              "name": "successIcon",
+              "fill": "$color-success",
+              "width": 80,
+              "height": 80
+            },
+            {
+              "type": "text",
+              "id": "CbqM8",
+              "name": "confirmTitle",
+              "fill": "$color-foreground",
+              "content": "Decision Confirmed",
+              "fontFamily": "Inter",
+              "fontSize": 24,
+              "fontWeight": "600"
+            },
+            {
+              "type": "text",
+              "id": "6FyFi",
+              "name": "confirmDesc",
+              "fill": "$color-foreground-secondary",
+              "textGrowth": "fixed-width",
+              "width": 600,
+              "content": "Approval has been processed. The student will receive an email notification.",
+              "textAlign": "center",
+              "fontFamily": "Inter",
+              "fontSize": 14,
+              "fontWeight": "normal"
+            },
+            {
+              "type": "frame",
+              "id": "93oMM",
+              "name": "statusInfoCard",
+              "width": 500,
+              "fill": "$color-primary-light",
+              "cornerRadius": "$radius-lg",
+              "stroke": {
+                "thickness": 1,
+                "fill": "$color-primary"
+              },
+              "layout": "vertical",
+              "gap": "$spacing-md",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "AXcbt",
+                  "name": "nextStepLabel",
+                  "fill": "$color-primary",
+                  "content": "Next Step",
+                  "fontFamily": "Inter",
+                  "fontSize": 13,
+                  "fontWeight": "600"
+                },
+                {
+                  "type": "text",
+                  "id": "rn3OR",
+                  "name": "nextStepDesc",
+                  "fill": "$color-primary",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Phase 2: Final Approval - Student must submit signed agreement",
+                  "fontFamily": "Inter",
+                  "fontSize": 13,
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "rectangle",
+              "cornerRadius": "$radius-lg",
+              "id": "ZhWcz",
+              "name": "doneBtn",
+              "fill": "$color-primary",
+              "width": 200,
+              "height": 44
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "iLA44",
+      "x": 2830,
+      "y": 323,
+      "name": "3. Internship Information Submission Form",
+      "width": 900,
+      "fill": "$color-background",
+      "children": [
+        {
+          "type": "frame",
+          "id": "C8xN3",
+          "name": "formContainer",
+          "width": "fill_container",
+          "layout": "vertical",
+          "gap": "$spacing-lg",
+          "children": [
+            {
+              "type": "frame",
+              "id": "lokGV",
+              "name": "formHeader",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": "$spacing-sm",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "nydch",
+                  "name": "formHeaderTitle",
+                  "fill": "$color-foreground",
+                  "content": "Internship Information Submission",
+                  "fontFamily": "Inter",
+                  "fontSize": 28,
+                  "fontWeight": "600"
+                },
+                {
+                  "type": "text",
+                  "id": "ssUQU",
+                  "name": "formHeaderDesc",
+                  "fill": "$color-foreground-secondary",
+                  "content": "HSWB3005 Summer Internship - Complete all required fields below",
+                  "fontFamily": "Inter",
+                  "fontSize": 14,
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "72uNG",
+              "name": "section1Header",
+              "width": "fill_container",
+              "stroke": {
+                "thickness": {
+                  "bottom": 2
+                },
+                "fill": "$color-border"
+              },
+              "children": [
+                {
+                  "type": "text",
+                  "id": "vshtN",
+                  "name": "section1Title",
+                  "fill": "$color-foreground",
+                  "content": "Student Details",
+                  "fontFamily": "Inter",
+                  "fontSize": 16,
+                  "fontWeight": "600"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "I1atL",
+              "name": "section1Content",
+              "width": "fill_container",
+              "fill": "$color-background-secondary",
+              "cornerRadius": "$radius-lg",
+              "layout": "vertical",
+              "gap": "$spacing-md",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "z8hLp",
+                  "name": "fullNameField",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": "$spacing-xs",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "1iWK8",
+                      "name": "fullNameLabel",
+                      "fill": "$color-foreground",
+                      "content": "Full Name *",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "rectangle",
+                      "cornerRadius": "$radius-md",
+                      "id": "wC4Ey",
+                      "name": "fullNameInput",
+                      "fill": "$color-background",
+                      "width": "fill_container",
+                      "height": 40,
+                      "stroke": {
+                        "thickness": 1,
+                        "fill": "$color-border"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "QT3LY",
+                  "name": "studentIDField",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": "$spacing-xs",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "7x178",
+                      "name": "studentIDLabel",
+                      "fill": "$color-foreground",
+                      "content": "Student ID *",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "rectangle",
+                      "cornerRadius": "$radius-md",
+                      "id": "yCTqk",
+                      "name": "studentIDInput",
+                      "fill": "$color-background",
+                      "width": "fill_container",
+                      "height": 40,
+                      "stroke": {
+                        "thickness": 1,
+                        "fill": "$color-border"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "L7jWl",
+                  "name": "programmeField",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": "$spacing-xs",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "tOenk",
+                      "name": "programmeLabel",
+                      "fill": "$color-foreground",
+                      "content": "Programme & Concentration *",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "rectangle",
+                      "cornerRadius": "$radius-md",
+                      "id": "9JqUJ",
+                      "name": "programmeSelect",
+                      "fill": "$color-background",
+                      "width": "fill_container",
+                      "height": 40,
+                      "stroke": {
+                        "thickness": 1,
+                        "fill": "$color-border"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "0Vpdy",
+              "name": "section2Header",
+              "width": "fill_container",
+              "stroke": {
+                "thickness": {
+                  "bottom": 2
+                },
+                "fill": "$color-border"
+              },
+              "children": [
+                {
+                  "type": "text",
+                  "id": "RkXBA",
+                  "name": "section2Title",
+                  "fill": "$color-foreground",
+                  "content": "Internship Details",
+                  "fontFamily": "Inter",
+                  "fontSize": 16,
+                  "fontWeight": "600"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "qUy1J",
+              "name": "section2Content",
+              "width": "fill_container",
+              "fill": "$color-background-secondary",
+              "cornerRadius": "$radius-lg",
+              "layout": "vertical",
+              "gap": "$spacing-md",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "i7kpa",
+                  "name": "orgNameField",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": "$spacing-xs",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "DFw7F",
+                      "name": "orgNameLabel",
+                      "fill": "$color-foreground",
+                      "content": "Organization Name *",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "rectangle",
+                      "cornerRadius": "$radius-md",
+                      "id": "mRDMv",
+                      "name": "orgNameInput",
+                      "fill": "$color-background",
+                      "width": "fill_container",
+                      "height": 40,
+                      "stroke": {
+                        "thickness": 1,
+                        "fill": "$color-border"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Q9fEd",
+                  "name": "positionField",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": "$spacing-xs",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "oQA3N",
+                      "name": "positionLabel",
+                      "fill": "$color-foreground",
+                      "content": "Position Title *",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "rectangle",
+                      "cornerRadius": "$radius-md",
+                      "id": "OQok9",
+                      "name": "positionInput",
+                      "fill": "$color-background",
+                      "width": "fill_container",
+                      "height": 40,
+                      "stroke": {
+                        "thickness": 1,
+                        "fill": "$color-border"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "bYoRI",
+                  "name": "durationRow",
+                  "width": "fill_container",
+                  "gap": "$spacing-md",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "AlQV6",
+                      "name": "durationField",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": "$spacing-xs",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "RRjfR",
+                          "name": "durationLabel",
+                          "fill": "$color-foreground",
+                          "content": "Internship Duration (From - To) *",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "500"
+                        },
+                        {
+                          "type": "rectangle",
+                          "cornerRadius": "$radius-md",
+                          "id": "YmiOe",
+                          "name": "durationInput",
+                          "fill": "$color-background",
+                          "width": "fill_container",
+                          "height": 40,
+                          "stroke": {
+                            "thickness": 1,
+                            "fill": "$color-border"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "2jPeJ",
+                      "name": "hoursField",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": "$spacing-xs",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "kzftB",
+                          "name": "hoursLabel",
+                          "fill": "$color-foreground",
+                          "content": "Hours per Week *",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "500"
+                        },
+                        {
+                          "type": "rectangle",
+                          "cornerRadius": "$radius-md",
+                          "id": "4sT9j",
+                          "name": "hoursInput",
+                          "fill": "$color-background",
+                          "width": "fill_container",
+                          "height": 40,
+                          "stroke": {
+                            "thickness": 1,
+                            "fill": "$color-border"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "R2T5Q",
+                  "name": "websiteField",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": "$spacing-xs",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "kkqQt",
+                      "name": "websiteLabel",
+                      "fill": "$color-foreground",
+                      "content": "Organization Website",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "rectangle",
+                      "cornerRadius": "$radius-md",
+                      "id": "5aSRG",
+                      "name": "websiteInput",
+                      "fill": "$color-background",
+                      "width": "fill_container",
+                      "height": 40,
+                      "stroke": {
+                        "thickness": 1,
+                        "fill": "$color-border"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "aDPR8",
+                  "name": "supervisorField",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": "$spacing-xs",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "wOckY",
+                      "name": "supervisorLabel",
+                      "fill": "$color-foreground",
+                      "content": "Supervisor Name (Q9) *",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "rectangle",
+                      "cornerRadius": "$radius-md",
+                      "id": "5MYww",
+                      "name": "supervisorInput",
+                      "fill": "$color-background",
+                      "width": "fill_container",
+                      "height": 40,
+                      "stroke": {
+                        "thickness": 1,
+                        "fill": "$color-border"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "tCTmz",
+                  "name": "supervisorContactRow",
+                  "width": "fill_container",
+                  "gap": "$spacing-md",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "F7ToK",
+                      "name": "supervisorEmailField",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": "$spacing-xs",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "7tHZb",
+                          "name": "supervisorEmailLabel",
+                          "fill": "$color-foreground",
+                          "content": "Email *",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "500"
+                        },
+                        {
+                          "type": "rectangle",
+                          "cornerRadius": "$radius-md",
+                          "id": "BrGRw",
+                          "name": "supervisorEmailInput",
+                          "fill": "$color-background",
+                          "width": "fill_container",
+                          "height": 40,
+                          "stroke": {
+                            "thickness": 1,
+                            "fill": "$color-border"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "t5noU",
+                      "name": "supervisorPhoneField",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": "$spacing-xs",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "vK9cK",
+                          "name": "supervisorPhoneLabel",
+                          "fill": "$color-foreground",
+                          "content": "Phone *",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "500"
+                        },
+                        {
+                          "type": "rectangle",
+                          "cornerRadius": "$radius-md",
+                          "id": "MJLOY",
+                          "name": "supervisorPhoneInput",
+                          "fill": "$color-background",
+                          "width": "fill_container",
+                          "height": 40,
+                          "stroke": {
+                            "thickness": 1,
+                            "fill": "$color-border"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "BlbC5",
+                  "name": "docUploadField",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": "$spacing-xs",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "TUE1x",
+                      "name": "docUploadLabel",
+                      "fill": "$color-foreground",
+                      "content": "Supporting Documents (Q10) - e.g., Job Advertisement",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "rectangle",
+                      "cornerRadius": "$radius-md",
+                      "id": "MfIeT",
+                      "name": "docUploadBox",
+                      "fill": "$color-background",
+                      "width": "fill_container",
+                      "height": 80,
+                      "stroke": {
+                        "thickness": 2,
+                        "fill": "$color-border"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "M404B",
+              "name": "section3Header",
+              "width": "fill_container",
+              "stroke": {
+                "thickness": {
+                  "bottom": 2
+                },
+                "fill": "$color-border"
+              },
+              "children": [
+                {
+                  "type": "text",
+                  "id": "Md0Dw",
+                  "name": "section3Title",
+                  "fill": "$color-foreground",
+                  "content": "Internship Description & Declaration",
+                  "fontFamily": "Inter",
+                  "fontSize": 16,
+                  "fontWeight": "600"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "nzdIf",
+              "name": "section3Content",
+              "width": "fill_container",
+              "fill": "$color-background-secondary",
+              "cornerRadius": "$radius-lg",
+              "layout": "vertical",
+              "gap": "$spacing-md",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "dRPNv",
+                  "name": "alignmentField",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": "$spacing-xs",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "TsEuo",
+                      "name": "alignmentLabel",
+                      "fill": "$color-foreground",
+                      "content": "Q11: Internship Description & Alignment with Programme (Max 300 words) *",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "rectangle",
+                      "cornerRadius": "$radius-md",
+                      "id": "hrVQF",
+                      "name": "alignmentTextarea",
+                      "fill": "$color-background",
+                      "width": "fill_container",
+                      "height": 120,
+                      "stroke": {
+                        "thickness": 1,
+                        "fill": "$color-border"
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "id": "xNXSr",
+                      "name": "charCounterText",
+                      "fill": "$color-foreground-secondary",
+                      "content": "0 / 300 characters",
+                      "fontFamily": "Inter",
+                      "fontSize": 11,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "hoU3e",
+                  "name": "declarationSection",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": "$spacing-md",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "L4IVd",
+                      "name": "declarationTitle",
+                      "fill": "$color-foreground",
+                      "content": "Declarations & Confirmations",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "rwFy9",
+                      "name": "declaration1",
+                      "width": "fill_container",
+                      "gap": "$spacing-md",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "cornerRadius": "$radius-sm",
+                          "id": "SIs6Q",
+                          "name": "checkbox1",
+                          "fill": "$color-background",
+                          "width": 20,
+                          "height": 20,
+                          "stroke": {
+                            "thickness": 1,
+                            "fill": "$color-border"
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "id": "b2HAS",
+                          "name": "decl1Text",
+                          "fill": "$color-foreground",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Q12: I confirm that I have not yet started this internship and will only begin after receiving final approval from the Programme Office. (1)",
+                          "fontFamily": "Inter",
+                          "fontSize": 12,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "h5Ma0",
+                      "name": "declaration2",
+                      "width": "fill_container",
+                      "gap": "$spacing-md",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "cornerRadius": "$radius-sm",
+                          "id": "7I5mH",
+                          "name": "checkbox2",
+                          "fill": "$color-background",
+                          "width": 20,
+                          "height": 20,
+                          "stroke": {
+                            "thickness": 1,
+                            "fill": "$color-border"
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "id": "Jp1Mb",
+                          "name": "decl2Text",
+                          "fill": "$color-foreground",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Q13: I understand that failure to comply with submission guidelines may result in no academic credit. (1)",
+                          "fontFamily": "Inter",
+                          "fontSize": 12,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "K8l6J",
+              "name": "formActions",
+              "width": "fill_container",
+              "gap": "$spacing-md",
+              "justifyContent": "end",
+              "children": [
+                {
+                  "type": "rectangle",
+                  "cornerRadius": "$radius-md",
+                  "id": "6IjpG",
+                  "name": "resetBtn",
+                  "fill": "$color-background-secondary",
+                  "width": 120,
+                  "height": 44,
+                  "stroke": {
+                    "thickness": 1,
+                    "fill": "$color-border"
+                  }
+                },
+                {
+                  "type": "rectangle",
+                  "cornerRadius": "$radius-md",
+                  "id": "0d0EE",
+                  "name": "submitBtn",
+                  "fill": "$color-success",
+                  "width": 140,
+                  "height": 44
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variables": {
+    "color-background": {
+      "type": "color",
+      "value": "#FFFFFF"
+    },
+    "color-background-secondary": {
+      "type": "color",
+      "value": "#F5F5F5"
+    },
+    "color-border": {
+      "type": "color",
+      "value": "#E5E7EB"
+    },
+    "color-error": {
+      "type": "color",
+      "value": "#DC2626"
+    },
+    "color-error-light": {
+      "type": "color",
+      "value": "#FEE2E2"
+    },
+    "color-foreground": {
+      "type": "color",
+      "value": "#1F2937"
+    },
+    "color-foreground-secondary": {
+      "type": "color",
+      "value": "#6B7280"
+    },
+    "color-primary": {
+      "type": "color",
+      "value": "#0066CC"
+    },
+    "color-primary-light": {
+      "type": "color",
+      "value": "#E6F0FF"
+    },
+    "color-success": {
+      "type": "color",
+      "value": "#16A34A"
+    },
+    "color-success-light": {
+      "type": "color",
+      "value": "#ECFDF5"
+    },
+    "color-warning": {
+      "type": "color",
+      "value": "#EAB308"
+    },
+    "color-warning-light": {
+      "type": "color",
+      "value": "#FFFBEB"
+    },
+    "radius-lg": {
+      "type": "number",
+      "value": 12
+    },
+    "radius-md": {
+      "type": "number",
+      "value": 8
+    },
+    "radius-sm": {
+      "type": "number",
+      "value": 4
+    },
+    "spacing-lg": {
+      "type": "number",
+      "value": 24
+    },
+    "spacing-md": {
+      "type": "number",
+      "value": 16
+    },
+    "spacing-sm": {
+      "type": "number",
+      "value": 8
+    },
+    "spacing-xl": {
+      "type": "number",
+      "value": 32
+    },
+    "spacing-xs": {
+      "type": "number",
+      "value": 4
+    }
+  }
+}
