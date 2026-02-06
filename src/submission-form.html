@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Internship Submission Form</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .form-page {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: var(--spacing-xl);
+        }
+        .form-section {
+            background-color: var(--color-background-secondary);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-lg);
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-md);
+            margin-top: var(--spacing-sm);
+        }
+        .section-header {
+            margin-top: var(--spacing-lg);
+            padding-bottom: var(--spacing-xs);
+            border-bottom: 2px solid var(--color-border);
+            margin-bottom: var(--spacing-md);
+        }
+        .section-title {
+            color: var(--color-foreground);
+            font-size: 16px;
+            font-weight: 600;
+        }
+        .input-label {
+            color: var(--color-foreground);
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: var(--spacing-xs);
+        }
+        .input-field {
+            width: 100%;
+            height: 40px;
+            background-color: var(--color-background);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-md);
+            padding: 0 12px;
+            box-sizing: border-box; 
+            font-family: 'Inter', sans-serif;
+        }
+         textarea.input-field {
+            height: 120px;
+            padding: 12px;
+            resize: vertical;
+        }
+        .upload-box {
+            width: 100%;
+            height: 80px;
+            background-color: var(--color-background);
+            border: 2px solid var(--color-border);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--color-foreground-secondary);
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .action-container {
+            display: flex;
+            justify-content: flex-end;
+            gap: var(--spacing-md);
+            margin-top: var(--spacing-lg);
+        }
+        .btn-reset {
+            width: 120px;
+            height: 44px;
+            background-color: var(--color-background-secondary);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-md);
+            font-weight: 500;
+            cursor: pointer;
+        }
+        .btn-submit {
+            width: 140px;
+            height: 44px;
+            background-color: var(--color-success);
+            border: none;
+            border-radius: var(--radius-md);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="form-page">
+        <!-- Header -->
+        <div style="margin-bottom: var(--spacing-lg);">
+            <h1 style="font-size: 28px; font-weight: 600; margin: 0; color: var(--color-foreground);">Internship Information Submission</h1>
+            <p style="font-size: 14px; color: var(--color-foreground-secondary); margin: 8px 0 0 0;">HSWB3005 Summer Internship - Complete all required fields below</p>
+        </div>
+
+        <!-- Section 1: Student Details -->
+        <div class="section-header">
+            <div class="section-title">Student Details</div>
+        </div>
+        <div class="form-section">
+            <div>
+                <div class="input-label">Full Name *</div>
+                <input type="text" class="input-field">
+            </div>
+            <div>
+                <div class="input-label">Student ID *</div>
+                <input type="text" class="input-field">
+            </div>
+             <div>
+                <div class="input-label">Programme & Concentration *</div>
+                <select class="input-field">
+                    <option>Select Programme...</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Section 2: Internship Details -->
+        <div class="section-header">
+            <div class="section-title">Internship Details</div>
+        </div>
+        <div class="form-section">
+             <div>
+                <div class="input-label">Organization Name *</div>
+                <input type="text" class="input-field">
+            </div>
+            <div>
+                <div class="input-label">Position Title *</div>
+                <input type="text" class="input-field">
+            </div>
+            
+            <div style="display: flex; gap: var(--spacing-md);">
+                <div style="flex: 1;">
+                    <div class="input-label">Internship Duration (From - To) *</div>
+                    <input type="text" class="input-field" placeholder="DD/MM/YYYY - DD/MM/YYYY">
+                </div>
+                <div style="flex: 1;">
+                    <div class="input-label">Hours per Week *</div>
+                    <input type="number" class="input-field">
+                </div>
+            </div>
+
+             <div>
+                <div class="input-label">Organization Website</div>
+                <input type="url" class="input-field">
+            </div>
+             <div>
+                <div class="input-label">Supervisor Name (Q9) *</div>
+                <input type="text" class="input-field">
+            </div>
+            
+            <div style="display: flex; gap: var(--spacing-md);">
+                <div style="flex: 1;">
+                    <div class="input-label">Email *</div>
+                    <input type="email" class="input-field">
+                </div>
+                <div style="flex: 1;">
+                    <div class="input-label">Phone *</div>
+                    <input type="tel" class="input-field">
+                </div>
+            </div>
+
+            <div>
+                <div class="input-label">Supporting Documents (Q10) - e.g., Job Advertisement</div>
+                <div class="upload-box">Click to upload document</div>
+            </div>
+        </div>
+
+        <!-- Section 3: Description & Declaration -->
+        <div class="section-header">
+            <div class="section-title">Internship Description & Declaration</div>
+        </div>
+        <div class="form-section">
+            <div>
+                <div class="input-label">Q11: Internship Description & Alignment with Programme (Max 300 words) *</div>
+                <textarea class="input-field" style="height: 120px;"></textarea>
+                <div style="text-align: right; font-size: 11px; color: var(--color-foreground-secondary); margin-top: 4px;">0 / 300 characters</div>
+            </div>
+
+            <div style="font-size: 14px; font-weight: 600; color: var(--color-foreground); margin-top: 8px;">Declarations & Confirmations</div>
+            
+            <div style="display: flex; gap: var(--spacing-md);">
+                <input type="checkbox" style="width: 20px; height: 20px;">
+                <div style="font-size: 12px; line-height: 1.5;">Q12: I confirm that I have not yet started this internship and will only begin after receiving final approval from the Programme Office. (1)</div>
+            </div>
+            
+            <div style="display: flex; gap: var(--spacing-md);">
+                <input type="checkbox" style="width: 20px; height: 20px;">
+                <div style="font-size: 12px; line-height: 1.5;">Q13: I understand that failure to comply with submission guidelines may result in no academic credit. (1)</div>
+            </div>
+        </div>
+
+        <div class="action-container">
+            <button class="btn-reset">Reset</button>
+            <button class="btn-submit">Submit</button>
+        </div>
+    </div>
+</body>
+</html>

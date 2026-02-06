@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Screen</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .login-container {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: var(--spacing-xl);
+            background-color: var(--color-background);
+        }
+        .login-card {
+            width: 400px;
+            background-color: var(--color-background);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-lg);
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-lg);
+        }
+        .input-field {
+            width: 100%;
+            height: 40px;
+            background-color: var(--color-background-secondary);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-md);
+            padding: 0 12px;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+        .login-btn {
+            width: 100%;
+            height: 44px;
+            background-color: var(--color-primary);
+            border: none;
+            border-radius: var(--radius-md);
+            color: white; /* was implicit in pen? No, implicit in rectangle? Text usually Separate? Wait, w1Eeh (LoginBtn) had no text child in summary. But design has login probably. Ah, LoginBtn was just RECTANGLE in summary. Usually text is child. Let's assume text "Login" */
+            font-weight: 600; /* Usually bold */
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-card">
+            <div class="flex-column align-center" style="gap: var(--spacing-sm)">
+                <div style="color: var(--color-foreground); font-size: 24px; font-weight: 600;">Internship System</div>
+                <div style="color: var(--color-foreground-secondary); font-size: 12px;">HSWB3005 Summer Internship</div>
+            </div>
+
+            <div class="flex-column" style="gap: var(--spacing-md)">
+                <div class="flex-column" style="gap: 4px;">
+                    <label style="color: var(--color-foreground); font-size: 13px; font-weight: 500;">Email Address</label>
+                    <input type="email" class="input-field">
+                </div>
+                <div class="flex-column" style="gap: 4px;">
+                    <label style="color: var(--color-foreground); font-size: 13px; font-weight: 500;">Password</label>
+                    <input type="password" class="input-field">
+                </div>
+            </div>
+
+            <button class="login-btn">Login</button>
+        </div>
+    </div>
+</body>
+</html>

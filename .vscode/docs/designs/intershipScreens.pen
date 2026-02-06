@@ -1244,6 +1244,54 @@
             },
             {
               "type": "frame",
+              "id": "4g3ez",
+              "name": "tabsContainer",
+              "width": "fill_container",
+              "height": 44,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "xhUyX",
+                  "name": "tab1",
+                  "height": "fill_container",
+                  "fill": "$color-primary-light",
+                  "padding": 12,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "hY3E9",
+                      "name": "tab1Text",
+                      "fill": "$color-primary",
+                      "content": "Phase 1: Applications",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "600"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "NH5rd",
+                  "name": "tab2",
+                  "height": "fill_container",
+                  "padding": 12,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "Ci1LF",
+                      "name": "tab2Text",
+                      "fill": "$color-foreground-secondary",
+                      "content": "Phase 2: Contracts",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "500"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
               "id": "Blcwk",
               "name": "poFiltersSection",
               "width": "fill_container",
@@ -1905,122 +1953,9 @@
     },
     {
       "type": "frame",
-      "id": "HGn1R",
-      "x": 2888,
-      "y": 2285,
-      "name": "8. Approval Decision",
-      "width": 900,
-      "height": 700,
-      "fill": "$color-background"
-    },
-    {
-      "type": "frame",
-      "id": "ieqRP",
-      "x": 4000,
-      "y": 900,
-      "name": "8. Approval Decision",
-      "width": 900,
-      "height": 700,
-      "fill": "$color-background",
-      "children": [
-        {
-          "type": "frame",
-          "id": "BiRoX",
-          "name": "approvalBody",
-          "width": "fill_container",
-          "height": "fill_container",
-          "layout": "vertical",
-          "gap": "$spacing-lg",
-          "justifyContent": "center",
-          "alignItems": "center",
-          "children": [
-            {
-              "type": "rectangle",
-              "id": "eGneA",
-              "name": "successIcon",
-              "fill": "$color-success",
-              "width": 80,
-              "height": 80
-            },
-            {
-              "type": "text",
-              "id": "CbqM8",
-              "name": "confirmTitle",
-              "fill": "$color-foreground",
-              "content": "Decision Confirmed",
-              "fontFamily": "Inter",
-              "fontSize": 24,
-              "fontWeight": "600"
-            },
-            {
-              "type": "text",
-              "id": "6FyFi",
-              "name": "confirmDesc",
-              "fill": "$color-foreground-secondary",
-              "textGrowth": "fixed-width",
-              "width": 600,
-              "content": "Approval has been processed. The student will receive an email notification.",
-              "textAlign": "center",
-              "fontFamily": "Inter",
-              "fontSize": 14,
-              "fontWeight": "normal"
-            },
-            {
-              "type": "frame",
-              "id": "93oMM",
-              "name": "statusInfoCard",
-              "width": 500,
-              "fill": "$color-primary-light",
-              "cornerRadius": "$radius-lg",
-              "stroke": {
-                "thickness": 1,
-                "fill": "$color-primary"
-              },
-              "layout": "vertical",
-              "gap": "$spacing-md",
-              "children": [
-                {
-                  "type": "text",
-                  "id": "AXcbt",
-                  "name": "nextStepLabel",
-                  "fill": "$color-primary",
-                  "content": "Next Step",
-                  "fontFamily": "Inter",
-                  "fontSize": 13,
-                  "fontWeight": "600"
-                },
-                {
-                  "type": "text",
-                  "id": "rn3OR",
-                  "name": "nextStepDesc",
-                  "fill": "$color-primary",
-                  "textGrowth": "fixed-width",
-                  "width": "fill_container",
-                  "content": "Phase 2: Final Approval - Student must submit signed agreement",
-                  "fontFamily": "Inter",
-                  "fontSize": 13,
-                  "fontWeight": "normal"
-                }
-              ]
-            },
-            {
-              "type": "rectangle",
-              "cornerRadius": "$radius-lg",
-              "id": "ZhWcz",
-              "name": "doneBtn",
-              "fill": "$color-primary",
-              "width": 200,
-              "height": 44
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "type": "frame",
       "id": "iLA44",
-      "x": 2830,
-      "y": 323,
+      "x": 2455,
+      "y": -207,
       "name": "3. Internship Information Submission Form",
       "width": 900,
       "fill": "$color-background",
@@ -2745,6 +2680,639 @@
                   "fill": "$color-success",
                   "width": 140,
                   "height": 44
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "mHnJb",
+      "x": 0,
+      "y": 1754,
+      "name": "9. PO Dashboard - Phase 2",
+      "width": 1200,
+      "height": 768,
+      "fill": "$color-background",
+      "children": [
+        {
+          "type": "frame",
+          "id": "g7rKr",
+          "name": "poDashboardBody",
+          "width": "fill_container",
+          "height": "fill_container",
+          "layout": "vertical",
+          "gap": "$spacing-lg",
+          "children": [
+            {
+              "type": "frame",
+              "id": "ch97q",
+              "name": "poDashHeader",
+              "width": "fill_container",
+              "stroke": {
+                "thickness": {
+                  "bottom": 1
+                },
+                "fill": "$color-border"
+              },
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "ABxKp",
+                  "name": "poDashTitle",
+                  "fill": "$color-foreground",
+                  "content": "Internship Submissions - Review Queue",
+                  "fontFamily": "Inter",
+                  "fontSize": 20,
+                  "fontWeight": "600"
+                },
+                {
+                  "type": "text",
+                  "id": "S1897",
+                  "name": "poUserInfo",
+                  "fill": "$color-foreground-secondary",
+                  "content": "Programme Office",
+                  "fontFamily": "Inter",
+                  "fontSize": 13,
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "n0ecD",
+              "name": "tabsContainer2",
+              "width": "fill_container",
+              "height": 44,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "mKOE4",
+                  "name": "tab1_2",
+                  "height": "fill_container",
+                  "padding": 12,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "4YndW",
+                      "name": "tab1Text_2",
+                      "fill": "$color-foreground-secondary",
+                      "content": "Phase 1: Applications",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "500"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "6LKdJ",
+                  "name": "tab2_2",
+                  "height": "fill_container",
+                  "fill": "$color-primary-light",
+                  "padding": 12,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "p3n2p",
+                      "name": "tab2Text_2",
+                      "fill": "$color-primary",
+                      "content": "Phase 2: Contracts",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "600"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "kmOVi",
+              "name": "poFiltersSection",
+              "width": "fill_container",
+              "gap": "$spacing-md",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "g45xR",
+                  "name": "filterLabel",
+                  "fill": "$color-foreground",
+                  "content": "Filter:",
+                  "fontFamily": "Inter",
+                  "fontSize": 12,
+                  "fontWeight": "500"
+                },
+                {
+                  "type": "rectangle",
+                  "cornerRadius": "$radius-md",
+                  "id": "yMnTl",
+                  "name": "statusFilterBtn",
+                  "fill": "$color-background",
+                  "width": 120,
+                  "height": 36,
+                  "stroke": {
+                    "thickness": 1,
+                    "fill": "$color-border"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "IkZOw",
+              "name": "poTableContainerP2",
+              "width": "fill_container",
+              "fill": "$color-background",
+              "cornerRadius": "$radius-lg",
+              "stroke": {
+                "thickness": 1,
+                "fill": "$color-border"
+              },
+              "layout": "vertical",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "658Ph",
+                  "name": "headerRow",
+                  "width": "fill_container",
+                  "height": 48,
+                  "fill": "$color-background-secondary",
+                  "gap": 16,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "J6WWo",
+                      "name": "h1",
+                      "fill": "$color-foreground",
+                      "content": "Student Name",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "text",
+                      "id": "mY4kb",
+                      "name": "h2",
+                      "fill": "$color-foreground",
+                      "content": "Student ID",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "text",
+                      "id": "267Qh",
+                      "name": "h3",
+                      "fill": "$color-foreground",
+                      "content": "Contract File",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "text",
+                      "id": "isuTS",
+                      "name": "h4",
+                      "fill": "$color-foreground",
+                      "content": "Status",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "text",
+                      "id": "dTNcP",
+                      "name": "h5",
+                      "fill": "$color-foreground",
+                      "content": "Actions",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "600"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "zFykO",
+                  "name": "row1",
+                  "width": "fill_container",
+                  "height": 56,
+                  "gap": 16,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "8i57u",
+                      "name": "c1",
+                      "fill": "$color-foreground",
+                      "content": "John Doe",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "0iBDl",
+                      "name": "c2",
+                      "fill": "$color-foreground-secondary",
+                      "content": "S1234567",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "V2u4z",
+                      "name": "c3Container",
+                      "width": "fill_container",
+                      "gap": 8,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "cornerRadius": 4,
+                          "id": "0iU2T",
+                          "name": "icon",
+                          "fill": "$color-primary",
+                          "width": 20,
+                          "height": 20
+                        },
+                        {
+                          "type": "text",
+                          "id": "vWhF9",
+                          "name": "c3",
+                          "fill": "$color-primary",
+                          "content": "contract_signed_john.pdf",
+                          "fontFamily": "Inter",
+                          "fontSize": 14,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "SJPqt",
+                      "name": "c4Badge",
+                      "fill": "$color-warning-light",
+                      "cornerRadius": 12,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "idwZd",
+                          "name": "c4",
+                          "fill": "$color-warning",
+                          "content": "Pending Review",
+                          "fontFamily": "Inter",
+                          "fontSize": 12,
+                          "fontWeight": "500"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "aaC4z",
+                      "name": "actions",
+                      "gap": 8,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "bDNPN",
+                          "name": "revBtn",
+                          "width": 70,
+                          "height": 32,
+                          "fill": "$color-primary",
+                          "cornerRadius": 6,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "MqHPP",
+                              "fill": "#FFFFFF",
+                              "content": "Review",
+                              "fontFamily": "Inter",
+                              "fontSize": 12,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Kctj7",
+                          "name": "delBtn",
+                          "width": 32,
+                          "height": 32,
+                          "fill": "$color-error-light",
+                          "cornerRadius": 6,
+                          "stroke": {
+                            "thickness": 1,
+                            "fill": "$color-error"
+                          },
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "RKkHV",
+                              "content": "🗑️",
+                              "fontFamily": "Inter",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "9Gd1G",
+      "x": 2482,
+      "y": 1754,
+      "name": "10. Student Phase 2 - Contract",
+      "width": 800,
+      "height": 750,
+      "fill": "$color-background",
+      "children": [
+        {
+          "type": "frame",
+          "id": "vNOtR",
+          "name": "sp2Body",
+          "width": "fill_container",
+          "layout": "vertical",
+          "gap": "$spacing-lg",
+          "padding": 40,
+          "children": [
+            {
+              "type": "frame",
+              "id": "dGcd4",
+              "name": "header",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": "$spacing-sm",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "rJNOQ",
+                  "fill": "$color-foreground",
+                  "content": "Phase 2: Contract Submission",
+                  "fontFamily": "Inter",
+                  "fontSize": 24,
+                  "fontWeight": "600"
+                },
+                {
+                  "type": "text",
+                  "id": "96X4v",
+                  "fill": "$color-foreground-secondary",
+                  "content": "Step 2 of 3 (Phase 2)",
+                  "fontFamily": "Inter",
+                  "fontSize": 12,
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "4cFZZ",
+              "name": "mainContent",
+              "width": "fill_container",
+              "fill": "$color-background-secondary",
+              "cornerRadius": "$radius-lg",
+              "stroke": {
+                "thickness": 1,
+                "fill": "$color-border"
+              },
+              "layout": "vertical",
+              "gap": "$spacing-lg",
+              "padding": 24,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "xolmt",
+                  "fill": "$color-foreground",
+                  "content": "Instructions",
+                  "fontFamily": "Inter",
+                  "fontSize": 16,
+                  "fontWeight": "600"
+                },
+                {
+                  "type": "frame",
+                  "id": "n8LNe",
+                  "name": "steps",
+                  "layout": "vertical",
+                  "gap": 6,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "SFpIL",
+                      "fill": "$color-foreground-secondary",
+                      "content": "1. Download the Phase 2 Agreement Form template below.",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "qDxuF",
+                      "fill": "$color-foreground-secondary",
+                      "content": "2. Have the document signed by University and Company.",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "gA73c",
+                      "fill": "$color-foreground-secondary",
+                      "content": "3. Scan the signed document and save as PDF.",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "SqtiD",
+                      "fill": "$color-foreground-secondary",
+                      "content": "4. Upload the PDF file below.",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "8rBgl",
+                  "name": "dlBox",
+                  "width": "fill_container",
+                  "fill": "$color-background",
+                  "cornerRadius": 8,
+                  "stroke": {
+                    "thickness": 1,
+                    "fill": "$color-border"
+                  },
+                  "padding": 16,
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "t9qhd",
+                      "name": "fileInfo",
+                      "gap": 12,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "5ZlJ7",
+                          "content": "📄",
+                          "fontFamily": "Inter",
+                          "fontSize": 24,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "text",
+                          "id": "cBIRH",
+                          "fill": "$color-foreground",
+                          "content": "Internship_Agreement_Template.docx",
+                          "fontFamily": "Inter",
+                          "fontSize": 14,
+                          "fontWeight": "500"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "PACXT",
+                      "name": "btn",
+                      "fill": "$color-primary-light",
+                      "cornerRadius": 6,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "MIc3s",
+                          "fill": "$color-primary",
+                          "content": "Download Template",
+                          "fontFamily": "Inter",
+                          "fontSize": 12,
+                          "fontWeight": "600"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "12TBz",
+                  "name": "upZone",
+                  "width": "fill_container",
+                  "height": 180,
+                  "fill": "$color-background",
+                  "cornerRadius": 8,
+                  "stroke": {
+                    "thickness": 2,
+                    "fill": "$color-border"
+                  },
+                  "layout": "vertical",
+                  "gap": 12,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "etUKZ",
+                      "content": "☁️",
+                      "fontFamily": "Inter",
+                      "fontSize": 32,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "ANsR9",
+                      "fill": "$color-foreground",
+                      "content": "Drag & drop your signed PDF here",
+                      "fontFamily": "Inter",
+                      "fontSize": 16,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "text",
+                      "id": "6y2EE",
+                      "fill": "$color-foreground-secondary",
+                      "content": "Only PDF files accepted (Max 10MB)",
+                      "fontFamily": "Inter",
+                      "fontSize": 12,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "sySfw",
+                      "name": "browseBtn",
+                      "width": 120,
+                      "height": 36,
+                      "fill": "$color-primary",
+                      "cornerRadius": 6,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "1Y6g7",
+                          "fill": "#FFFFFF",
+                          "content": "Browse Files",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "500"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "aWmDl",
+              "name": "footer",
+              "width": "fill_container",
+              "justifyContent": "end",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "fWsWo",
+                  "name": "submitBtn",
+                  "width": 150,
+                  "height": 44,
+                  "fill": "$color-primary",
+                  "cornerRadius": 8,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "cDHSi",
+                      "fill": "#FFFFFF",
+                      "content": "Submit Contract",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "600"
+                    }
+                  ]
                 }
               ]
             }
