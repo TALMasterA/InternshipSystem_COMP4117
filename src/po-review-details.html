@@ -160,10 +160,27 @@
 
             <!-- Actions -->
             <div class="action-row">
-                <button class="btn-reject">Reject Request</button>
-                <button class="btn-approve">Approve Request</button>
+                <button class="btn-reject" onclick="rejectSubmission()">Reject Request</button>
+                <button class="btn-approve" onclick="approveSubmission()">Approve Request</button>
             </div>
         </div>
     </div>
+
+    <script>
+        function approveSubmission() {
+            alert('Submission approved!');
+            window.location.href = 'po-dashboard-phase1.html';
+        }
+
+        function rejectSubmission() {
+            const feedback = document.querySelector('textarea').value;
+            if (!feedback) {
+                alert('Please provide feedback before rejecting');
+                return;
+            }
+            alert('Submission rejected with feedback');
+            window.location.href = 'po-dashboard-phase1.html';
+        }
+    </script>
 </body>
 </html>

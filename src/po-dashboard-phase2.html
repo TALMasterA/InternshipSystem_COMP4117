@@ -139,8 +139,8 @@
         </div>
 
         <div class="tabs-row">
-            <div class="tab-item tab-inactive">Phase 1: Applications</div>
-            <div class="tab-item tab-active">Phase 2: Contracts</div>
+            <div class="tab-item tab-inactive" onclick="switchTab('phase1')">Phase 1: Applications</div>
+            <div class="tab-item tab-active" onclick="switchTab('phase2')">Phase 2: Contracts</div>
         </div>
 
         <div class="filter-row">
@@ -174,11 +174,36 @@
                     <span class="status-badge">Pending Review</span>
                 </div>
                 <div class="actions-cell" style="width: 100px;">
-                    <button class="btn-review">Review</button>
-                    <div class="btn-delete">🗑️</div>
+                    <button class="btn-review" onclick="goToReviewDetails()">Review</button>
+                    <div class="btn-delete" onclick="deleteSubmission()">🗑️</div>
                 </div>
             </div>
         </div>
     </div>
+
+    <script>
+        function switchTab(phase) {
+            if (phase === 'phase1') {
+                window.location.href = 'po-dashboard-phase1.html';
+            }
+        }
+
+        function goToReviewDetails() {
+            window.location.href = 'po-review-details.html';
+        }
+
+        function deleteSubmission() {
+            if (confirm('Are you sure you want to delete this submission?')) {
+                alert('Submission deleted');
+                location.reload();
+            }
+        }
+
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                window.location.href = 'login.html';
+            }
+        }
+    </script>
 </body>
 </html>

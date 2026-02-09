@@ -107,8 +107,8 @@
         </div>
 
         <div class="tabs-row">
-            <div class="tab-item tab-active">Phase 1: Applications</div>
-            <div class="tab-item tab-inactive">Phase 2: Contracts</div>
+            <div class="tab-item tab-active" onclick="switchTab('phase1')">Phase 1: Applications</div>
+            <div class="tab-item tab-inactive" onclick="switchTab('phase2')">Phase 2: Contracts</div>
         </div>
 
         <div class="filter-row">
@@ -135,10 +135,28 @@
                     <span class="status-badge">Pending</span>
                 </div>
                 <div style="width: 100px;">
-                    <button class="btn-review">Review</button>
+                    <button class="btn-review" onclick="goToReviewDetails()">Review</button>
                 </div>
             </div>
         </div>
     </div>
+
+    <script>
+        function switchTab(phase) {
+            if (phase === 'phase2') {
+                window.location.href = 'po-dashboard-phase2.html';
+            }
+        }
+
+        function goToReviewDetails() {
+            window.location.href = 'po-review-details.html';
+        }
+
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                window.location.href = 'login.html';
+            }
+        }
+    </script>
 </body>
 </html>

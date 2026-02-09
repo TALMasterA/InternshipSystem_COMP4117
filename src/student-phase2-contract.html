@@ -125,8 +125,15 @@
 
         <!-- Footer -->
         <div style="display: flex; justify-content: flex-end;">
-            <button class="btn-submit">Submit Contract</button>
+            <button class="btn-submit" onclick="submitContract()">Submit Contract</button>
         </div>
     </div>
+
+    <script>
+        function submitContract() {
+            alert('Contract submitted successfully!');
+            window.location.href = 'student_dashboard.html';
+        }
+    </script>
 </body>
 </html>

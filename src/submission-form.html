@@ -198,9 +198,22 @@
         </div>
 
         <div class="action-container">
-            <button class="btn-reset">Reset</button>
-            <button class="btn-submit">Submit</button>
+            <button class="btn-reset" onclick="resetForm()">Reset</button>
+            <button class="btn-submit" onclick="submitForm()">Submit</button>
         </div>
     </div>
+
+    <script>
+        function resetForm() {
+            document.querySelectorAll('.input-field').forEach(field => field.value = '');
+            document.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
+            alert('Form reset');
+        }
+
+        function submitForm() {
+            alert('Form submitted! Proceeding to Phase 2...');
+            window.location.href = 'student-phase2-contract.html';
+        }
+    </script>
 </body>
 </html>

@@ -99,9 +99,9 @@
                     </div>
 
                     <!-- Step 2 (Current) -->
-                    <div class="step-item step-active">
+                    <div class="step-item step-active" onclick="goToSubmissionForm()">
                         <div class="check-icon"></div> <!-- Should be number 2? or indicator? Pen said "step2indicator" fill primary -->
-                        <div style="color: var(--color-foreground); font-size: 13px; font-weight: 600;">Step 2: Internship Details (Current)</div>
+                        <div style="color: var(--color-foreground); font-size: 13px; font-weight: 600; cursor: pointer;">Step 2: Internship Details (Current)</div>
                     </div>
                     
                     <!-- Other steps... (omitted in get batch but exist) -->
@@ -109,5 +109,17 @@
             </div>
         </div>
     </div>
+
+    <script>
+        function goToSubmissionForm() {
+            window.location.href = 'submission-form.html';
+        }
+
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                window.location.href = 'login.html';
+            }
+        }
+    </script>
 </body>
 </html>
