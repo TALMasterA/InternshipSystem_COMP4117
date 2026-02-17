@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router';
 import Login from './components/Login.vue';
 import StudentDashboard from './components/StudentDashboard.vue';
 import PODashboard from './components/PODashboard.vue';
+import POReviewDetails from './components/POReviewDetails.vue';
 import StudentPhase2Contract from './components/StudentPhase2Contract.vue';
 import SubmissionForm from './components/SubmissionForm.vue';
 

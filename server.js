@@ -3,13 +3,21 @@ const cors = require('cors');
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
+const PDFDocument = require('pdfkit');
 
 const app = express();
 
 // 中間件
 app.use(cors());
 app.use(express.json());
-app.use(express.static(path.join(__dirname, 'dist')));
+// Serve static files from the public folder (dev) or dist (if you build)
+const publicDir = path.join(__dirname, 'public');
+const distDir = path.join(__dirname, 'dist');
+if (fs.existsSync(distDir)) {
+    app.use(express.static(distDir));
+} else {
+    app.use(express.static(publicDir));
+}
 
 // 確保上傳目錄存在
 const uploadsDir = path.join(__dirname, 'uploads');
@@ -49,7 +57,9 @@ const upload = multer({
 // 簡單的使用者資料庫模擬
 const users = [
     { email: 'po@example.com', password: 'password123', role: 'po' },
-    { email: 'student@example.com', password: 'password123', role: 'student' }
+    { email: 'student@example.com', password: 'password123', role: 'student' },
+    // Admin account for programme office / administrative tasks
+    { email: 'admin@example.com', password: 'admin123', role: 'admin' }
 ];
 
 // 登錄 API
@@ -79,8 +89,27 @@ app.post('/api/submit-internship-form', upload.single('file'), (req, res) => {
         if (req.file) {
             console.log('File uploaded:', req.file.filename);
         }
-        
-        res.json({ success: true, message: 'Form submitted successfully' });
+        // create new submission id
+        const ids = Object.keys(submissionsStore).map(k => parseInt(k,10));
+        const newId = ids.length ? Math.max(...ids) + 1 : 1;
+        const submission = {
+            id: newId,
+            studentName: formData.fullName || '',
+            studentId: formData.studentId || '',
+            organization: formData.organizationName || '',
+            position: formData.positionTitle || '',
+            duration: formData.duration || '',
+            validationChecklist: [],
+            status: 'Pending',
+            teacherApproval: null,
+            teacherMessage: '',
+            submittedAt: new Date().toISOString()
+        };
+        if (req.file) submission.uploadedFile = req.file.filename;
+        submissionsStore[newId] = submission;
+        saveSubmissionsToFile();
+
+        res.json({ success: true, message: 'Form submitted successfully', submissionId: newId });
     } catch (error) {
         console.error('Error submitting form:', error);
         res.status(500).json({ error: 'Failed to submit form' });
@@ -99,25 +128,15 @@ app.post('/api/submit-contract', upload.single('file'), (req, res) => {
 
 // 獲取提交列表 API (PO Dashboard)
 app.get('/api/submissions', (req, res) => {
-    // 模擬數據
-    const submissions = [
-        {
-            id: 1,
-            student: 'John Doe',
-            organization: 'Tech Corp',
-            position: 'Software Engineer',
-            status: 'Pending'
-        },
-        {
-            id: 2,
-            student: 'Jane Smith',
-            organization: 'Finance Inc',
-            position: 'Financial Analyst',
-            status: 'Approved'
-        }
-    ];
-    
-    res.json(submissions);
+    // Return submissions from in-memory store
+    const list = Object.values(submissionsStore).map(s => ({
+        id: s.id,
+        student: s.studentName,
+        organization: s.organization,
+        position: s.position,
+        status: s.status || 'Pending'
+    }));
+    res.json(list);
 });
 
 // 獲取合同列表 API (PO Dashboard Phase 2)
@@ -137,12 +156,163 @@ app.get('/api/contracts', (req, res) => {
     res.json(contracts);
 });
 
+// In-memory submissions store (simple)
+// Persistent submissions store (saved to data/submissions.json)
+const dataDir = path.join(__dirname, 'data');
+const dataFile = path.join(dataDir, 'submissions.json');
+if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir);
+
+let submissionsStore = {};
+try {
+    if (fs.existsSync(dataFile)) {
+        const raw = fs.readFileSync(dataFile, 'utf8');
+        submissionsStore = JSON.parse(raw) || {};
+    }
+} catch (err) {
+    console.error('Failed to load submissions store:', err);
+    submissionsStore = {};
+}
+
+// ensure at least one sample entry
+if (Object.keys(submissionsStore).length === 0) {
+    submissionsStore = {
+        1: {
+            id: 1,
+            studentName: 'John Doe',
+            studentId: 'S1234567',
+            organization: 'Tech Corp',
+            position: 'Software Engineer',
+            duration: 'June - August 2024',
+            validationChecklist: [
+                'Internship aligns with HSWB3005 objectives',
+                'Sufficient detail for academic assessment',
+                'Start date confirmed - not started yet'
+            ],
+            status: 'Pending',
+            teacherApproval: null,
+            teacherMessage: ''
+        }
+    };
+}
+
+function saveSubmissionsToFile() {
+    try {
+        fs.writeFileSync(dataFile, JSON.stringify(submissionsStore, null, 2), 'utf8');
+    } catch (err) {
+        console.error('Failed to save submissions:', err);
+    }
+}
+
+// Get single submission
+app.get('/api/submission/:id', (req, res) => {
+    const id = req.params.id;
+    const s = submissionsStore[id];
+    if (!s) return res.status(404).json({ error: 'Submission not found' });
+    res.json(s);
+});
+
+// Update approval and message for a submission
+app.post('/api/submission/:id/approval', (req, res) => {
+    const id = req.params.id;
+    const s = submissionsStore[id];
+    if (!s) return res.status(404).json({ error: 'Submission not found' });
+
+    const { approval, message } = req.body;
+    if (approval && !['approved','rejected','pending'].includes(approval)) {
+        return res.status(400).json({ error: 'Invalid approval value' });
+    }
+
+    s.teacherApproval = approval === 'pending' ? null : approval;
+    s.teacherMessage = message || '';
+    // Optionally update status
+    s.status = approval === 'approved' ? 'Approved' : (approval === 'rejected' ? 'Rejected' : 'Pending');
+
+    // persist
+    saveSubmissionsToFile();
+
+    res.json({ success: true, submission: s });
+});
+
+// Download submission as CSV
+app.get('/api/submission/:id/download/csv', (req, res) => {
+    const id = req.params.id;
+    const s = submissionsStore[id];
+    if (!s) return res.status(404).json({ error: 'Submission not found' });
+
+    const rows = [
+        ['Student Name', s.studentName],
+        ['Student ID', s.studentId],
+        ['Organization', s.organization],
+        ['Position', s.position],
+        ['Duration', s.duration],
+        ['Status', s.status || 'Pending'],
+        ['Teacher Approval', s.teacherApproval || 'pending'],
+        ['Teacher Message', s.teacherMessage || '']
+    ];
+
+    const csvContent = rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+    res.setHeader('Content-Type', 'text/csv');
+    res.setHeader('Content-Disposition', `attachment; filename="submission_${s.studentId || id}.csv"`);
+    res.send(csvContent);
+});
+
+// Download submission as PDF
+app.get('/api/submission/:id/download/pdf', (req, res) => {
+    const id = req.params.id;
+    const s = submissionsStore[id];
+    if (!s) return res.status(404).json({ error: 'Submission not found' });
+
+    const doc = new PDFDocument({ margin: 40 });
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="submission_${s.studentId || id}.pdf"`);
+    doc.pipe(res);
+
+    doc.fontSize(18).text('Internship Submission', { align: 'left' });
+    doc.moveDown();
+
+    doc.fontSize(12).text(`Student: ${s.studentName} (${s.studentId})`);
+    doc.text(`Organization: ${s.organization}`);
+    doc.text(`Position: ${s.position}`);
+    doc.text(`Duration: ${s.duration}`);
+    doc.moveDown();
+
+    doc.fontSize(12).text('Validation Checklist:');
+    (s.validationChecklist || []).forEach((it, idx) => {
+        doc.text(`${idx + 1}. ${it}`);
+    });
+    doc.moveDown();
+
+    doc.fontSize(12).text('Teacher / PO Decision:');
+    doc.text(`Approval: ${s.teacherApproval || 'pending'}`);
+    doc.text(`Message: ${s.teacherMessage || ''}`);
+
+    doc.end();
+});
+
 // 靜態文件服務
 app.use('/uploads', express.static(uploadsDir));
 
+// Serve favicon if present, otherwise return 204 to avoid 500 errors in browser
+app.get('/favicon.ico', (req, res) => {
+    const favPath = path.join(publicDir, 'favicon.ico');
+    if (fs.existsSync(favPath)) {
+        return res.sendFile(favPath);
+    }
+    res.sendStatus(204);
+});
+
 // SPA 路由
 app.get('*', (req, res) => {
-    res.sendFile(path.join(__dirname, 'dist', 'index.html'));
+    // Prefer built SPA in dist, fall back to public/index.html for dev
+    const indexDist = path.join(distDir, 'index.html');
+    const indexPublic = path.join(publicDir, 'index.html');
+    if (fs.existsSync(indexDist)) {
+        return res.sendFile(indexDist);
+    }
+    if (fs.existsSync(indexPublic)) {
+        return res.sendFile(indexPublic);
+    }
+    res.status(404).send('Index file not found');
 });
 
 // 錯誤處理
@@ -155,7 +325,31 @@ app.use((error, req, res, next) => {
     res.status(500).json({ error: error.message });
 });
 
-const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => {
-    console.log(`Server running on http://localhost:${PORT}`);
+// Simple request logging for troubleshooting
+app.use((req, res, next) => {
+    console.log(`${new Date().toISOString()} - ${req.method} ${req.url}`);
+    next();
 });
+
+const DEFAULT_PORT = parseInt(process.env.PORT, 10) || 5000;
+// Try to listen on port, and if EADDRINUSE occurs try next port (up to attempts)
+function startServer(port, attempt = 0, maxAttempts = 10) {
+    const server = app.listen(port)
+        .on('listening', () => {
+            console.log(`Server running on http://localhost:${port}`);
+        })
+        .on('error', (err) => {
+            if (err && err.code === 'EADDRINUSE' && attempt < maxAttempts) {
+                const nextPort = port + 1;
+                console.warn(`Port ${port} in use, trying ${nextPort} (attempt ${attempt + 1})`);
+                // slight delay before retrying
+                setTimeout(() => startServer(nextPort, attempt + 1, maxAttempts), 200);
+            } else {
+                console.error('Failed to start server:', err);
+                process.exit(1);
+            }
+        });
+    return server;
+}
+
+startServer(DEFAULT_PORT);
