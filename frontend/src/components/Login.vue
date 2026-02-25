@@ -62,6 +62,8 @@
 </template>
 
 <script>
+import { createApiUrl } from "@/config/api.js";
+
 export default {
   name: "Login",
   data() {
@@ -84,7 +86,7 @@ export default {
       this.isLoading = true;
 
       try {
-        const response = await fetch("/api/login", {
+        const response = await fetch(createApiUrl("/api/login"), {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ email: this.email, password: this.password }),

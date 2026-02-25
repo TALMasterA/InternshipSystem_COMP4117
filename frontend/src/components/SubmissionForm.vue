@@ -232,6 +232,8 @@
 </template>
 
 <script>
+import { createApiUrl } from "@/config/api.js";
+
 export default {
   name: "SubmissionForm",
   data() {
@@ -371,10 +373,13 @@ export default {
           formDataToSend.append("file", this.uploadedFile);
         }
 
-        const response = await fetch("/api/submit-internship-form", {
-          method: "POST",
-          body: formDataToSend,
-        });
+        const response = await fetch(
+          createApiUrl("/api/submit-internship-form"),
+          {
+            method: "POST",
+            body: formDataToSend,
+          },
+        );
 
         if (response.ok) {
           alert("Form submitted! Proceeding to Phase 2...");

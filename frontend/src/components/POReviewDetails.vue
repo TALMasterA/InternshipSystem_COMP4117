@@ -137,7 +137,7 @@ export default {
   created() {
     // load submission by id from route if available
     const id = this.$route.params.id || "1";
-    fetch(`/api/submission/${id}`)
+    fetch(createApiUrl(`/api/submission/${id}`))
       .then((r) => r.json())
       .then((data) => {
         if (data && data.id) {
@@ -246,14 +246,17 @@ export default {
     async saveDecision() {
       const id = this.submission.id || this.$route.params.id || "1";
       try {
-        const resp = await fetch(`/api/submission/${id}/approval`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            approval: this.poDecision,
-            message: this.poMessage,
-          }),
-        });
+        const resp = await fetch(
+          createApiUrl(`/api/submission/${id}/approval`),
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              approval: this.poDecision,
+              message: this.poMessage,
+            }),
+          },
+        );
         const data = await resp.json();
         if (data && data.success) {
           alert("Decision saved");

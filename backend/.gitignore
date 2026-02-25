@@ -1,0 +1,67 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Env files (keep .env.example in repo)
+.env
+.env.*
+!.env.example
+
+# Azure deployment configs (keep these)
+!staticwebapp.config.json
+!web.config
+!package-backend.json
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Runtime / process files
+pids/
+*.pid
+*.seed
+*.pid.lock
+
+# Build outputs
+dist/
+**/dist/
+build/
+**/build/
+
+# Vue/Vite artifacts
+frontend/.vite/
+**/.vite/
+
+# Test coverage
+coverage/
+**/coverage/
+.nyc_output/
+
+# Playwright artifacts (Lab 2 uses Playwright)
+playwright-report/
+test-results/
+**/playwright-report/
+**/test-results/
+**/.cache/ms-playwright/
+
+# Optional: local DB / uploads (only if you store locally)
+data/
+uploads/
+tmp/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/launch.json
+.idea/
+
+# Misc
+*.swp
+*.swo

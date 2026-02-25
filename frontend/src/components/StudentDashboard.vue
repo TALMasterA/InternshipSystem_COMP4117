@@ -132,6 +132,8 @@
 </template>
 
 <script>
+import { createApiUrl } from "@/config/api.js";
+
 export default {
   name: "StudentDashboard",
   data() {
@@ -185,12 +187,12 @@ export default {
 
   created() {
     // Try to load teacher approval/message for this student
-    fetch("/api/submissions")
+    fetch(createApiUrl("/api/submissions"))
       .then((r) => r.json())
       .then((list) => {
         if (!Array.isArray(list)) return;
         list.forEach((item) => {
-          fetch(`/api/submission/${item.id}`)
+          fetch(createApiUrl(`/api/submission/${item.id}`))
             .then((r) => r.json())
             .then((detail) => {
               if (detail && detail.studentId === this.studentId) {
