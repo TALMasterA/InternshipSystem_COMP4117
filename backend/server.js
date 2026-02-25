@@ -301,6 +301,144 @@ app.get('/favicon.ico', (req, res) => {
     res.sendStatus(204);
 });
 
+// PDF 匯出 API
+app.get('/api/export/applications/pdf', (req, res) => {
+    try {
+        const submissions = Object.values(submissionsStore);
+        
+        // 建立 PDF 文件
+        const doc = new PDFDocument({ margin: 50 });
+        
+        res.setHeader('Content-Type', 'application/pdf');
+        res.setHeader('Content-Disposition', 'attachment; filename=internship-applications.pdf');
+        
+        doc.pipe(res);
+        
+        // 標題
+        doc.fontSize(20)
+           .font('Helvetica-Bold')
+           .text('Internship Applications Report', { align: 'center' });
+        
+        doc.moveDown();
+        doc.fontSize(12)
+           .font('Helvetica')
+           .text(`Generated on: ${new Date().toLocaleDateString()}`, { align: 'center' });
+        
+        doc.moveDown(2);
+        
+        // 表格標題
+        doc.fontSize(14)
+           .font('Helvetica-Bold')
+           .text('Applications Summary');
+        
+        doc.moveDown();
+        
+        // 統計資訊
+        const statusCounts = submissions.reduce((counts, sub) => {
+            counts[sub.status] = (counts[sub.status] || 0) + 1;
+            return counts;
+        }, {});
+        
+        doc.fontSize(12)
+           .font('Helvetica')
+           .text(`Total Applications: ${submissions.length}`)
+           .text(`Pending: ${statusCounts.Pending || 0}`)
+           .text(`Approved: ${statusCounts.Approved || 0}`)
+           .text(`Rejected: ${statusCounts.Rejected || 0}`);
+        
+        doc.moveDown(2);
+        
+        // 應用詳情
+        doc.fontSize(14)
+           .font('Helvetica-Bold')
+           .text('Application Details');
+        
+        doc.moveDown();
+        
+        submissions.forEach((submission, index) => {
+            if (index > 0) doc.moveDown();
+            
+            doc.fontSize(12)
+               .font('Helvetica-Bold')
+               .text(`${index + 1}. ${submission.studentName} (${submission.studentId})`);
+            
+            doc.fontSize(11)
+               .font('Helvetica')
+               .text(`Organization: ${submission.organization}`)
+               .text(`Position: ${submission.position}`)
+               .text(`Duration: ${submission.duration || 'Not specified'}`)
+               .text(`Status: ${submission.status}`)
+               .text(`Submitted: ${submission.submittedAt || 'Not available'}`);
+            
+            if (submission.teacherMessage) {
+                doc.text(`Teacher Comment: ${submission.teacherMessage}`);
+            }
+            
+            // 分頁檢查
+            if (doc.y > 700) {
+                doc.addPage();
+            }
+        });
+        
+        doc.end();
+        
+    } catch (error) {
+        console.error('PDF generation error:', error);
+        res.status(500).json({ error: 'Failed to generate PDF' });
+    }
+});
+
+// CSV 匯出 API
+app.get('/api/export/applications/csv', (req, res) => {
+    try {
+        const submissions = Object.values(submissionsStore);
+        
+        // CSV 標題行
+        const headers = [
+            'ID',
+            'Student Name',
+            'Student ID',
+            'Organization',
+            'Position',
+            'Duration',
+            'Status',
+            'Teacher Approval',
+            'Teacher Message',
+            'Submitted At'
+        ];
+        
+        // CSV 數據行
+        const csvRows = submissions.map(submission => {
+            return [
+                submission.id || '',
+                `"${(submission.studentName || '').replace(/"/g, '""')}"`,
+                submission.studentId || '',
+                `"${(submission.organization || '').replace(/"/g, '""')}"`,
+                `"${(submission.position || '').replace(/"/g, '""')}"`,
+                `"${(submission.duration || '').replace(/"/g, '""')}"`,
+                submission.status || '',
+                submission.teacherApproval || '',
+                `"${(submission.teacherMessage || '').replace(/"/g, '""')}"`,
+                submission.submittedAt || ''
+            ].join(',');
+        });
+        
+        // 組合 CSV 內容
+        const csvContent = [headers.join(','), ...csvRows].join('\n');
+        
+        res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+        res.setHeader('Content-Disposition', 'attachment; filename=internship-applications.csv');
+        
+        // 添加 BOM 以支援 Excel 中文顯示
+        res.write('\uFEFF');
+        res.end(csvContent);
+        
+    } catch (error) {
+        console.error('CSV generation error:', error);
+        res.status(500).json({ error: 'Failed to generate CSV' });
+    }
+});
+
 // SPA 路由
 app.get('*', (req, res) => {
     // Prefer built SPA in dist, fall back to public/index.html for dev
@@ -331,7 +469,7 @@ app.use((req, res, next) => {
     next();
 });
 
-const DEFAULT_PORT = parseInt(process.env.PORT, 10) || 5000;
+const DEFAULT_PORT = parseInt(process.env.PORT, 10) || 5002;
 // Try to listen on port, and if EADDRINUSE occurs try next port (up to attempts)
 function startServer(port, attempt = 0, maxAttempts = 10) {
     const server = app.listen(port)
