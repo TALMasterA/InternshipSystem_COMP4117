@@ -117,7 +117,7 @@
       <!-- Section 5: Uploaded File -->
       <div class="section-card" v-if="submission.uploadedFile">
         <div class="section-title">Supporting Document</div>
-        <a :href="'/api/uploads/' + submission.uploadedFile" target="_blank" style="color: var(--color-primary); font-size: 13px">
+        <a :href="'/uploads/documents/' + submission.uploadedFile" target="_blank" style="color: var(--color-primary); font-size: 13px">
           📎 {{ submission.uploadedFile }}
         </a>
       </div>

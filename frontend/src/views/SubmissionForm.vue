@@ -11,6 +11,13 @@
 
     <!-- ===== FORM CONTENT ===== -->
     <template v-if="!submitSuccess">
+    
+    <!-- Resubmission Banner -->
+    <div v-if="isResubmission" style="background: #e3f2fd; border: 1px solid #1976d2; border-left: 4px solid #1976d2; padding: 12px 16px; border-radius: 4px; margin-bottom: var(--spacing-lg)">
+      <div style="font-weight: 600; color: #1565c0; margin-bottom: 4px">📝 Resubmission Mode</div>
+      <div style="font-size: 13px; color: #1976d2">You are submitting a new application. Your previous rejected submission will be kept for records. Please review and update the information below.</div>
+    </div>
+    
     <!-- Header -->
     <div style="margin-bottom: var(--spacing-lg)">
       <h1
@@ -79,12 +86,12 @@
 
       <div style="display: flex; gap: var(--spacing-md)">
         <div style="flex: 1">
-          <div class="input-label">Internship Duration (From - To) *</div>
+          <div class="input-label">Internship Duration (Text) *</div>
           <input
             type="text"
             :class="['input-field', errors.duration ? 'input-error' : '']"
             v-model="formData.duration"
-            placeholder="DD/MM/YYYY - DD/MM/YYYY"
+            placeholder="e.g. 3 months"
             @blur="touch('duration')"
           />
           <div v-if="errors.duration" class="field-error">{{ errors.duration }}</div>
@@ -100,6 +107,29 @@
             @blur="touch('hoursPerWeek')"
           />
           <div v-if="errors.hoursPerWeek" class="field-error">{{ errors.hoursPerWeek }}</div>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: var(--spacing-md)">
+        <div style="flex: 1">
+          <div class="input-label">Start Date *</div>
+          <input
+            type="date"
+            :class="['input-field', errors.startDate ? 'input-error' : '']"
+            v-model="formData.startDate"
+            @blur="touch('startDate')"
+          />
+          <div v-if="errors.startDate" class="field-error">{{ errors.startDate }}</div>
+        </div>
+        <div style="flex: 1">
+          <div class="input-label">End Date *</div>
+          <input
+            type="date"
+            :class="['input-field', errors.endDate ? 'input-error' : '']"
+            v-model="formData.endDate"
+            @blur="touch('endDate')"
+          />
+          <div v-if="errors.endDate" class="field-error">{{ errors.endDate }}</div>
         </div>
       </div>
 
@@ -241,6 +271,8 @@ export default {
         organizationName: "",
         positionTitle: "",
         duration: "",
+        startDate: "",
+        endDate: "",
         hoursPerWeek: "",
         website: "",
         supervisorName: "",
@@ -256,9 +288,49 @@ export default {
       errorMessage: "",
       isSubmitting: false,
       submitSuccess: false,
+      isResubmission: false,
+      previousSubmissionId: null,
     };
   },
+  async created() {
+    // Check if this is a resubmission
+    if (this.$route.query.resubmit === 'true' && this.$route.query.previousId) {
+      this.isResubmission = true;
+      this.previousSubmissionId = this.$route.query.previousId;
+      await this.loadPreviousSubmission();
+    }
+  },
   methods: {
+    async loadPreviousSubmission() {
+      try {
+        const res = await fetch(createApiUrl(`/api/submission/${this.previousSubmissionId}`));
+        if (res.ok) {
+          const data = await res.json();
+          // Pre-fill form with previous data
+          this.formData = {
+            fullName: data.studentName || '',
+            studentId: data.studentId || '',
+            programme: data.programme || '',
+            organizationName: data.organization || '',
+            positionTitle: data.position || '',
+            duration: data.duration || '',
+            startDate: data.startDate || '',
+            endDate: data.endDate || '',
+            hoursPerWeek: data.hoursPerWeek || '',
+            website: data.website || '',
+            supervisorName: data.supervisorName || '',
+            supervisorEmail: data.supervisorEmail || '',
+            supervisorPhone: data.supervisorPhone || '',
+            description: data.description || '',
+            confirmNotStarted: false,
+            confirmCompliance: false,
+          };
+          this.charCount = this.formData.description.length;
+        }
+      } catch (err) {
+        console.error('Failed to load previous submission:', err);
+      }
+    },
     updateCharCount() {
       this.charCount = this.formData.description.length;
       if (this.charCount > 300) {
@@ -289,6 +361,20 @@ export default {
         case 'organizationName': if (!f.organizationName.trim()) errs.organizationName = 'Organization name is required.'; break;
         case 'positionTitle':    if (!f.positionTitle.trim())    errs.positionTitle    = 'Position title is required.'; break;
         case 'duration':         if (!f.duration.trim())         errs.duration         = 'Duration is required.'; break;
+        case 'startDate':
+          if (!f.startDate)   errs.startDate = 'Start date is required.';
+          else {
+            const start = new Date(f.startDate);
+            const today = new Date();
+            today.setHours(0,0,0,0);
+            if (start < today) errs.startDate = 'Start date cannot be in the past.';
+          }
+          break;
+        case 'endDate':
+          if (!f.endDate)   errs.endDate = 'End date is required.';
+          else if (f.startDate && new Date(f.endDate) <= new Date(f.startDate))
+            errs.endDate = 'End date must be after start date.';
+          break;
         case 'hoursPerWeek':
           if (!String(f.hoursPerWeek).trim())             errs.hoursPerWeek = 'Hours per week is required.';
           else if (isNaN(f.hoursPerWeek) || Number(f.hoursPerWeek) <= 0 || Number(f.hoursPerWeek) > 80)
@@ -315,7 +401,7 @@ export default {
       this.errorMessage = "";
       const errs = {};
       const fields = ['fullName','studentId','programme','organizationName','positionTitle',
-                      'duration','hoursPerWeek','supervisorName','supervisorEmail','supervisorPhone',
+                      'duration','startDate','endDate','hoursPerWeek','supervisorName','supervisorEmail','supervisorPhone',
                       'website','description','confirmNotStarted','confirmCompliance'];
       fields.forEach((f) => this._checkField(f, errs));
       this.errors = errs;
@@ -339,6 +425,8 @@ export default {
         organizationName: "",
         positionTitle: "",
         duration: "",
+        startDate: "",
+        endDate: "",
         hoursPerWeek: "",
         website: "",
         supervisorName: "",
@@ -362,7 +450,12 @@ export default {
 
       try {
         // Include the logged-in student's email so the dashboard can find this submission
-        const payload = { ...this.formData, studentEmail: authStore.email || '' };
+        const payload = { 
+          ...this.formData, 
+          studentEmail: authStore.email || '',
+          isResubmission: this.isResubmission,
+          previousSubmissionId: this.previousSubmissionId
+        };
         const formDataToSend = new FormData();
         formDataToSend.append("data", JSON.stringify(payload));
         if (this.uploadedFile) {

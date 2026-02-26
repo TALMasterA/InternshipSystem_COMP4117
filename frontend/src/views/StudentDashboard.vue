@@ -34,7 +34,13 @@
       <!-- Rejection Alert -->
       <div v-if="submission.status === 'Rejected'" class="rejection-alert">
         <div style="font-weight: 600; margin-bottom: 4px">⚠ Your application was Rejected</div>
-        <div style="font-size: 13px">{{ submission.teacherMessage || 'No reason provided.' }}</div>
+        <div style="font-size: 13px; margin-bottom: 12px">{{ submission.teacherMessage || 'No reason provided.' }}</div>
+        <button class="btn-resubmit" @click="resubmitApplication">
+          📝 Submit New Application
+        </button>
+        <div style="font-size: 11px; color: var(--color-foreground-secondary); margin-top: 8px">
+          Note: A new submission will be created. Your previous rejected submission will be kept for records.
+        </div>
       </div>
 
       <!-- Status Card -->
@@ -93,6 +99,31 @@
           </div>
         </div>
       </div>
+
+      <!-- Submission History (if multiple submissions) -->
+      <div v-if="allSubmissions.length > 1" class="teacher-info-card">
+        <div style="font-size: 14px; font-weight: 600; color: var(--color-foreground); margin-bottom: 12px">Submission History</div>
+        <table style="width:100%; border-collapse: collapse; font-size: 12px">
+          <thead>
+            <tr style="background: var(--color-background-secondary)">
+              <th style="padding: 8px; text-align: left; border-bottom: 1px solid var(--color-border)">Date</th>
+              <th style="padding: 8px; text-align: left; border-bottom: 1px solid var(--color-border)">Organization</th>
+              <th style="padding: 8px; text-align: left; border-bottom: 1px solid var(--color-border)">Position</th>
+              <th style="padding: 8px; text-align: center; border-bottom: 1px solid var(--color-border)">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="sub in allSubmissions" :key="sub.id" :style="{ background: sub.id === (submission._id || submission.id) ? '#e3f2fd' : 'transparent' }">
+              <td style="padding: 8px; border-bottom: 1px solid var(--color-border)">{{ formatDate(sub.submittedAt) }}</td>
+              <td style="padding: 8px; border-bottom: 1px solid var(--color-border)">{{ sub.organization }}</td>
+              <td style="padding: 8px; border-bottom: 1px solid var(--color-border)">{{ sub.position }}</td>
+              <td style="padding: 8px; text-align: center; border-bottom: 1px solid var(--color-border)">
+                <span class="status-badge" :class="'status-' + sub.status.toLowerCase()">{{ sub.status }}</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </template>
   </div>
 </template>
@@ -107,7 +138,8 @@ export default {
     return {
       authStore,
       loading: true,
-      submission: null,   // the student's most recent submission
+      submission: null,   // the student's most recent active submission
+      allSubmissions: [], // all submissions for history
     };
   },
   computed: {
@@ -185,14 +217,30 @@ export default {
         if (!email) { this.loading = false; return; }
 
         // Pass email as server-side filter (avoids pagination issues + Cosmos sort error)
-        const url = createApiUrl(`/api/submissions?email=${encodeURIComponent(email)}&limit=10`);
+        const url = createApiUrl(`/api/submissions?email=${encodeURIComponent(email)}&limit=50`);
         const res = await fetch(url);
         if (!res.ok) throw new Error('Failed to fetch');
         const body = await res.json();
         const list = Array.isArray(body) ? body : (body.data || []);
+        
+        this.allSubmissions = list;
+        
         if (list.length > 0) {
-          // Results already sorted by _id desc (newest first)
-          this.submission = list[0];
+          // Find the most recent non-rejected submission, or latest if all rejected
+          let activeSubmission = list.find(s => s.status !== 'Rejected');
+          if (!activeSubmission) {
+            activeSubmission = list[0]; // Latest submission (even if rejected)
+          }
+          
+          // Fetch full submission details using the ID
+          const detailUrl = createApiUrl(`/api/submission/${activeSubmission.id}`);
+          const detailRes = await fetch(detailUrl);
+          if (detailRes.ok) {
+            this.submission = await detailRes.json();
+          } else {
+            // Fallback to summary if detail fetch fails
+            this.submission = summaryRecord;
+          }
         }
       } catch (err) {
         console.error('[StudentDashboard] load error:', err);
@@ -204,6 +252,20 @@ export default {
       if (step.active && step.route) {
         this.$router.push(step.route);
       }
+    },
+    resubmitApplication() {
+      // Navigate to submission form with previous data for resubmission
+      this.$router.push({
+        path: '/submission-form',
+        query: {
+          resubmit: 'true',
+          previousId: this.submission._id || this.submission.id
+        }
+      });
+    },
+    formatDate(dateStr) {
+      if (!dateStr) return '—';
+      return new Date(dateStr).toLocaleDateString();
     },
     logout() {
       if (confirm('Are you sure you want to logout?')) {
@@ -346,4 +408,15 @@ export default {
   font-size: 13px;
 }
 .btn-review:hover { opacity: 0.85; }
+.btn-resubmit {
+  background-color: #1976d2;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+}
+.btn-resubmit:hover { background-color: #1565c0; }
 </style>

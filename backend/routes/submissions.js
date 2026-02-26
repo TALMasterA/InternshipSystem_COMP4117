@@ -129,6 +129,8 @@ router.post('/submit-internship-form', upload.single('file'), async (req, res) =
       website:           formData.website           || '',
       position:          formData.positionTitle     || '',
       duration:          formData.duration          || '',
+      startDate:         formData.startDate         || '',
+      endDate:           formData.endDate           || '',
       hoursPerWeek:      String(formData.hoursPerWeek || ''),
       supervisorName:    formData.supervisorName    || '',
       supervisorEmail:   formData.supervisorEmail   || '',
@@ -138,6 +140,8 @@ router.post('/submit-internship-form', upload.single('file'), async (req, res) =
       confirmCompliance: !!formData.confirmCompliance,
       academicYear:      formData.academicYear || currentAcademicYear(),
       isCurrent:         formData.isCurrent !== false,
+      isResubmission:    formData.isResubmission || false,
+      previousSubmissionId: formData.previousSubmissionId || null,
       validationChecklist: [],
       ...(req.file && { uploadedFile: req.file.filename }),
     });
@@ -222,6 +226,20 @@ router.patch('/submission/:id', async (req, res) => {
   } catch (err) {
     console.error('[submissions] Edit error:', err.message);
     res.status(500).json({ error: 'Failed to update submission' });
+  }
+});
+
+// ─── DELETE /api/submission/:id  (admin delete) ──────────────────────────────
+
+router.delete('/submission/:id', async (req, res) => {
+  try {
+    const deleted = await Submission.findByIdAndDelete(req.params.id);
+    if (!deleted) return res.status(404).json({ error: 'Submission not found' });
+    invalidateYearsCache();
+    res.json({ success: true, message: 'Submission deleted successfully' });
+  } catch (err) {
+    console.error('[submissions] Delete error:', err.message);
+    res.status(500).json({ error: 'Failed to delete submission' });
   }
 });
 

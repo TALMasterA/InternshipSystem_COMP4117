@@ -23,8 +23,13 @@
             "command": "npx",
             "args": ["-y", "mongodb-mcp-server@latest", "--readOnly"],
             "env": {
-                "MDB_MCP_CONNECTION_STRING": "mongodb://localhost:27017/booklibrary"
+                "MDB_MCP_CONNECTION_STRING": "mongodb://f2233156:oDb5Ree2JSIJDmqEIHpZBOlh6YxKhfI0T3iWd9qQ7oifIlwgx73IL7DXaay9ttbX54hBvG9wRcJXACDbgzlpgQ==@f2233156.mongo.cosmos.azure.com:10255/?ssl=true&replicaSet=globaldb&retrywrites=false&maxIdleTimeMS=120000&appName=@f2233156@"
             }
+        },
+        "chrome-devtools": {
+            "command": "npx",
+            "args": ["-y", "chrome-devtools-mcp@latest"]
         }
+        
     }
 }

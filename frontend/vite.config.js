@@ -24,11 +24,17 @@ export default defineConfig(({ command, mode }) => {
       proxy: {
         '/api': {
           // 開發環境時代理到本地後端
-          target: env.VITE_API_BASE_URL || 'http://localhost:5002',
+          target: env.VITE_API_BASE_URL || 'http://localhost:5003',
           changeOrigin: true,
           secure: false,
           // 保持 /api 前綴
           rewrite: (path) => path.replace(/^\/api/, '/api')
+        },
+        '/uploads': {
+          // Proxy uploaded files to backend
+          target: env.VITE_API_BASE_URL || 'http://localhost:5003',
+          changeOrigin: true,
+          secure: false
         }
       }
     },

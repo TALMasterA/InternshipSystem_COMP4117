@@ -81,7 +81,10 @@
             <button class="btn-secondary" @click="sendEmailToStudent" :disabled="emailSending || !editRecord.studentEmail">
               {{ emailSending ? 'Sending…' : '✉ Email Student' }}
             </button>
-            <button class="btn-danger" @click="clearEdit">Clear</button>
+            <button class="btn-danger" @click="deleteSubmission" :disabled="deleting">
+              {{ deleting ? 'Deleting…' : '🗑 Delete' }}
+            </button>
+            <button class="btn-secondary" @click="clearEdit">Clear</button>
           </div>
         </template>
       </div>
@@ -178,6 +181,7 @@ export default {
       editError:         '',
       editSuccess:       '',
       saving:            false,
+      deleting:          false,
       emailSending:      false,
       // Import
       importFile:        null,
@@ -251,6 +255,30 @@ export default {
       this.editId      = '';
       this.editError   = '';
       this.editSuccess = '';
+    },
+
+    async deleteSubmission() {
+      if (!this.editRecord) return;
+      const id = this.editRecord._id || this.editRecord.id;
+      if (!confirm(`Are you sure you want to DELETE this submission for ${this.editRecord.studentName} (${this.editRecord.studentId})?\n\nThis action cannot be undone!`)) {
+        return;
+      }
+      this.deleting    = true;
+      this.editError   = '';
+      this.editSuccess = '';
+      try {
+        const res = await fetch(createApiUrl(`/api/submission/${id}`), { method: 'DELETE' });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Delete failed');
+        this.editSuccess = '🗑 Record deleted successfully.';
+        this.editRecord  = null;
+        this.editId      = '';
+        await this.loadStats();
+      } catch (e) {
+        this.editError = e.message;
+      } finally {
+        this.deleting = false;
+      }
     },
 
     async sendEmailToStudent() {

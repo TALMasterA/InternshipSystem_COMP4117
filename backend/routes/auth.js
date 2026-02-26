@@ -30,8 +30,10 @@ async function migratePasswords() {
   }
   let migrated = 0;
   for (const user of users) {
-    if (!user.password.startsWith("$2")) {
-      const hashed = await bcrypt.hash(user.password, SALT_ROUNDS);
+    // Convert password to string in case it's stored as a number in DB
+    const pwd = String(user.password);
+    if (!pwd.startsWith("$2")) {
+      const hashed = await bcrypt.hash(pwd, SALT_ROUNDS);
       await User.findByIdAndUpdate(user._id, { password: hashed });
       migrated++;
     }
@@ -56,16 +58,20 @@ router.post("/login", async (req, res) => {
     const user = await User.findOne({ email: email.toLowerCase().trim() });
     if (!user) return res.status(401).json({ error: "Invalid credentials" });
 
+    // Convert password to string in case it's stored as a number in DB
+    const storedPassword = String(user.password);
+    const inputPassword = String(password);
+
     let match = false;
-    if (user.password.startsWith("$2")) {
+    if (storedPassword.startsWith("$2")) {
       // Normal case: bcrypt hash stored in DB
-      match = await bcrypt.compare(password, user.password);
+      match = await bcrypt.compare(inputPassword, storedPassword);
     } else {
       // Plaintext password in DB (inserted directly without hashing) — compare
       // directly, then upgrade to bcrypt so future logins use the hash.
-      match = (password === user.password);
+      match = (inputPassword === storedPassword);
       if (match) {
-        const hashed = await bcrypt.hash(password, SALT_ROUNDS);
+        const hashed = await bcrypt.hash(inputPassword, SALT_ROUNDS);
         await User.findByIdAndUpdate(user._id, { password: hashed });
         console.log(`[auth] Auto-upgraded plaintext password to bcrypt for ${user.email}`);
       }

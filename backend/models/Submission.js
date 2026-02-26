@@ -35,6 +35,11 @@ const submissionSchema = new mongoose.Schema(
     teacherApproval:    { type: String, enum: ['approved', 'rejected', null], default: null },
     teacherMessage:     { type: String, default: '' },
     uploadedFile:       { type: String, default: '' },
+    
+    // Resubmission tracking
+    isResubmission:     { type: Boolean, default: false },
+    previousSubmissionId: { type: mongoose.Schema.Types.ObjectId, ref: 'Submission', default: null },
+    submissionVersion:  { type: Number, default: 1 },
   },
   { timestamps: { createdAt: 'submittedAt', updatedAt: 'updatedAt' } }
 );
