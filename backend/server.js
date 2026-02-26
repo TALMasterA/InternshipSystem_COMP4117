@@ -1,22 +1,26 @@
 /**
  * server.js — Entry Point
  *
- * Intentionally thin. All business logic lives in:
+ * All business logic lives in:
  *   routes/auth.js        — POST /api/login
  *   routes/submissions.js — Submission CRUD, approval, downloads
  *   routes/contracts.js   — Phase 2 contract upload & listing
  *   routes/exports.js     — Bulk PDF / CSV exports
  *   middleware/upload.js  — Multer disk-storage configuration
- *   data/store.js         — In-memory store + JSON file persistence
+ *   models/               — Mongoose schemas (Submission, Contract, User)
+ *   config/database.js    — MongoDB connection
  */
 
-const express = require('express');
-const cors    = require('cors');
-const path    = require('path');
-const fs      = require('fs');
-const multer  = require('multer');
+require('dotenv').config();
 
-const { uploadsDir } = require('./middleware/upload.js');
+const express   = require('express');
+const cors      = require('cors');
+const path      = require('path');
+const fs        = require('fs');
+const multer    = require('multer');
+const connectDB = require('./config/database.js');
+
+const { uploadsDir }   = require('./middleware/upload.js');
 const authRoutes       = require('./routes/auth.js');
 const submissionRoutes = require('./routes/submissions.js');
 const contractRoutes   = require('./routes/contracts.js');
@@ -93,5 +97,10 @@ function startServer(port, attempt = 0, maxAttempts = 10) {
     });
 }
 
-startServer(DEFAULT_PORT);
+async function main() {
+  await connectDB();
+  startServer(DEFAULT_PORT);
+}
+
+main();
 

@@ -1,39 +1,36 @@
 /**
  * Contracts Routes
- * POST /api/submit-contract
- * GET  /api/contracts
  */
 
-const express = require('express');
+const express    = require('express');
 const { upload } = require('../middleware/upload.js');
+const Contract   = require('../models/Contract.js');
 
 const router = express.Router();
 
-// ─── Upload a signed contract (Phase 2) ─────────────────────────────────────
-
-router.post('/submit-contract', upload.single('file'), (req, res) => {
-  if (!req.file) {
-    return res.status(400).json({ error: 'No file uploaded' });
+router.post('/submit-contract', upload.single('file'), async (req, res) => {
+  if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
+  try {
+    const { studentName = '', studentId = '' } = req.body;
+    await Contract.create({
+      studentName, studentId,
+      fileName: req.file.originalname,
+      fileUrl:  `/uploads/contracts/${req.file.filename}`,
+    });
+    res.json({ success: true, message: 'Contract uploaded successfully' });
+  } catch (err) {
+    console.error('[contracts] Upload error:', err.message);
+    res.status(500).json({ error: 'Failed to save contract' });
   }
-  console.log('[contracts] Uploaded:', req.file.filename);
-  res.json({ success: true, message: 'Contract uploaded successfully' });
 });
 
-// ─── List contracts (PO Phase 2 queue) ──────────────────────────────────────
-
-router.get('/contracts', (req, res) => {
-  // TODO: replace with persistent store when Phase 2 storage is implemented
-  const contracts = [
-    {
-      id: 1,
-      studentName: 'John Doe',
-      studentId: 'S1234567',
-      fileName: 'contract_signed_john.pdf',
-      fileUrl: '/uploads/contracts/contract_signed_john.pdf',
-      status: 'Pending Review',
-    },
-  ];
-  res.json(contracts);
+router.get('/contracts', async (req, res) => {
+  try {
+    const contracts = await Contract.find().sort({ uploadedAt: -1 }).lean();
+    res.json(contracts.map((c) => ({ ...c, id: c._id })));
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to fetch contracts' });
+  }
 });
 
 module.exports = router;

@@ -1,159 +1,172 @@
-# Azure 部署指南
+# Deployment Guide
 
-本專案採用二層架構，分別部署前端和後端到不同的 Azure 服務。
+This project uses a two-tier architecture deployed to separate Azure services.
 
-## 架構概覽
+---
 
-- **前端**: Vue.js + Vite → Azure Static Web Apps
-- **後端**: Express.js → Azure Web Apps
+## Architecture Overview
 
-## 前端部署 (Azure Static Web Apps)
+| Tier | Technology | Azure Service |
+|------|-----------|---------------|
+| Frontend | Vue.js 3 + Vite | Azure Static Web Apps |
+| Backend | Express.js + Node.js 18 | Azure Web Apps |
+| Database | MongoDB (Mongoose) | Azure Cosmos DB (MongoDB API) |
 
-### 1. 建立 Azure Static Web Apps 資源
+---
 
-1. 在 Azure Portal 建立 Static Web Apps 資源
-2. 連接到您的 GitHub 儲存庫
-3. 設定建置配置：
-   - **App location**: `/`
-   - **Api location**: `` (留空)
+## Frontend Deployment — Azure Static Web Apps
+
+### 1. Create the Azure resource
+
+1. In the Azure Portal, create a **Static Web App** resource.
+2. Connect it to the GitHub repository.
+3. Set the build configuration:
+   - **App location**: `frontend`
+   - **Api location**: *(leave blank)*
    - **Output location**: `dist`
 
-### 2. 環境變量設定
+> ⚠️ `app_location` must be `frontend`, **not** `/`. The source code lives in the `frontend/` subfolder.
 
-在 Azure Static Web Apps 的 Configuration 中設定：
+### 2. GitHub Actions workflow
 
+The workflow file is at `.github/workflows/azure-static-web-apps.yml`.  
+It runs automatically on every push to `main`.
+
+Key settings in the workflow:
+```yaml
+app_location: "frontend"
+output_location: "dist"
+```
+
+### 3. Environment variables (production)
+
+In the Azure Static Web Apps portal under **Configuration**, add:
 ```
 VITE_API_BASE_URL=https://your-backend-app.azurewebsites.net
-VITE_APP_ENV=production
 ```
 
-### 3. GitHub Actions
+---
 
-系統會自動建立 GitHub Actions workflow，或使用提供的 `.github/workflows/azure-static-web-apps.yml`。
+## Backend Deployment — Azure Web Apps
 
-## 後端部署 (Azure Web Apps)
+### 1. Create the Azure resource
 
-### 1. 建立 Azure Web Apps 資源
+1. In the Azure Portal, create a **Web App** resource.
+2. Runtime stack: **Node.js 18 LTS**
+3. Choose an appropriate App Service Plan.
 
-1. 在 Azure Portal 建立 Web App 資源
-2. 選擇 Runtime stack: Node.js 18 LTS
-3. 選擇適當的 App Service Plan
+### 2. GitHub Actions workflow
 
-### 2. 部署設定
+The workflow file is at `.github/workflows/azure-webapps-node.yml`.  
+It deploys the contents of `backend/` to the Azure Web App.
 
-#### 方式一：GitHub Actions (推薦)
+Required GitHub secret:
+- `AZUREAPPSERVICE_PUBLISHPROFILE` — download from Azure Web Apps → **Get publish profile**
 
-1. 在 Azure Web Apps 的 Deployment Center 設定 GitHub Actions
-2. 使用提供的 `.github/workflows/azure-webapps-node.yml`
-3. 設定必要的 Secrets：
-   - `AZUREAPPSERVICE_PUBLISHPROFILE`: 從 Azure Web Apps 下載的發佈配置檔
+### 3. Application settings (Azure Web Apps → Configuration)
 
-#### 方式二：手動部署
-
-```bash
-# 準備後端檔案
-cp package-backend.json package.json
-npm install --production
-
-# 壓縮檔案
-zip -r backend-deploy.zip server.js package.json web.config data/ uploads/
-
-# 上傳到 Azure Web Apps
-```
-
-### 3. 應用程式設定
-
-在 Azure Web Apps 的 Configuration > Application settings 中設定：
+Add these environment variables in the Azure Portal:
 
 ```
 NODE_ENV=production
 WEBSITE_NODE_DEFAULT_VERSION=~18
 PORT=8080
+MONGODB_URI=<your Cosmos DB connection string>
 ```
 
-## 本機開發
+> The `MONGODB_URI` must match the format used locally in `backend/.env`.  
+> Get the connection string from the Azure Cosmos DB resource → **Connection String**.
 
-### 前端開發
+### 4. Cosmos DB connection (production)
 
-```bash
-npm install
-npm run dev
+The backend uses Mongoose with the following options for Cosmos DB compatibility:
+
+```javascript
+// backend/config/database.js
+const options = { tlsAllowInvalidCertificates: true };
+await mongoose.connect(uri, options);
 ```
 
-前端會在 `http://localhost:5173` 運行，API 請求會代理到後端。
+No additional configuration is needed beyond setting `MONGODB_URI` in Application Settings.
 
-### 後端開發
+---
+
+## Local Development
+
+### Prerequisites
+
+- Node.js 18+
+- `backend/.env` file with `MONGODB_URI` (see [README.md](README.md))
+
+### Run backend
 
 ```bash
-# 複製後端 package.json
-cp package-backend.json package.json
+cd backend
 npm install
 node server.js
+# Backend API: http://localhost:5002
 ```
 
-後端會在 `http://localhost:5002` 運行。
+### Run frontend
 
-## 環境變量
-
-### 前端環境變量
-
-- `.env`: 開發環境配置
-- `.env.production`: 生產環境配置
-- `.env.example`: 範例檔案
-
-### 後端環境變量
-
-後端可以通過 Azure Web Apps 的 Application Settings 或環境變量檔案設定。
-
-## 檔案結構
-
-```
-├── src/                     # 前端原始碼
-├── dist/                    # 前端建置輸出
-├── server.js                # 後端伺服器
-├── package.json             # 前端依賴
-├── package-backend.json     # 後端依賴
-├── staticwebapp.config.json # Azure Static Web Apps 配置
-├── web.config               # Azure Web Apps 配置
-└── .github/workflows/       # GitHub Actions workflows
+```bash
+cd frontend
+npm install
+npm run dev
+# Frontend: http://localhost:5173
 ```
 
-## 部署檢查清單
+The Vite dev server proxies all `/api/*` requests to `http://localhost:5002`, so no CORS setup is needed locally.
 
-### 前端部署前
-- [ ] 更新 `.env.production` 中的 API URL
-- [ ] 確認 `staticwebapp.config.json` 配置正確
-- [ ] 執行 `npm run build` 測試建置
+---
 
-### 後端部署前
-- [ ] 確認 `package-backend.json` 包含所有必要依賴
-- [ ] 測試 `server.js` 在生產環境設定下運行
-- [ ] 確認 `web.config` 配置正確
-- [ ] 檢查檔案上傳路徑和權限
+## Pre-Deployment Checklist
 
-### 部署後測試
-- [ ] 前端頁面正常載入
-- [ ] API 端點可以正常調用
-- [ ] 檔案上傳功能正常
-- [ ] 路由和導航正常運作
+### Frontend
+- [ ] `app_location: "frontend"` is set in the GitHub Actions workflow
+- [ ] `VITE_API_BASE_URL` is set to the production backend URL in Azure Static Web Apps configuration
+- [ ] `npm run build` completes without errors locally: `cd frontend && npm run build`
 
-## 故障排除
+### Backend
+- [ ] `MONGODB_URI` is set in Azure Web Apps Application Settings
+- [ ] `NODE_ENV=production` is set
+- [ ] `backend/web.config` is present (configures IIS for Node.js)
+- [ ] `backend/uploads/` folder exists (or is created at startup)
 
-### 常見問題
+### Post-deployment verification
+- [ ] Frontend loads at the Static Web Apps URL
+- [ ] Login works with test credentials
+- [ ] API calls succeed (check browser Network tab)
+- [ ] File upload works (contract submission)
+- [ ] SPA routing works (refresh any page — no 404)
 
-1. **CORS 錯誤**: 檢查後端 CORS 配置是否包含前端域名
-2. **API 調用失敗**: 確認前端的 API URL 設定正確
-3. **檔案上傳失敗**: 檢查 Azure Web Apps 的檔案系統權限
-4. **路由 404 錯誤**: 確認 `staticwebapp.config.json` 的路由配置
+---
 
-### 日誌查看
+## Troubleshooting
 
-- **前端**: Azure Static Web Apps > Functions > Monitor
-- **後端**: Azure Web Apps > Log stream 或 Application Insights
+| Symptom | Likely Cause | Fix |
+|---------|-------------|-----|
+| Frontend deploys but shows blank/404 | Wrong `app_location` | Set `app_location: "frontend"` in workflow |
+| API calls fail in production | Wrong API URL | Set `VITE_API_BASE_URL` in SWA configuration |
+| Backend fails to start | Missing `MONGODB_URI` | Add `MONGODB_URI` to App Service Application Settings |
+| `MongoServerError: SSL` | TLS cert issue | `tlsAllowInvalidCertificates: true` is already set in `config/database.js` |
+| File upload fails | Missing `uploads/` folder | Add startup script to create the folder, or handle in code |
+| SPA route returns 404 on refresh | Missing rewrite rule | Check `frontend/staticwebapp.config.json` has the `/*` → `/index.html` fallback |
 
-## 成本優化建議
+### Viewing logs
 
-1. 使用 Azure Static Web Apps 的免費層用於前端
-2. 後端選擇適當大小的 App Service Plan
-3. 設定自動縮放以應對流量變化
-4. 定期檢查和清理不必要的資源
+- **Frontend**: Azure Static Web Apps → Functions → Monitor (for any SSR/function logs)
+- **Backend**: Azure Web Apps → Log stream *(enable Application Logging first)*
+
+---
+
+## File Reference
+
+| File | Purpose |
+|------|---------|
+| `frontend/staticwebapp.config.json` | SPA routing rules for Azure Static Web Apps |
+| `backend/web.config` | IIS/Node.js config for Azure Web Apps |
+| `.github/workflows/azure-static-web-apps.yml` | Frontend CI/CD pipeline |
+| `.github/workflows/azure-webapps-node.yml` | Backend CI/CD pipeline |
+| `backend/.env.example` | Template for local environment variables |
+| `backend/config/database.js` | Mongoose connection with Cosmos DB options |

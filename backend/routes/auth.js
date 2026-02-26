@@ -1,38 +1,49 @@
 /**
  * Auth Routes
  * POST /api/login
+ *
+ * Users are stored in MongoDB. On first start, seedUsers() creates the default accounts.
  */
 
-const express = require('express');
+const express = require("express");
+const User    = require("../models/User.js");
 
 const router = express.Router();
 
-// Hardcoded user store — replace with a hashed DB in production
-const users = [
-  { email: 'po@example.com',      password: 'password123', role: 'po'      },
-  { email: 'student@example.com', password: 'password123', role: 'student' },
-  { email: 'admin@example.com',   password: 'admin123',    role: 'admin'   },
-];
+// ─── Seed default accounts if the collection is empty ────────────────────────
 
-/**
- * POST /api/login
- * Body: { email: string, password: string }
- * Returns: { success: true, role: string } | 401
- */
-router.post('/login', (req, res) => {
+async function seedUsers() {
+  const count = await User.countDocuments();
+  if (count > 0) return;
+
+  await User.insertMany([
+    { email: "po@example.com",      password: "password123", role: "po",      name: "Programme Officer" },
+    { email: "student@example.com", password: "password123", role: "student", name: "John Student"      },
+    { email: "admin@example.com",   password: "admin123",    role: "admin",   name: "Admin"             },
+  ]);
+  console.log("[auth] Default users seeded");
+}
+
+seedUsers().catch((err) => console.error("[auth] Seed failed:", err.message));
+
+// ─── POST /api/login ─────────────────────────────────────────────────────────
+
+router.post("/login", async (req, res) => {
   const { email, password } = req.body;
 
   if (!email || !password) {
-    return res.status(400).json({ error: 'Email and password are required' });
+    return res.status(400).json({ error: "Email and password are required" });
   }
 
-  const user = users.find((u) => u.email === email && u.password === password);
+  try {
+    const user = await User.findOne({ email: email.toLowerCase(), password });
+    if (!user) return res.status(401).json({ error: "Invalid credentials" });
 
-  if (!user) {
-    return res.status(401).json({ error: 'Invalid credentials' });
+    res.json({ success: true, role: user.role, name: user.name });
+  } catch (err) {
+    console.error("[auth] Login error:", err.message);
+    res.status(500).json({ error: "Login failed" });
   }
-
-  res.json({ success: true, role: user.role });
 });
 
 module.exports = router;

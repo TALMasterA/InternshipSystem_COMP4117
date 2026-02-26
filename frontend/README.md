@@ -1,93 +1,98 @@
-# 實習系統前端
+# Internship System — Frontend
 
-基於 Vue.js 3 + Vite 的前端應用程式，部署到 Azure Static Web Apps。
+Vue.js 3 SPA built with Vite. In development, all `/api/*` requests are automatically proxied to the local backend on port 5002 — no extra config needed.
 
-## 開發環境設定
+## Setup
 
 ```bash
-# 安裝依賴
+cd frontend
 npm install
-
-# 啟動開發服務器 (http://localhost:5173)
 npm run dev
-
-# 建置生產版本
-npm run build
-
-# 預覽生產版本
-npm run preview
+# Runs at http://localhost:5173
 ```
 
-## 環境變數
-
-複製 `.env.example` 到 `.env` 並配置：
+## Build for Production
 
 ```bash
-cp .env.example .env
+npm run build    # outputs to dist/
+npm run preview  # preview the production build locally
 ```
 
-主要環境變數：
-
-- `VITE_API_BASE_URL`: 後端 API 基礎 URL
-- `VITE_APP_ENV`: 應用環境 (development/production)
-
-## 部署
-
-### Azure Static Web Apps
-
-1. 推送代碼到 GitHub
-2. GitHub Actions 會自動觸發建置和部署
-3. 配置檔案：`staticwebapp.config.json`
-
-### 本地建置測試
-
-```bash
-npm run build
-npm run preview
-```
-
-## 專案結構
+## Folder Structure
 
 ```
-src/
-├── components/          # Vue 組件
+frontend/src/
+├── App.vue                    # Root component — global CSS design tokens (:root)
+├── main.js                    # Application entry point
+├── router.js                  # Vue Router — routes + navigation guards (auth/role)
+├── styles.css                 # Global base styles
+├── views/                     # Full-page route components
 │   ├── Login.vue
 │   ├── StudentDashboard.vue
+│   ├── SubmissionForm.vue
+│   ├── ReviewSubmission.vue
+│   ├── StudentPhase2Contract.vue
 │   ├── PODashboard.vue
-│   └── ...
-├── config/             # 配置檔案
-│   └── api.js          # API 配置
-├── App.vue             # 根組件
-├── main.js            # 應用入口
-└── router.js          # 路由配置
+│   ├── PODashboardPhase2.vue
+│   └── POReviewDetails.vue
+├── store/
+│   └── auth.js                # Reactive auth singleton (role, isLoggedIn) persisted to sessionStorage
+├── services/
+│   ├── auth.service.js        # POST /api/login
+│   ├── submissions.service.js # Submission CRUD + CSV/PDF downloads
+│   └── contracts.service.js   # Phase 2 contract upload
+└── config/
+    └── api.js                 # createApiUrl() — dev proxy vs production base URL
 ```
 
-## 技術堆疊
+## Routes
 
-- Vue.js 3 (Composition API)
-- Vue Router 4
-- Vite (建置工具)
-- Azure Static Web Apps
+| Path | Component | Role Required |
+|------|-----------|---------------|
+| `/login` | Login.vue | — |
+| `/student-dashboard` | StudentDashboard.vue | student |
+| `/submission-form` | SubmissionForm.vue | student |
+| `/review-submission` | ReviewSubmission.vue | student |
+| `/student-phase2-contract` | StudentPhase2Contract.vue | student |
+| `/po-dashboard` | PODashboard.vue | po |
+| `/po-dashboard-phase2` | PODashboardPhase2.vue | po |
+| `/po-review-details/:id` | POReviewDetails.vue | po |
 
-## API 整合
+## Making API Calls
 
-使用統一的 API 配置模組 (`src/config/api.js`)：
+Always use `createApiUrl()` so the correct base URL is used in both dev and production:
 
 ```javascript
 import { createApiUrl } from "@/config/api.js";
 
-// 在組件中使用
-const response = await fetch(createApiUrl("/api/endpoint"));
+const res = await fetch(createApiUrl("/api/submissions"));
+const data = await res.json();
 ```
 
-## 開發注意事項
+## Auth Store
 
-- 所有 API 調用都應使用 `createApiUrl()` 函數
-- 開發環境會自動代理 `/api` 請求到本地後端
-- 生產環境需要正確配置 `VITE_API_BASE_URL`
+```javascript
+import { authStore } from "@/store/auth.js";
 
-## 故障排除
+authStore.role        // 'student' | 'po' | 'admin' | null
+authStore.isLoggedIn  // boolean
+authStore.isStudent   // boolean
+authStore.isPO        // boolean
+authStore.login(role) // persist login
+authStore.logout()    // clear session + redirect to /login
+```
 
-1. **開發服務器啟動失敗**：檢查 Node.js 版本 (需要 >= 16)
-2. **API 調用失敗**：檢查後端是否運行在正確的端口
-3. **建置失敗**：清除 `node_modules` 並重新安裝依賴
+## Tech Stack
+
+- Vue.js 3 + Vue Router 4
+- Vite — dev server and build tool
+- Azure Static Web Apps — production hosting
+
+## Troubleshooting
+
+| Problem | Fix |
+|---------|-----|
+| Blank page on a route | Check browser console; ensure backend is running on port 5002 |
+| API calls return 404 | Backend must be running (`cd backend && node server.js`) |
+| Build fails | Delete `node_modules/` and run `npm install` again |
+| Login redirects to `/login` unexpectedly | `sessionStorage` cleared — log in again |
