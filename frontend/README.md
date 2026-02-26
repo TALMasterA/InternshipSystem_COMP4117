@@ -54,9 +54,10 @@ frontend/src/
 | `/submission-form` | SubmissionForm.vue | student |
 | `/review-submission` | ReviewSubmission.vue | student |
 | `/student-phase2-contract` | StudentPhase2Contract.vue | student |
-| `/po-dashboard` | PODashboard.vue | po |
-| `/po-dashboard-phase2` | PODashboardPhase2.vue | po |
-| `/po-review-details/:id` | POReviewDetails.vue | po |
+| `/po-dashboard` | PODashboard.vue | po, admin |
+| `/po-dashboard-phase2` | PODashboardPhase2.vue | po, admin |
+| `/po-review-details/:id` | POReviewDetails.vue | po, admin |
+| `/admin` | AdminPanel.vue | admin |
 
 ## Making API Calls
 
@@ -65,8 +66,9 @@ Always use `createApiUrl()` so the correct base URL is used in both dev and prod
 ```javascript
 import { createApiUrl } from "@/config/api.js";
 
-const res = await fetch(createApiUrl("/api/submissions"));
-const data = await res.json();
+const res = await fetch(createApiUrl("/api/submissions?page=1&limit=20"));
+const body = await res.json();
+// body = { data: [...], total, page, limit, pages }
 ```
 
 ## Auth Store
@@ -75,9 +77,14 @@ const data = await res.json();
 import { authStore } from "@/store/auth.js";
 
 authStore.role        // 'student' | 'po' | 'admin' | null
+authStore.email       // logged-in user email
+authStore.name        // logged-in user display name
 authStore.isLoggedIn  // boolean
 authStore.isStudent   // boolean
-authStore.isPO        // boolean
+authStore.isPO        // boolean (true for both po and admin)
+authStore.login(role, email, name)   // call after successful login
+authStore.logout()    // clears state and sessionStorage
+```
 authStore.login(role) // persist login
 authStore.logout()    // clear session + redirect to /login
 ```

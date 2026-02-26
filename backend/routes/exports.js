@@ -10,7 +10,9 @@ const router = express.Router();
 
 router.get('/export/applications/pdf', async (req, res) => {
   try {
-    const submissions = await Submission.find().lean();
+    const submissions = await Submission.find().select(
+      'studentName studentId organization position duration status teacherMessage'
+    ).lean();
     const doc = new PDFDocument({ margin: 50 });
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Disposition', 'attachment; filename=internship-applications.pdf');
@@ -45,7 +47,9 @@ router.get('/export/applications/pdf', async (req, res) => {
 
 router.get('/export/applications/csv', async (req, res) => {
   try {
-    const submissions = await Submission.find().lean();
+    const submissions = await Submission.find().select(
+      'studentName studentId organization position duration status teacherApproval teacherMessage submittedAt'
+    ).lean();
     const headers = ['ID','Student Name','Student ID','Organization','Position','Duration','Status','PO Approval','PO Message','Submitted At'];
     const rows = submissions.map((s) =>
       [s._id,s.studentName,s.studentId,s.organization,s.position,s.duration,s.status,

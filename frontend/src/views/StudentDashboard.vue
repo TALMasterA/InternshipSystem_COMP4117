@@ -3,99 +3,80 @@
     <!-- Header -->
     <div class="header-bar">
       <div class="flex-column">
-        <div
-          style="
-            color: var(--color-foreground);
-            font-size: 20px;
-            font-weight: 600;
-          "
-        >
+        <div style="color: var(--color-foreground); font-size: 20px; font-weight: 600">
           My Internship Submission
         </div>
       </div>
-      <div style="color: var(--color-foreground-secondary); font-size: 13px">
-        {{ studentName }} ({{ studentId }})
+      <div style="color: var(--color-foreground-secondary); font-size: 13px; display: flex; align-items: center; gap: 8px">
+        <span v-if="submission">{{ submission.studentName }} ({{ submission.studentId }})</span>
+        <span v-else>{{ authStore.name || authStore.email }}</span>
         <span
-          style="
-            cursor: pointer;
-            margin-left: 20px;
-            color: var(--color-primary);
-          "
+          style="cursor: pointer; margin-left: 20px; color: var(--color-primary)"
           @click="logout"
           >Logout</span
         >
       </div>
     </div>
 
-    <!-- Content Area -->
-    <div class="flex-column" style="gap: var(--spacing-md)">
+    <!-- Loading -->
+    <div v-if="loading" style="padding: 40px; text-align: center; color: var(--color-foreground-secondary)">
+      Loading your submission…
+    </div>
+
+    <!-- No Submission -->
+    <div v-else-if="!submission" class="status-card" style="align-items: center; gap: var(--spacing-md)">
+      <div style="font-size: 14px; color: var(--color-foreground-secondary)">You have not submitted an internship application yet.</div>
+      <button class="btn-review" style="width: 180px" @click="$router.push('/submission-form')">Start Application</button>
+    </div>
+
+    <!-- Submission exists -->
+    <template v-else>
+      <!-- Rejection Alert -->
+      <div v-if="submission.status === 'Rejected'" class="rejection-alert">
+        <div style="font-weight: 600; margin-bottom: 4px">⚠ Your application was Rejected</div>
+        <div style="font-size: 13px">{{ submission.teacherMessage || 'No reason provided.' }}</div>
+      </div>
+
       <!-- Status Card -->
       <div class="status-card">
-        <div
-          style="color: var(--color-primary); font-size: 12px; font-weight: 500"
-        >
-          Current Status
+        <div style="color: var(--color-primary); font-size: 12px; font-weight: 500">Current Status</div>
+        <div style="display: flex; align-items: center; gap: 12px">
+          <div style="color: var(--color-primary); font-size: 16px; font-weight: 600">{{ statusMessage }}</div>
+          <span class="status-badge" :class="'status-' + submission.status.toLowerCase()">{{ submission.status }}</span>
         </div>
-        <div
-          style="color: var(--color-primary); font-size: 16px; font-weight: 600"
-        >
-          {{ statusMessage }}
+        <div style="font-size: 12px; color: var(--color-foreground-secondary)">
+          Academic Year: {{ submission.academicYear || '—' }}
+          <span v-if="submission.organization"> &nbsp;|&nbsp; {{ submission.organization }}</span>
         </div>
       </div>
 
-      <!-- Teacher Inform Box -->
+      <!-- PO Note -->
       <div class="teacher-info-card">
-        <div
-          style="
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-          "
-        >
-          <div
-            style="
-              font-size: 14px;
-              font-weight: 600;
-              color: var(--color-foreground);
-            "
-          >
-            Programme Office Note
-          </div>
-          <div :class="['teacher-status', teacherStatusClass]">
-            {{ teacherStatusText }}
-          </div>
+        <div style="display: flex; justify-content: space-between; align-items: center">
+          <div style="font-size: 14px; font-weight: 600; color: var(--color-foreground)">Programme Office Note</div>
+          <div :class="['teacher-status', teacherStatusClass]">{{ teacherStatusText }}</div>
         </div>
-        <div
-          style="
-            margin-top: 8px;
-            color: var(--color-foreground-secondary);
-            font-size: 13px;
-          "
-        >
-          <div v-if="teacherMessage">{{ teacherMessage }}</div>
-          <div
-            v-else
-            style="font-style: italic; color: var(--color-foreground-secondary)"
-          >
-            No message from the Programme Office yet.
-          </div>
+        <div style="margin-top: 8px; color: var(--color-foreground-secondary); font-size: 13px">
+          <div v-if="submission.teacherMessage">{{ submission.teacherMessage }}</div>
+          <div v-else style="font-style: italic">No message from the Programme Office yet.</div>
         </div>
       </div>
 
-      <!-- Progress Section -->
-      <div class="flex-column" style="gap: var(--spacing-md)">
-        <div
-          style="
-            color: var(--color-foreground);
-            font-size: 14px;
-            font-weight: 600;
-          "
-        >
-          Form Progress
-        </div>
+      <!-- Submission Details Table -->
+      <div class="teacher-info-card">
+        <div style="font-size: 14px; font-weight: 600; color: var(--color-foreground); margin-bottom: 12px">Submission Summary</div>
+        <table style="width:100%; border-collapse: collapse; font-size: 13px">
+          <tr v-for="row in summaryRows" :key="row.label">
+            <td style="padding: 4px 8px; font-weight: 500; color: var(--color-foreground-secondary); width: 180px">{{ row.label }}</td>
+            <td style="padding: 4px 8px; color: var(--color-foreground)">{{ row.value || '—' }}</td>
+          </tr>
+        </table>
+      </div>
 
+      <!-- Progress Steps -->
+      <div class="flex-column" style="gap: var(--spacing-md)">
+        <div style="color: var(--color-foreground); font-size: 14px; font-weight: 600">Form Progress</div>
         <div class="flex-column" style="gap: var(--spacing-sm)">
-          <!-- Steps -->
           <div
             v-for="(step, index) in steps"
             :key="index"
@@ -103,31 +84,16 @@
             :class="{ 'step-active': step.active }"
             @click="handleStepClick(step)"
           >
-            <div
-              class="check-icon"
-              :class="{
-                'icon-completed': step.completed,
-                'icon-current': step.active && !step.completed,
-              }"
-            >
-              {{
-                step.completed ? "✓" : step.active ? step.number : step.number
-              }}
+            <div class="check-icon" :class="{ 'icon-completed': step.completed, 'icon-current': step.active && !step.completed }">
+              {{ step.completed ? '✓' : step.number }}
             </div>
-            <div
-              :style="{
-                color: 'var(--color-foreground)',
-                fontSize: '13px',
-                fontWeight: step.active ? '600' : '400',
-                cursor: step.active ? 'pointer' : 'default',
-              }"
-            >
+            <div :style="{ color: 'var(--color-foreground)', fontSize: '13px', fontWeight: step.active ? '600' : '400', cursor: step.active ? 'pointer' : 'default' }">
               {{ step.title }}
             </div>
           </div>
         </div>
       </div>
-    </div>
+    </template>
   </div>
 </template>
 
@@ -139,81 +105,105 @@ export default {
   name: "StudentDashboard",
   data() {
     return {
-      studentName: "John Doe",
-      studentId: "S1234567",
-      // teacherApproval: null | 'approved' | 'rejected'
-      teacherApproval: null,
-      teacherMessage: "",
-      currentStep: 2,
-      steps: [
-        {
-          number: "1",
-          title: "Step 1: Student Details",
-          completed: true,
-          active: false,
-          route: "/submission-form",
-        },
-        {
-          number: "2",
-          title: "Step 2: Internship Details (Current)",
-          completed: false,
-          active: true,
-          route: "/submission-form",
-        },
-        {
-          number: "3",
-          title: "Step 3: Review & Submit",
-          completed: false,
-          active: false,
-          route: "/review-submission",
-        },
-      ],
+      authStore,
+      loading: true,
+      submission: null,   // the student's most recent submission
     };
   },
   computed: {
     statusMessage() {
-      return `In Progress - Step ${this.currentStep} of ${this.steps.length}`;
+      if (!this.submission) return '';
+      const s = this.submission.status;
+      if (s === 'Approved') return 'Your application has been approved!';
+      if (s === 'Rejected') return 'Your application has been rejected.';
+      return 'Your application is under review.';
     },
     teacherStatusText() {
-      if (this.teacherApproval === "approved") return "Allowed";
-      if (this.teacherApproval === "rejected") return "Not Allowed";
-      return "Pending";
+      const a = this.submission?.teacherApproval;
+      if (a === 'approved') return 'Allowed';
+      if (a === 'rejected') return 'Not Allowed';
+      return 'Pending';
     },
     teacherStatusClass() {
-      if (this.teacherApproval === "approved") return "status-allowed";
-      if (this.teacherApproval === "rejected") return "status-rejected";
-      return "status-pending";
+      const a = this.submission?.teacherApproval;
+      if (a === 'approved') return 'status-allowed';
+      if (a === 'rejected') return 'status-rejected';
+      return 'status-pending';
+    },
+    summaryRows() {
+      if (!this.submission) return [];
+      const s = this.submission;
+      return [
+        { label: 'Student ID',       value: s.studentId },
+        { label: 'Programme',        value: s.programme },
+        { label: 'Organization',     value: s.organization },
+        { label: 'Position',         value: s.position },
+        { label: 'Duration',         value: s.duration },
+        { label: 'Hours / Week',     value: s.hoursPerWeek },
+        { label: 'Supervisor',       value: s.supervisorName },
+        { label: 'Supervisor Email', value: s.supervisorEmail },
+        { label: 'Start Date',       value: s.startDate },
+        { label: 'End Date',         value: s.endDate },
+        { label: 'Submitted',        value: s.submittedAt ? new Date(s.submittedAt).toLocaleDateString() : '' },
+      ];
+    },
+    steps() {
+      const status = this.submission?.status;
+      return [
+        {
+          number: '1',
+          title: 'Step 1: Application Submitted',
+          completed: !!this.submission,
+          active: !this.submission,
+          route: '/submission-form',
+        },
+        {
+          number: '2',
+          title: 'Step 2: Under Review by Programme Office',
+          completed: status === 'Approved' || status === 'Rejected',
+          active: status === 'Pending',
+          route: null,
+        },
+        {
+          number: '3',
+          title: 'Step 3: Decision Made',
+          completed: status === 'Approved' || status === 'Rejected',
+          active: false,
+          route: null,
+        },
+      ];
     },
   },
-
-  created() {
-    // Try to load teacher approval/message for this student
-    fetch(createApiUrl("/api/submissions"))
-      .then((r) => r.json())
-      .then((list) => {
-        if (!Array.isArray(list)) return;
-        list.forEach((item) => {
-          fetch(createApiUrl(`/api/submission/${item.id}`))
-            .then((r) => r.json())
-            .then((detail) => {
-              if (detail && detail.studentId === this.studentId) {
-                this.teacherApproval = detail.teacherApproval || null;
-                this.teacherMessage = detail.teacherMessage || "";
-              }
-            })
-            .catch(() => {});
-        });
-      })
-      .catch(() => {});
+  async created() {
+    await this.loadSubmission();
   },
   methods: {
-    handleStepClick(step) {
-      if (step.active) {
-        this.$router.push(step.route);
+    async loadSubmission() {
+      this.loading = true;
+      try {
+        const email = authStore.email;
+        if (!email) { this.loading = false; return; }
+
+        // Pass email as server-side filter (avoids pagination issues + Cosmos sort error)
+        const url = createApiUrl(`/api/submissions?email=${encodeURIComponent(email)}&limit=10`);
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('Failed to fetch');
+        const body = await res.json();
+        const list = Array.isArray(body) ? body : (body.data || []);
+        if (list.length > 0) {
+          // Results already sorted by _id desc (newest first)
+          this.submission = list[0];
+        }
+      } catch (err) {
+        console.error('[StudentDashboard] load error:', err);
+      } finally {
+        this.loading = false;
       }
     },
-    goToSubmissionForm() {
-      this.$router.push("/submission-form");
+    handleStepClick(step) {
+      if (step.active && step.route) {
+        this.$router.push(step.route);
+      }
     },
     logout() {
       if (confirm('Are you sure you want to logout?')) {
@@ -327,4 +317,33 @@ export default {
   color: #ad6f00;
   border: 1px solid #fde3a7;
 }
+.rejection-alert {
+  width: 100%;
+  background-color: #fff1f0;
+  border: 1px solid #f5c2c2;
+  border-left: 4px solid #a8071a;
+  border-radius: var(--radius-md);
+  padding: var(--spacing-md);
+  color: #a8071a;
+  box-sizing: border-box;
+}
+.status-badge {
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.status-pending  { background: #fff7e6; color: #ad6f00; border: 1px solid #fde3a7; }
+.status-approved { background: #e6f4ea; color: #137333; border: 1px solid #a7e1b8; }
+.status-rejected { background: #fff1f0; color: #a8071a; border: 1px solid #f5c2c2; }
+.btn-review {
+  background-color: var(--color-primary);
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  font-size: 13px;
+}
+.btn-review:hover { opacity: 0.85; }
 </style>

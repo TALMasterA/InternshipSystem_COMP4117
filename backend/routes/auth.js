@@ -6,8 +6,9 @@
  * DELETE /api/users/:id  (admin: delete user)
  *
  * Passwords are hashed with bcrypt (cost factor 10).
- * On startup, seedUsers() creates default accounts if none exist,
- * and migrates any legacy plaintext passwords automatically.
+ * On startup, migratePasswords() rehashes any plaintext passwords that were
+ * inserted directly into the database (e.g. via MongoDB Compass).
+ * Login also handles plaintext on-the-fly and upgrades them automatically.
  */
 
 const express = require("express");
@@ -17,30 +18,16 @@ const User    = require("../models/User.js");
 const SALT_ROUNDS = 10;
 const router = express.Router();
 
-// ─── Default accounts ────────────────────────────────────────────────────────
+// ─── Startup migration ───────────────────────────────────────────────────────
+// Re-hash any passwords that were stored in plaintext (not bcrypt hashes).
+// Bcrypt hashes always start with "$2b$" or "$2a$".
 
-const DEFAULT_USERS = [
-  { email: "po@example.com",      password: "password123", role: "po",      name: "Programme Officer" },
-  { email: "student@example.com", password: "password123", role: "student", name: "John Student"      },
-  { email: "admin@example.com",   password: "admin123",    role: "admin",   name: "Admin"             },
-];
-
-async function seedUsers() {
-  const count = await User.countDocuments();
-
-  if (count === 0) {
-    // First run — seed all default users with hashed passwords
-    const hashed = await Promise.all(
-      DEFAULT_USERS.map(async (u) => ({ ...u, password: await bcrypt.hash(u.password, SALT_ROUNDS) }))
-    );
-    await User.insertMany(hashed);
-    console.log("[auth] Default users seeded with hashed passwords");
+async function migratePasswords() {
+  const users = await User.find().lean();
+  if (users.length === 0) {
+    console.log("[auth] No users found in database. Add users via POST /api/users or directly in MongoDB.");
     return;
   }
-
-  // Migrate any users whose passwords are still stored in plaintext
-  // (bcrypt hashes always start with '$2b$' or '$2a$')
-  const users = await User.find().lean();
   let migrated = 0;
   for (const user of users) {
     if (!user.password.startsWith("$2")) {
@@ -49,10 +36,14 @@ async function seedUsers() {
       migrated++;
     }
   }
-  if (migrated > 0) console.log(`[auth] Migrated ${migrated} user(s) to hashed passwords`);
+  if (migrated > 0) {
+    console.log(`[auth] Migrated ${migrated} user(s) from plaintext to hashed passwords`);
+  } else {
+    console.log(`[auth] ${users.length} user(s) loaded from database — all passwords are hashed`);
+  }
 }
 
-seedUsers().catch((err) => console.error("[auth] Seed failed:", err.message));
+migratePasswords().catch((err) => console.error("[auth] Password migration failed:", err.message));
 
 // ─── POST /api/login ─────────────────────────────────────────────────────────
 
@@ -65,7 +56,21 @@ router.post("/login", async (req, res) => {
     const user = await User.findOne({ email: email.toLowerCase().trim() });
     if (!user) return res.status(401).json({ error: "Invalid credentials" });
 
-    const match = await bcrypt.compare(password, user.password);
+    let match = false;
+    if (user.password.startsWith("$2")) {
+      // Normal case: bcrypt hash stored in DB
+      match = await bcrypt.compare(password, user.password);
+    } else {
+      // Plaintext password in DB (inserted directly without hashing) — compare
+      // directly, then upgrade to bcrypt so future logins use the hash.
+      match = (password === user.password);
+      if (match) {
+        const hashed = await bcrypt.hash(password, SALT_ROUNDS);
+        await User.findByIdAndUpdate(user._id, { password: hashed });
+        console.log(`[auth] Auto-upgraded plaintext password to bcrypt for ${user.email}`);
+      }
+    }
+
     if (!match) return res.status(401).json({ error: "Invalid credentials" });
 
     res.json({ success: true, role: user.role, name: user.name, email: user.email });

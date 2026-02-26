@@ -12,13 +12,14 @@ InternshipSystem_COMP4117/
 │   ├── src/
 │   │   ├── views/                   # Page-level Vue components
 │   │   │   ├── Login.vue
-│   │   │   ├── StudentDashboard.vue
+│   │   │   ├── StudentDashboard.vue    # ← loads real DB data by student email
 │   │   │   ├── SubmissionForm.vue
 │   │   │   ├── ReviewSubmission.vue
 │   │   │   ├── StudentPhase2Contract.vue
-│   │   │   ├── PODashboard.vue
+│   │   │   ├── PODashboard.vue          # ← year filter, pagination, ZIP download
 │   │   │   ├── PODashboardPhase2.vue
-│   │   │   └── POReviewDetails.vue
+│   │   │   ├── POReviewDetails.vue
+│   │   │   └── AdminPanel.vue           # ← edit records, Excel import, email
 │   │   ├── store/
 │   │   │   └── auth.js              # Reactive auth singleton (sessionStorage)
 │   │   ├── config/
@@ -38,10 +39,11 @@ InternshipSystem_COMP4117/
 │   │   ├── Submission.js            # Internship submission schema
 │   │   └── Contract.js              # Phase 2 contract schema
 │   ├── routes/
-│   │   ├── auth.js                  # POST /api/login, user seed
-│   │   ├── submissions.js           # Submission CRUD + approval
+│   │   ├── auth.js                  # POST /api/login, user CRUD
+│   │   ├── submissions.js           # Submission CRUD, approval, paginated list, ZIP
 │   │   ├── contracts.js             # Contract upload/listing
-│   │   └── exports.js               # Bulk CSV/PDF export
+│   │   ├── exports.js               # Bulk CSV/PDF export
+│   │   └── admin.js                 # Import students (Excel), send email, stats
 │   ├── middleware/
 │   │   └── upload.js                # Multer file upload config
 │   ├── web.config                   # Azure Web Apps config
@@ -156,12 +158,6 @@ npm run dev
 
 Open `http://localhost:5173` and log in with one of these test accounts:
 
-| Role | Email | Password |
-|------|-------|----------|
-| Student | `student@example.com` | `password123` |
-| Programme Officer (PO) | `po@example.com` | `password123` |
-| Admin | `admin@example.com` | `admin123` |
-
 ---
 
 ## 🏗️ Deployment Architecture
@@ -231,4 +227,39 @@ git push origin main
 - [Frontend Guide](frontend/README.md)
 - [Backend Guide](backend/README.md)
 - [Deployment Guide](DEPLOYMENT.md)
+
+---
+
+## ✨ Recent Feature Updates
+
+### Student Dashboard
+- Loads the logged-in student's real submission from the database (matched by email)
+- Displays current Status badge: **Pending / Approved / Rejected**
+- Shows a red rejection-reason alert box when status is Rejected
+- Shows a submission summary table (organization, dates, supervisor, etc.)
+- Shows dynamic progress steps based on submission status
+
+### PO Dashboard
+- Paginated submissions table (20 per page) with Prev/Next + page number controls
+- **Year filter** — dropdown populated from distinct academic years in DB
+- **Current / Past student toggle** — `isCurrent` flag on submissions
+- **📦 Download All PDFs** button — generates a ZIP archive via `GET /api/export/submissions/zip?year=…`
+- Individual PDF download (📄) button per row
+- Admin link in header visible to `admin` role users
+
+### Admin Panel  (`/admin` — requires `admin` role)
+- **Stats cards**: total, pending, approved, rejected submissions and user count
+- **Edit Submission**: load any record by ID, edit all fields including Status, PO Note/rejection reason, save via `PATCH /api/submission/:id`
+- **Email Student**: one-click email to a student after reviewing their record
+- **Excel Import**: upload a `.xlsx` file to bulk-create submission records
+- **Bulk Email**: send a notification to a comma-separated list of email addresses
+
+### API Additions
+- `GET /api/submissions` now returns paginated `{ data, total, page, limit, pages }` instead of a bare array
+- `GET /api/submissions/years` — list of distinct academic years
+- `PATCH /api/submission/:id` — admin edit endpoint
+- `GET /api/export/submissions/zip` — ZIP of individual PDFs (`?year` + `?status` filters)
+- `GET /api/admin/stats` — dashboard stats
+- `POST /api/admin/import-students` — Excel import
+- `POST /api/admin/send-email` — SMTP email dispatch (requires `SMTP_*` env vars)
 - [Prototype Files](prototypes/README.md)

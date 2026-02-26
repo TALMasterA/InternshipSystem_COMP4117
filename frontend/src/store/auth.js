@@ -25,7 +25,7 @@ function loadSession() {
   } catch (_) {
     // Ignore parse errors
   }
-  return { role: null };
+  return { role: null, email: null, name: null };
 }
 
 function saveSession(data) {
@@ -40,7 +40,11 @@ const _state = loadSession();
 
 export const authStore = reactive({
   /** Current user role: 'student' | 'po' | 'admin' | null */
-  role: _state.role || null,
+  role:  _state.role  || null,
+  /** Logged-in user's email address */
+  email: _state.email || null,
+  /** Logged-in user's display name */
+  name:  _state.name  || null,
 
   /** True when a user is authenticated */
   get isLoggedIn() {
@@ -59,18 +63,24 @@ export const authStore = reactive({
 
   /**
    * Call after a successful login API response.
-   * @param {string} role - The role returned by the server
+   * @param {string} role  - The role returned by the server
+   * @param {string} email - The user's email address
+   * @param {string} name  - The user's display name
    */
-  login(role) {
-    this.role = role;
-    saveSession({ role });
+  login(role, email, name) {
+    this.role  = role;
+    this.email = email  || null;
+    this.name  = name   || null;
+    saveSession({ role, email: this.email, name: this.name });
   },
 
   /**
    * Clear auth state and session storage.
    */
   logout() {
-    this.role = null;
+    this.role  = null;
+    this.email = null;
+    this.name  = null;
     sessionStorage.removeItem(SESSION_KEY);
   },
 });

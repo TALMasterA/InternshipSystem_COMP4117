@@ -25,6 +25,7 @@ const authRoutes       = require('./routes/auth.js');
 const submissionRoutes = require('./routes/submissions.js');
 const contractRoutes   = require('./routes/contracts.js');
 const exportRoutes     = require('./routes/exports.js');
+const adminRoutes      = require('./routes/admin.js');
 
 const app = express();
 
@@ -44,6 +45,7 @@ app.use('/api', authRoutes);
 app.use('/api', submissionRoutes);
 app.use('/api', contractRoutes);
 app.use('/api', exportRoutes);
+app.use('/api', adminRoutes);
 
 // Serve uploaded files
 app.use('/uploads', express.static(uploadsDir));

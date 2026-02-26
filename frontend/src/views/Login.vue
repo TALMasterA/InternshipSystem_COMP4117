@@ -89,7 +89,7 @@ export default {
       try {
         const data = await login(this.email, this.password);
 
-        authStore.login(data.role);
+        authStore.login(data.role, data.email, data.name);
 
         if (authStore.isPO) {
           this.$router.push('/po-dashboard');

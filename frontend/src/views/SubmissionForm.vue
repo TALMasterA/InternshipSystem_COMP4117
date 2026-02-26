@@ -1,5 +1,16 @@
 <template>
   <div class="form-page">
+
+    <!-- ===== SUCCESS STATE ===== -->
+    <div v-if="submitSuccess" style="text-align: center; padding: 48px 24px; max-width: 480px; margin: 48px auto;">
+      <div style="width: 64px; height: 64px; background: #e8f5e9; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 24px; font-size: 32px; color: #388e3c;">&#10003;</div>
+      <h2 style="font-size: 22px; font-weight: 600; color: #1a1a1a; margin: 0 0 12px;">Application Submitted!</h2>
+      <p style="font-size: 14px; color: #555; line-height: 1.6; margin: 0 0 32px;">Your internship application has been received and is under review. The Programme Office will notify you of the outcome.</p>
+      <button class="btn-submit" style="width: auto; padding: 10px 28px;" @click="$router.push('/student-dashboard')">Go to My Dashboard</button>
+    </div>
+
+    <!-- ===== FORM CONTENT ===== -->
+    <template v-if="!submitSuccess">
     <!-- Header -->
     <div style="margin-bottom: var(--spacing-lg)">
       <h1
@@ -30,20 +41,23 @@
     <div class="form-section">
       <div>
         <div class="input-label">Full Name *</div>
-        <input type="text" class="input-field" v-model="formData.fullName" />
+        <input type="text" :class="['input-field', errors.fullName ? 'input-error' : '']" v-model="formData.fullName" @blur="touch('fullName')" />
+        <div v-if="errors.fullName" class="field-error">{{ errors.fullName }}</div>
       </div>
       <div>
         <div class="input-label">Student ID *</div>
-        <input type="text" class="input-field" v-model="formData.studentId" />
+        <input type="text" :class="['input-field', errors.studentId ? 'input-error' : '']" v-model="formData.studentId" @blur="touch('studentId')" />
+        <div v-if="errors.studentId" class="field-error">{{ errors.studentId }}</div>
       </div>
       <div>
         <div class="input-label">Programme & Concentration *</div>
-        <select class="input-field" v-model="formData.programme">
+        <select :class="['input-field', errors.programme ? 'input-error' : '']" v-model="formData.programme" @change="touch('programme')">
           <option value="">Select Programme...</option>
           <option value="bsc-computing">B.Sc. Computing</option>
           <option value="bsc-data-science">B.Sc. Data Science</option>
           <option value="bsc-it">B.Sc. Information Technology</option>
         </select>
+        <div v-if="errors.programme" class="field-error">{{ errors.programme }}</div>
       </div>
     </div>
 
@@ -54,19 +68,13 @@
     <div class="form-section">
       <div>
         <div class="input-label">Organization Name *</div>
-        <input
-          type="text"
-          class="input-field"
-          v-model="formData.organizationName"
-        />
+        <input type="text" :class="['input-field', errors.organizationName ? 'input-error' : '']" v-model="formData.organizationName" @blur="touch('organizationName')" />
+        <div v-if="errors.organizationName" class="field-error">{{ errors.organizationName }}</div>
       </div>
       <div>
         <div class="input-label">Position Title *</div>
-        <input
-          type="text"
-          class="input-field"
-          v-model="formData.positionTitle"
-        />
+        <input type="text" :class="['input-field', errors.positionTitle ? 'input-error' : '']" v-model="formData.positionTitle" @blur="touch('positionTitle')" />
+        <div v-if="errors.positionTitle" class="field-error">{{ errors.positionTitle }}</div>
       </div>
 
       <div style="display: flex; gap: var(--spacing-md)">
@@ -74,50 +82,48 @@
           <div class="input-label">Internship Duration (From - To) *</div>
           <input
             type="text"
-            class="input-field"
+            :class="['input-field', errors.duration ? 'input-error' : '']"
             v-model="formData.duration"
             placeholder="DD/MM/YYYY - DD/MM/YYYY"
+            @blur="touch('duration')"
           />
+          <div v-if="errors.duration" class="field-error">{{ errors.duration }}</div>
         </div>
         <div style="flex: 1">
           <div class="input-label">Hours per Week *</div>
           <input
             type="number"
-            class="input-field"
+            min="1"
+            max="80"
+            :class="['input-field', errors.hoursPerWeek ? 'input-error' : '']"
             v-model="formData.hoursPerWeek"
+            @blur="touch('hoursPerWeek')"
           />
+          <div v-if="errors.hoursPerWeek" class="field-error">{{ errors.hoursPerWeek }}</div>
         </div>
       </div>
 
       <div>
         <div class="input-label">Organization Website</div>
-        <input type="url" class="input-field" v-model="formData.website" />
+        <input type="url" :class="['input-field', errors.website ? 'input-error' : '']" v-model="formData.website" @blur="touch('website')" />
+        <div v-if="errors.website" class="field-error">{{ errors.website }}</div>
       </div>
       <div>
         <div class="input-label">Supervisor Name (Q9) *</div>
-        <input
-          type="text"
-          class="input-field"
-          v-model="formData.supervisorName"
-        />
+        <input type="text" :class="['input-field', errors.supervisorName ? 'input-error' : '']" v-model="formData.supervisorName" @blur="touch('supervisorName')" />
+        <div v-if="errors.supervisorName" class="field-error">{{ errors.supervisorName }}</div>
       </div>
 
       <div style="display: flex; gap: var(--spacing-md)">
         <div style="flex: 1">
-          <div class="input-label">Email *</div>
-          <input
-            type="email"
-            class="input-field"
-            v-model="formData.supervisorEmail"
-          />
+          <div class="input-label">Supervisor Email *</div>
+          <input type="email" :class="['input-field', errors.supervisorEmail ? 'input-error' : '']" v-model="formData.supervisorEmail" @blur="touch('supervisorEmail')" />
+          <div v-if="errors.supervisorEmail" class="field-error">{{ errors.supervisorEmail }}</div>
         </div>
         <div style="flex: 1">
-          <div class="input-label">Phone *</div>
-          <input
-            type="tel"
-            class="input-field"
-            v-model="formData.supervisorPhone"
-          />
+          <div class="input-label">Supervisor Phone *</div>
+          <input type="tel" :class="['input-field', errors.supervisorPhone ? 'input-error' : '']" v-model="formData.supervisorPhone" @blur="touch('supervisorPhone')" />
+          <div v-if="errors.supervisorPhone" class="field-error">{{ errors.supervisorPhone }}</div>
         </div>
       </div>
 
@@ -152,21 +158,18 @@
           *
         </div>
         <textarea
-          class="input-field"
+          :class="['input-field', errors.description ? 'input-error' : '']"
           style="height: 120px"
           v-model="formData.description"
           @input="updateCharCount"
+          @blur="touch('description')"
         >
         </textarea>
-        <div
-          style="
-            text-align: right;
-            font-size: 11px;
-            color: var(--color-foreground-secondary);
-            margin-top: 4px;
-          "
-        >
-          {{ charCount }} / 300 characters
+        <div style="display: flex; justify-content: space-between; margin-top: 4px">
+          <div v-if="errors.description" class="field-error" style="margin: 0">{{ errors.description }}</div>
+          <div style="font-size: 11px; color: var(--color-foreground-secondary); margin-left: auto">
+            {{ charCount }} / 300 characters
+          </div>
         </div>
       </div>
 
@@ -181,45 +184,33 @@
         Declarations & Confirmations
       </div>
 
-      <div style="display: flex; gap: var(--spacing-md)">
-        <input
-          type="checkbox"
-          style="width: 20px; height: 20px"
-          v-model="formData.confirmNotStarted"
-        />
-        <div style="font-size: 12px; line-height: 1.5">
-          Q12: I confirm that I have not yet started this internship and will
-          only begin after receiving final approval from the Programme Office.
-          (1)
+      <div>
+        <div style="display: flex; gap: var(--spacing-md); align-items: flex-start">
+          <input type="checkbox" style="width: 20px; height: 20px; margin-top: 2px; flex-shrink: 0" v-model="formData.confirmNotStarted" />
+          <div style="font-size: 12px; line-height: 1.5">
+            Q12: I confirm that I have not yet started this internship and will only begin after receiving final approval from the Programme Office. (1)
+          </div>
         </div>
+        <div v-if="errors.confirmNotStarted" class="field-error">{{ errors.confirmNotStarted }}</div>
       </div>
 
-      <div style="display: flex; gap: var(--spacing-md)">
-        <input
-          type="checkbox"
-          style="width: 20px; height: 20px"
-          v-model="formData.confirmCompliance"
-        />
-        <div style="font-size: 12px; line-height: 1.5">
-          Q13: I understand that failure to comply with submission guidelines
-          may result in no academic credit. (1)
+      <div>
+        <div style="display: flex; gap: var(--spacing-md); align-items: flex-start">
+          <input type="checkbox" style="width: 20px; height: 20px; margin-top: 2px; flex-shrink: 0" v-model="formData.confirmCompliance" />
+          <div style="font-size: 12px; line-height: 1.5">
+            Q13: I understand that failure to comply with submission guidelines may result in no academic credit. (1)
+          </div>
         </div>
+        <div v-if="errors.confirmCompliance" class="field-error">{{ errors.confirmCompliance }}</div>
       </div>
     </div>
 
-    <!-- Error Message -->
+    <!-- Summary Error -->
     <div
       v-if="errorMessage"
-      style="
-        color: #d32f2f;
-        font-size: 12px;
-        padding: 8px;
-        background-color: #ffebee;
-        border-radius: 4px;
-        margin-top: var(--spacing-md);
-      "
+      style="color: #d32f2f; font-size: 13px; padding: 10px 14px; background-color: #ffebee; border: 1px solid #f5c6cb; border-left: 4px solid #d32f2f; border-radius: 4px; margin-top: var(--spacing-md);"
     >
-      {{ errorMessage }}
+      ⚠ {{ errorMessage }}
     </div>
 
     <div class="action-container">
@@ -228,11 +219,16 @@
         {{ isSubmitting ? "Submitting..." : "Submit" }}
       </button>
     </div>
+    </template><!-- end form content -->
   </div>
 </template>
 
 <script>
 import { createApiUrl } from "@/config/api.js";
+import { authStore } from "@/store/auth.js";
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PHONE_RE = /^[\d\s\+\-\(\)]{6,20}$/;
 
 export default {
   name: "SubmissionForm",
@@ -254,10 +250,12 @@ export default {
         confirmNotStarted: false,
         confirmCompliance: false,
       },
+      errors: {},
       uploadedFile: null,
       charCount: 0,
       errorMessage: "",
       isSubmitting: false,
+      submitSuccess: false,
     };
   },
   methods: {
@@ -276,65 +274,61 @@ export default {
         this.uploadedFile = files[0];
       }
     },
+    /** Validate a single field on blur. */
+    touch(field) {
+      const errs = {};
+      this._checkField(field, errs);
+      this.$set ? this.$set(this.errors, field, errs[field] || '') : (this.errors[field] = errs[field] || '');
+    },
+    _checkField(field, errs) {
+      const f = this.formData;
+      switch (field) {
+        case 'fullName':         if (!f.fullName.trim())         errs.fullName         = 'Full name is required.'; break;
+        case 'studentId':        if (!f.studentId.trim())        errs.studentId        = 'Student ID is required.'; break;
+        case 'programme':        if (!f.programme)               errs.programme        = 'Please select a programme.'; break;
+        case 'organizationName': if (!f.organizationName.trim()) errs.organizationName = 'Organization name is required.'; break;
+        case 'positionTitle':    if (!f.positionTitle.trim())    errs.positionTitle    = 'Position title is required.'; break;
+        case 'duration':         if (!f.duration.trim())         errs.duration         = 'Duration is required.'; break;
+        case 'hoursPerWeek':
+          if (!String(f.hoursPerWeek).trim())             errs.hoursPerWeek = 'Hours per week is required.';
+          else if (isNaN(f.hoursPerWeek) || Number(f.hoursPerWeek) <= 0 || Number(f.hoursPerWeek) > 80)
+                                                          errs.hoursPerWeek = 'Enter a valid number between 1 and 80.';
+          break;
+        case 'supervisorName':   if (!f.supervisorName.trim())   errs.supervisorName   = 'Supervisor name is required.'; break;
+        case 'supervisorEmail':
+          if (!f.supervisorEmail.trim())   errs.supervisorEmail = 'Supervisor email is required.';
+          else if (!EMAIL_RE.test(f.supervisorEmail.trim())) errs.supervisorEmail = 'Enter a valid email address.';
+          break;
+        case 'supervisorPhone':
+          if (!f.supervisorPhone.trim())  errs.supervisorPhone = 'Supervisor phone is required.';
+          else if (!PHONE_RE.test(f.supervisorPhone.trim())) errs.supervisorPhone = 'Enter a valid phone number.';
+          break;
+        case 'website':
+          if (f.website && !/^https?:\/\//i.test(f.website.trim())) errs.website = 'Website must start with http:// or https://';
+          break;
+        case 'description':      if (!f.description.trim())      errs.description      = 'Description is required.'; break;
+        case 'confirmNotStarted': if (!f.confirmNotStarted) errs.confirmNotStarted = 'You must confirm you have not started the internship.'; break;
+        case 'confirmCompliance': if (!f.confirmCompliance) errs.confirmCompliance = 'You must confirm compliance with submission guidelines.'; break;
+      }
+    },
     validateForm() {
       this.errorMessage = "";
+      const errs = {};
+      const fields = ['fullName','studentId','programme','organizationName','positionTitle',
+                      'duration','hoursPerWeek','supervisorName','supervisorEmail','supervisorPhone',
+                      'website','description','confirmNotStarted','confirmCompliance'];
+      fields.forEach((f) => this._checkField(f, errs));
+      this.errors = errs;
 
-      // 驗證必填欄位
-      if (!this.formData.fullName) {
-        this.errorMessage = "Full Name is required";
+      if (Object.keys(errs).length > 0) {
+        this.errorMessage = 'Please fix the errors highlighted above before submitting.';
+        // Scroll to first error
+        this.$nextTick(() => {
+          const el = document.querySelector('.input-error, .field-error');
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
         return false;
       }
-      if (!this.formData.studentId) {
-        this.errorMessage = "Student ID is required";
-        return false;
-      }
-      if (!this.formData.programme) {
-        this.errorMessage = "Programme is required";
-        return false;
-      }
-      if (!this.formData.organizationName) {
-        this.errorMessage = "Organization Name is required";
-        return false;
-      }
-      if (!this.formData.positionTitle) {
-        this.errorMessage = "Position Title is required";
-        return false;
-      }
-      if (!this.formData.duration) {
-        this.errorMessage = "Internship Duration is required";
-        return false;
-      }
-      if (!this.formData.hoursPerWeek) {
-        this.errorMessage = "Hours per Week is required";
-        return false;
-      }
-      if (!this.formData.supervisorName) {
-        this.errorMessage = "Supervisor Name is required";
-        return false;
-      }
-      if (!this.formData.supervisorEmail) {
-        this.errorMessage = "Supervisor Email is required";
-        return false;
-      }
-      if (!this.formData.supervisorPhone) {
-        this.errorMessage = "Supervisor Phone is required";
-        return false;
-      }
-      if (!this.formData.description) {
-        this.errorMessage = "Internship Description is required";
-        return false;
-      }
-      if (!this.formData.confirmNotStarted) {
-        this.errorMessage =
-          "You must confirm you have not started the internship";
-        return false;
-      }
-      if (!this.formData.confirmCompliance) {
-        this.errorMessage =
-          "You must confirm compliance with submission guidelines";
-        return false;
-      }
-
       return true;
     },
     resetForm() {
@@ -354,10 +348,10 @@ export default {
         confirmNotStarted: false,
         confirmCompliance: false,
       };
+      this.errors = {};
       this.uploadedFile = null;
       this.charCount = 0;
       this.errorMessage = "";
-      alert("Form reset");
     },
     async submitForm() {
       if (!this.validateForm()) {
@@ -367,8 +361,10 @@ export default {
       this.isSubmitting = true;
 
       try {
+        // Include the logged-in student's email so the dashboard can find this submission
+        const payload = { ...this.formData, studentEmail: authStore.email || '' };
         const formDataToSend = new FormData();
-        formDataToSend.append("data", JSON.stringify(this.formData));
+        formDataToSend.append("data", JSON.stringify(payload));
         if (this.uploadedFile) {
           formDataToSend.append("file", this.uploadedFile);
         }
@@ -382,10 +378,11 @@ export default {
         );
 
         if (response.ok) {
-          alert("Form submitted! Proceeding to Phase 2...");
-          this.$router.push("/student-phase2-contract");
+          this.submitSuccess = true;
+          window.scrollTo({ top: 0, behavior: 'smooth' });
         } else {
-          this.errorMessage = "Failed to submit form. Please try again.";
+          const errData = await response.json().catch(() => ({}));
+          this.errorMessage = errData.error || "Failed to submit form. Please try again.";
         }
       } catch (error) {
         this.errorMessage = "Network error. Please try again.";
@@ -549,6 +546,17 @@ textarea.input-field {
 
 .btn-reset:hover {
   opacity: 0.9;
+}
+
+.input-error {
+  border-color: #d32f2f !important;
+  background-color: #fff8f8;
+}
+
+.field-error {
+  color: #d32f2f;
+  font-size: 11px;
+  margin-top: 3px;
 }
 
 .btn-submit {

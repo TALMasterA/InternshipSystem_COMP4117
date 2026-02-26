@@ -5,6 +5,7 @@ const submissionSchema = new mongoose.Schema(
     // Student details
     studentName:        { type: String, required: true, trim: true },
     studentId:          { type: String, required: true, trim: true },
+    studentEmail:       { type: String, default: '', trim: true, lowercase: true },
     programme:          { type: String, default: '' },
 
     // Internship details
@@ -12,6 +13,8 @@ const submissionSchema = new mongoose.Schema(
     website:            { type: String, default: '' },
     position:           { type: String, required: true, trim: true },
     duration:           { type: String, default: '' },
+    startDate:          { type: String, default: '' },
+    endDate:            { type: String, default: '' },
     hoursPerWeek:       { type: String, default: '' },
 
     // Supervisor details
@@ -25,6 +28,8 @@ const submissionSchema = new mongoose.Schema(
     confirmCompliance:  { type: Boolean, default: false },
 
     // System fields
+    academicYear:       { type: String, default: '' },   // e.g. "2025-2026"
+    isCurrent:          { type: Boolean, default: true }, // current vs past student
     validationChecklist:{ type: [String], default: [] },
     status:             { type: String, enum: ['Pending', 'Approved', 'Rejected'], default: 'Pending' },
     teacherApproval:    { type: String, enum: ['approved', 'rejected', null], default: null },
@@ -33,5 +38,16 @@ const submissionSchema = new mongoose.Schema(
   },
   { timestamps: { createdAt: 'submittedAt', updatedAt: 'updatedAt' } }
 );
+
+// ─── Indexes for fast Cosmos DB / MongoDB queries ────────────────────────────
+// Individual indexes for the most-used filter fields
+submissionSchema.index({ studentEmail: 1 });
+submissionSchema.index({ status: 1 });
+submissionSchema.index({ academicYear: 1 });
+submissionSchema.index({ isCurrent: 1 });
+// Compound index covers the PO dashboard's common query: status + year + sort
+submissionSchema.index({ academicYear: 1, status: 1, _id: -1 });
+// Compound index covers the student dashboard query: email + sort
+submissionSchema.index({ studentEmail: 1, _id: -1 });
 
 module.exports = mongoose.model('Submission', submissionSchema);

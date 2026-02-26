@@ -19,7 +19,16 @@ async function connectDB() {
 
   // tlsAllowInvalidCertificates is required for Azure Cosmos DB.
   // It is safely ignored when connecting to MongoDB Atlas.
-  const options = { tlsAllowInvalidCertificates: true };
+  const options = {
+    tlsAllowInvalidCertificates: true,
+    // Connection pool: allow up to 10 parallel queries
+    maxPoolSize: 10,
+    minPoolSize: 2,
+    // Timeout settings (ms) — fail fast rather than hanging
+    serverSelectionTimeoutMS: 8000,
+    connectTimeoutMS: 10000,
+    socketTimeoutMS: 45000,
+  };
 
   try {
     await mongoose.connect(uri, options);

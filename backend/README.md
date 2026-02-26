@@ -65,29 +65,69 @@ backend/
 
 ## API Endpoints
 
+### Authentication
 | Method | Path | Description |
 |--------|------|-------------|
-| POST | `/api/login` | Authenticate user, returns `{ role, name }` |
-| GET | `/api/submissions` | List all submissions (PO queue) |
-| GET | `/api/submission/:id` | Single submission detail |
-| POST | `/api/submit-internship-form` | Student submits Phase 1 form |
-| POST | `/api/submission/:id/approval` | PO approves or rejects |
-| GET | `/api/submission/:id/download/csv` | Download individual CSV |
-| GET | `/api/submission/:id/download/pdf` | Download individual PDF |
-| GET | `/api/export/applications/csv` | Bulk export all submissions as CSV |
-| GET | `/api/export/applications/pdf` | Bulk export all submissions as PDF |
+| POST | `/api/login` | Authenticate user, returns `{ role, name, email }` |
+| GET | `/api/users` | List all users (admin) |
+| POST | `/api/users` | Create user (admin) |
+| DELETE | `/api/users/:id` | Delete user (admin) |
+
+### Submissions
+| Method | Path | Query Params | Description |
+|--------|------|--------------|-------------|
+| GET | `/api/submissions` | `page`, `limit`, `status`, `year`, `isCurrent` | Paginated list — returns `{ data, total, page, limit, pages }` |
+| GET | `/api/submissions/years` | — | List of distinct academic years |
+| GET | `/api/submission/:id` | — | Single submission detail |
+| POST | `/api/submit-internship-form` | — | Student submits Phase 1 form |
+| PATCH | `/api/submission/:id` | — | Admin edits any field |
+| POST | `/api/submission/:id/approval` | — | PO approves or rejects |
+| GET | `/api/submission/:id/download/csv` | — | Individual CSV download |
+| GET | `/api/submission/:id/download/pdf` | — | Individual PDF download |
+
+### Exports
+| Method | Path | Query Params | Description |
+|--------|------|--------------|-------------|
+| GET | `/api/export/submissions/zip` | `year`, `status` | ZIP archive of individual PDFs |
+| GET | `/api/export/applications/csv` | — | Bulk CSV export |
+| GET | `/api/export/applications/pdf` | — | Bulk PDF export |
+
+### Admin
+| Method | Path | Description |
+|--------|------|-------------|
+| GET | `/api/admin/stats` | Dashboard stats (totals, years) |
+| POST | `/api/admin/import-students` | Import students from Excel (.xlsx) — field: `file` |
+| POST | `/api/admin/send-email` | Send email to a student — body: `{ to, subject, body }` |
+
+> **Note:** Requires SMTP env vars for email: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`
+
+### Contracts (Phase 2)
+| Method | Path | Description |
+|--------|------|-------------|
 | POST | `/api/submit-contract` | Student uploads Phase 2 signed contract |
 | GET | `/api/contracts` | List all contracts (PO Phase 2 queue) |
 
+## Submission Model — Fields
+
+New fields added in Phase 2:
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `studentEmail` | String | Student email (lowercase) |
+| `academicYear` | String | e.g. `"2024-2025"` |
+| `isCurrent` | Boolean | `true` = current student, `false` = past |
+| `startDate` | String | Internship start date |
+| `endDate` | String | Internship end date |
+
 ## Default Test Accounts
 
-Seeded automatically on first server start when the `users` collection is empty:
+Stored in `Phase1FormDB.users` (Azure Cosmos DB). Password hashing is performed with bcrypt on first login if plaintext passwords are detected.
 
 | Email | Password | Role |
 |-------|----------|------|
-| `student@example.com` | `password123` | student |
-| `po@example.com` | `password123` | po |
-| `admin@example.com` | `admin123` | admin |
+| *(see your team's DB for actual accounts)* | | |
+
+Roles supported: `student`, `po`, `admin`
 
 ## Tech Stack
 

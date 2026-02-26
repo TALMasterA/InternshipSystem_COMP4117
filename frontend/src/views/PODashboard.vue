@@ -1,111 +1,121 @@
 <template>
   <div class="dashboard-container">
+    <!-- Header -->
     <div class="header-bar">
       <div>
-        <div style="font-size: 20px; font-weight: 600">
-          Internship Submissions - Review Queue
+        <div style="font-size: 20px; font-weight: 600">Internship Submissions – Review Queue</div>
+      </div>
+      <div style="font-size: 13px; color: var(--color-foreground-secondary); display: flex; gap: 16px; align-items: center">
+        <span v-if="isAdmin" style="cursor: pointer; color: var(--color-primary)" @click="$router.push('/admin')">Admin Panel</span>
+        <span style="cursor: pointer; color: var(--color-primary)" @click="logout">Logout</span>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs-row">
+      <div class="tab-item" :class="activeTab === 'phase1' ? 'tab-active' : 'tab-inactive'" @click="switchTab('phase1')">Phase 1: Applications</div>
+      <div class="tab-item" :class="activeTab === 'phase2' ? 'tab-active' : 'tab-inactive'" @click="switchTab('phase2')">Phase 2: Contracts</div>
+    </div>
+
+    <!-- Filter Row -->
+    <div class="filter-row">
+      <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap">
+
+        <!-- Status filter -->
+        <div style="display: flex; align-items: center; gap: 6px">
+          <span style="font-size: 12px; font-weight: 500">Status:</span>
+          <select v-model="selectedStatus" class="filter-select" @change="fetchSubmissions(1)">
+            <option value="">All</option>
+            <option value="Pending">Pending</option>
+            <option value="Approved">Approved</option>
+            <option value="Rejected">Rejected</option>
+          </select>
+        </div>
+
+        <!-- Year filter -->
+        <div style="display: flex; align-items: center; gap: 6px">
+          <span style="font-size: 12px; font-weight: 500">Year:</span>
+          <select v-model="selectedYear" class="filter-select" @change="fetchSubmissions(1)">
+            <option value="">All Years</option>
+            <option v-for="y in availableYears" :key="y" :value="y">{{ y }}</option>
+          </select>
+        </div>
+
+        <!-- Current / Past toggle -->
+        <div style="display: flex; align-items: center; gap: 6px">
+          <span style="font-size: 12px; font-weight: 500">Students:</span>
+          <select v-model="selectedCurrent" class="filter-select" @change="fetchSubmissions(1)">
+            <option value="">All</option>
+            <option value="true">Current</option>
+            <option value="false">Past</option>
+          </select>
         </div>
       </div>
-      <div style="font-size: 13px; color: var(--color-foreground-secondary)">
-        <span
-          style="cursor: pointer; color: var(--color-primary)"
-          @click="logout"
-          >Logout</span
-        >
-      </div>
-    </div>
 
-    <div class="tabs-row">
-      <div
-        class="tab-item"
-        :class="activeTab === 'phase1' ? 'tab-active' : 'tab-inactive'"
-        @click="switchTab('phase1')"
-      >
-        Phase 1: Applications
-      </div>
-      <div
-        class="tab-item"
-        :class="activeTab === 'phase2' ? 'tab-active' : 'tab-inactive'"
-        @click="switchTab('phase2')"
-      >
-        Phase 2: Contracts
-      </div>
-    </div>
-
-    <div class="filter-row">
-      <div style="display: flex; align-items: center; gap: var(--spacing-md)">
-        <div style="font-size: 12px; font-weight: 500">Filter:</div>
-        <select
-          v-model="selectedStatus"
-          style="
-            width: 120px;
-            height: 36px;
-            border: 1px solid var(--color-border);
-            border-radius: var(--radius-md);
-            padding: 4px;
-          "
-        >
-          <option value="">All Status</option>
-          <option value="pending">Pending</option>
-          <option value="approved">Approved</option>
-          <option value="rejected">Rejected</option>
-        </select>
-      </div>
-
-      <div style="display: flex; align-items: center; gap: var(--spacing-sm)">
-        <div style="font-size: 12px; font-weight: 500">Export:</div>
-        <button
-          class="btn-export btn-export-pdf"
-          @click="downloadPDF"
-          :disabled="isDownloading"
-        >
-          <span v-if="downloadingPDF">⏳ PDF</span>
-          <span v-else>📄 PDF</span>
+      <!-- Export buttons -->
+      <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+        <button class="btn-export btn-export-zip" @click="downloadZIP" :disabled="isDownloading">
+          <span v-if="downloadingZIP">⏳ ZIP…</span>
+          <span v-else>📦 Download All PDFs</span>
         </button>
-        <button
-          class="btn-export btn-export-csv"
-          @click="downloadCSV"
-          :disabled="isDownloading"
-        >
-          <span v-if="downloadingCSV">⏳ CSV</span>
-          <span v-else>📊 CSV</span>
+        <button class="btn-export btn-export-pdf" @click="downloadPDF" :disabled="isDownloading">
+          <span v-if="downloadingPDF">⏳ PDF</span><span v-else>📄 Bulk PDF</span>
+        </button>
+        <button class="btn-export btn-export-csv" @click="downloadCSV" :disabled="isDownloading">
+          <span v-if="downloadingCSV">⏳ CSV</span><span v-else>📊 CSV</span>
         </button>
       </div>
     </div>
 
-    <div class="table-container">
-      <!-- Header -->
+    <!-- Loading -->
+    <div v-if="loading" style="padding: 40px; text-align: center; color: var(--color-foreground-secondary)">Loading…</div>
+
+    <!-- Table -->
+    <div v-else class="table-container">
       <div class="table-row table-header">
-        <div style="width: 200px">Student</div>
+        <div style="width: 180px">Student</div>
+        <div style="width: 100px">Year</div>
         <div style="flex: 1">Organization / Position</div>
-        <div style="width: 120px">Status</div>
-        <div style="width: 100px">Action</div>
+        <div style="width: 100px">Status</div>
+        <div style="width: 180px; text-align: right">Actions</div>
       </div>
 
-      <!-- Rows -->
+      <div v-if="submissions.length === 0" style="padding: 32px; text-align: center; color: var(--color-foreground-secondary)">
+        No submissions found.
+      </div>
+
       <div
-        v-for="submission in filteredSubmissions"
-        :key="submission.id"
+        v-for="s in submissions"
+        :key="s._id || s.id"
         class="table-row table-body-row"
       >
-        <div style="width: 200px">{{ submission.student }}</div>
-        <div style="flex: 1">
-          {{ submission.organization }} / {{ submission.position }}
+        <div style="width: 180px">
+          <div style="font-weight: 500">{{ s.studentName }}</div>
+          <div style="font-size: 11px; color: var(--color-foreground-secondary)">{{ s.studentId }}</div>
         </div>
-        <div style="width: 120px">
-          <span
-            class="status-badge"
-            :class="'status-' + submission.status.toLowerCase()"
-          >
-            {{ submission.status }}
-          </span>
+        <div style="width: 100px; font-size: 12px; color: var(--color-foreground-secondary)">{{ s.academicYear || '—' }}</div>
+        <div style="flex: 1">
+          <div>{{ s.organization }}</div>
+          <div style="font-size: 11px; color: var(--color-foreground-secondary)">{{ s.position }}</div>
         </div>
         <div style="width: 100px">
-          <button class="btn-review" @click="goToReviewDetails(submission.id)">
-            Review
-          </button>
+          <span class="status-badge" :class="'status-' + (s.status || '').toLowerCase()">{{ s.status }}</span>
+        </div>
+        <div style="width: 180px; display: flex; gap: 6px; justify-content: flex-end">
+          <button class="btn-review" @click="goToReviewDetails(s._id || s.id)">Review</button>
+          <button class="btn-dl-pdf" @click="downloadOnePDF(s._id || s.id, s.studentName)" title="Download PDF">📄</button>
         </div>
       </div>
+    </div>
+
+    <!-- Pagination -->
+    <div v-if="totalPages > 1" style="display: flex; align-items: center; gap: 8px; justify-content: center; font-size: 13px">
+      <button class="btn-page" :disabled="currentPage <= 1" @click="fetchSubmissions(currentPage - 1)">← Prev</button>
+      <template v-for="p in pageRange" :key="p">
+        <button class="btn-page" :class="{ 'btn-page-active': p === currentPage }" @click="fetchSubmissions(p)">{{ p }}</button>
+      </template>
+      <button class="btn-page" :disabled="currentPage >= totalPages" @click="fetchSubmissions(currentPage + 1)">Next →</button>
+      <span style="color: var(--color-foreground-secondary)">Page {{ currentPage }} / {{ totalPages }} ({{ totalCount }} total)</span>
     </div>
   </div>
 </template>
@@ -114,131 +124,140 @@
 import { createApiUrl } from "@/config/api.js";
 import { authStore } from "@/store/auth.js";
 
+const PAGE_SIZE = 20;
+
 export default {
   name: "PODashboard",
   data() {
     return {
-      activeTab: "phase1",
-      selectedStatus: "",
-      downloadingPDF: false,
-      downloadingCSV: false,
-      submissions: [],
+      activeTab:       "phase1",
+      selectedStatus:  "",
+      selectedYear:    "",
+      selectedCurrent: "",
+      downloadingPDF:  false,
+      downloadingCSV:  false,
+      downloadingZIP:  false,
+      loading:         true,
+      submissions:     [],
+      availableYears:  [],
+      currentPage:     1,
+      totalPages:      1,
+      totalCount:      0,
     };
   },
-  created() {
-    fetch(createApiUrl("/api/submissions"))
-      .then((r) => r.json())
-      .then((data) => {
-        if (Array.isArray(data)) this.submissions = data;
-      })
-      .catch((err) => console.error("Failed to load submissions:", err));
-  },
   computed: {
-    filteredSubmissions() {
-      if (!this.selectedStatus) {
-        return this.submissions;
-      }
-      return this.submissions.filter(
-        (s) => s.status.toLowerCase() === this.selectedStatus,
-      );
+    isAdmin() { return authStore.role === 'admin'; },
+    isDownloading() { return this.downloadingPDF || this.downloadingCSV || this.downloadingZIP; },
+    pageRange() {
+      const range = [];
+      const start = Math.max(1, this.currentPage - 2);
+      const end   = Math.min(this.totalPages, this.currentPage + 2);
+      for (let i = start; i <= end; i++) range.push(i);
+      return range;
     },
-    isDownloading() {
-      return this.downloadingPDF || this.downloadingCSV;
-    },
+  },
+  async created() {
+    await Promise.all([this.fetchYears(), this.fetchSubmissions(1)]);
   },
   methods: {
-    switchTab(phase) {
-      this.activeTab = phase;
-      if (phase === "phase2") {
-        this.$router.push("/po-dashboard-phase2");
+    async fetchYears() {
+      try {
+        const res  = await fetch(createApiUrl('/api/submissions/years'));
+        const data = await res.json();
+        if (Array.isArray(data)) this.availableYears = data;
+      } catch (e) { console.error('Failed to load years:', e); }
+    },
+
+    async fetchSubmissions(page = 1) {
+      this.loading = true;
+      try {
+        const params = new URLSearchParams({
+          page,
+          limit: PAGE_SIZE,
+          ...(this.selectedStatus  ? { status:    this.selectedStatus  } : {}),
+          ...(this.selectedYear    ? { year:      this.selectedYear    } : {}),
+          ...(this.selectedCurrent ? { isCurrent: this.selectedCurrent } : {}),
+        });
+        const res  = await fetch(createApiUrl(`/api/submissions?${params}`));
+        const body = await res.json();
+        this.submissions  = Array.isArray(body) ? body : (body.data || []);
+        this.currentPage  = body.page  || page;
+        this.totalPages   = body.pages || 1;
+        this.totalCount   = body.total || this.submissions.length;
+      } catch (err) {
+        console.error('Failed to load submissions:', err);
+      } finally {
+        this.loading = false;
       }
     },
+
+    switchTab(phase) {
+      this.activeTab = phase;
+      if (phase === 'phase2') this.$router.push('/po-dashboard-phase2');
+    },
+
     goToReviewDetails(id) {
       this.$router.push(`/po-review-details/${id}`);
     },
+
     logout() {
-      if (confirm("Are you sure you want to logout?")) {
+      if (confirm('Are you sure you want to logout?')) {
         authStore.logout();
-        this.$router.push("/login");
+        this.$router.push('/login');
       }
     },
+
+    _buildExportParams() {
+      const p = {};
+      if (this.selectedYear)    p.year   = this.selectedYear;
+      if (this.selectedStatus)  p.status = this.selectedStatus;
+      return new URLSearchParams(p).toString();
+    },
+
+    async _triggerDownload(url, filename) {
+      const res = await fetch(createApiUrl(url));
+      if (!res.ok) throw new Error('Download failed');
+      const blob = await res.blob();
+      const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: filename });
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(a.href);
+    },
+
+    async downloadZIP() {
+      this.downloadingZIP = true;
+      try {
+        const qs = this._buildExportParams();
+        const ts = new Date().toISOString().slice(0,10);
+        await this._triggerDownload(`/api/export/submissions/zip?${qs}`, `internship-pdfs-${ts}.zip`);
+      } catch (e) { alert('ZIP download failed: ' + e.message); }
+      finally { this.downloadingZIP = false; }
+    },
+
     async downloadPDF() {
       this.downloadingPDF = true;
       try {
-        const response = await fetch(
-          createApiUrl("/api/export/applications/pdf"),
-          {
-            method: "GET",
-            headers: {
-              Accept: "application/pdf",
-            },
-          },
-        );
-
-        if (!response.ok) {
-          throw new Error("下載失敗");
-        }
-
-        const blob = await response.blob();
-        const url = window.URL.createObjectURL(blob);
-        const link = document.createElement("a");
-
-        const now = new Date();
-        const timestamp = now.toISOString().slice(0, 19).replace(/[:-]/g, "");
-        link.href = url;
-        link.download = `internship-applications-${timestamp}.pdf`;
-
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-
-        window.URL.revokeObjectURL(url);
-        alert("PDF 下載成功!");
-      } catch (error) {
-        console.error("PDF 下載錯誤:", error);
-        alert("PDF 下載失敗，請稍後重試");
-      } finally {
-        this.downloadingPDF = false;
-      }
+        const ts = new Date().toISOString().slice(0,10).replace(/-/g, '');
+        await this._triggerDownload('/api/export/applications/pdf', `internship-applications-${ts}.pdf`);
+      } catch (e) { alert('PDF download failed: ' + e.message); }
+      finally { this.downloadingPDF = false; }
     },
+
     async downloadCSV() {
       this.downloadingCSV = true;
       try {
-        const response = await fetch(
-          createApiUrl("/api/export/applications/csv"),
-          {
-            method: "GET",
-            headers: {
-              Accept: "text/csv",
-            },
-          },
-        );
+        const ts = new Date().toISOString().slice(0,10).replace(/-/g, '');
+        await this._triggerDownload('/api/export/applications/csv', `internship-applications-${ts}.csv`);
+      } catch (e) { alert('CSV download failed: ' + e.message); }
+      finally { this.downloadingCSV = false; }
+    },
 
-        if (!response.ok) {
-          throw new Error("下載失敗");
-        }
-
-        const blob = await response.blob();
-        const url = window.URL.createObjectURL(blob);
-        const link = document.createElement("a");
-
-        const now = new Date();
-        const timestamp = now.toISOString().slice(0, 19).replace(/[:-]/g, "");
-        link.href = url;
-        link.download = `internship-applications-${timestamp}.csv`;
-
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-
-        window.URL.revokeObjectURL(url);
-        alert("CSV 下載成功!");
-      } catch (error) {
-        console.error("CSV 下載錯誤:", error);
-        alert("CSV 下載失敗，請稍後重試");
-      } finally {
-        this.downloadingCSV = false;
-      }
+    async downloadOnePDF(id, name) {
+      try {
+        const safe = (name || id).replace(/[^a-z0-9]/gi, '_');
+        await this._triggerDownload(`/api/submission/${id}/download/pdf`, `${safe}.pdf`);
+      } catch (e) { alert('PDF download failed: ' + e.message); }
     },
   },
 };
@@ -279,23 +298,24 @@ export default {
   align-items: center;
 }
 
-.tab-active {
-  background-color: var(--color-primary-light);
-  border-bottom: 2px solid var(--color-primary);
-  color: var(--color-primary);
-  font-weight: 600;
-}
-
-.tab-inactive {
-  color: var(--color-foreground-secondary);
-  font-weight: 500;
-}
+.tab-active   { background-color: var(--color-primary-light); border-bottom: 2px solid var(--color-primary); color: var(--color-primary); font-weight: 600; }
+.tab-inactive { color: var(--color-foreground-secondary); font-weight: 500; }
 
 .filter-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--spacing-md);
+  flex-wrap: wrap;
+}
+
+.filter-select {
+  height: 34px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 0 8px;
+  font-size: 13px;
+  background: white;
 }
 
 .btn-export {
@@ -306,39 +326,19 @@ export default {
   cursor: pointer;
   font-size: 12px;
   font-weight: 500;
-  line-height: 1;
-  min-width: 60px;
   transition: all 0.2s ease;
+  white-space: nowrap;
 }
+.btn-export:hover:not(:disabled) { background-color: var(--color-background-secondary); }
+.btn-export:disabled              { opacity: 0.6; cursor: not-allowed; }
+.btn-export-pdf { border-color: #dc3545; color: #dc3545; }
+.btn-export-pdf:hover:not(:disabled) { background: #dc3545; color: white; }
+.btn-export-csv { border-color: #28a745; color: #28a745; }
+.btn-export-csv:hover:not(:disabled) { background: #28a745; color: white; }
+.btn-export-zip { border-color: #6f42c1; color: #6f42c1; }
+.btn-export-zip:hover:not(:disabled) { background: #6f42c1; color: white; }
 
-.btn-export:hover:not(:disabled) {
-  background-color: var(--color-background-secondary);
-  transform: translateY(-1px);
-}
-
-.btn-export:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.btn-export-pdf {
-  border-color: #dc3545;
-  color: #dc3545;
-}
-
-.btn-export-pdf:hover:not(:disabled) {
-  background-color: #dc3545;
-  color: white;
-}
-
-.btn-export-csv {
-  border-color: #28a745;
-  color: #28a745;
-}
-
-.btn-export-csv:hover:not(:disabled) {
-  background-color: #28a745;
-  color: white;
+.table-container {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   overflow: hidden;
@@ -353,48 +353,17 @@ export default {
   border-bottom: 1px solid var(--color-border);
 }
 
-.table-header {
-  height: 48px;
-  background-color: var(--color-background-secondary);
-  font-weight: 600;
-  font-size: 12px;
-  color: var(--color-foreground);
-}
+.table-header    { height: 44px; background-color: var(--color-background-secondary); font-weight: 600; font-size: 12px; }
+.table-body-row  { min-height: 52px; font-size: 13px; color: var(--color-foreground); padding-top: 6px; padding-bottom: 6px; }
 
-.table-body-row {
-  height: 56px;
-  font-size: 13px;
-  color: var(--color-foreground);
-}
-
-.status-badge {
-  padding: 4px 8px;
-  border-radius: 12px;
-  font-size: 12px;
-  font-weight: 500;
-  display: inline-block;
-  background-color: var(--color-warning-light);
-  color: var(--color-warning);
-}
-
-.status-pending {
-  background-color: var(--color-warning-light);
-  color: var(--color-warning);
-}
-
-.status-approved {
-  background-color: #d4edda;
-  color: #155724;
-}
-
-.status-rejected {
-  background-color: #f8d7da;
-  color: #721c24;
-}
+.status-badge    { padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 500; display: inline-block; }
+.status-pending  { background-color: #fff7e6; color: #ad6f00; }
+.status-approved { background-color: #d4edda; color: #155724; }
+.status-rejected { background-color: #f8d7da; color: #721c24; }
 
 .btn-review {
-  width: 100%;
-  height: 32px;
+  height: 30px;
+  padding: 0 12px;
   background-color: var(--color-primary);
   border-radius: var(--radius-md);
   color: white;
@@ -402,8 +371,31 @@ export default {
   cursor: pointer;
   font-size: 12px;
 }
+.btn-review:hover { opacity: 0.9; }
 
-.btn-review:hover {
-  opacity: 0.9;
+.btn-dl-pdf {
+  height: 30px;
+  width: 30px;
+  background: white;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
+.btn-dl-pdf:hover { background: var(--color-background-secondary); }
+
+.btn-page {
+  padding: 4px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: white;
+  cursor: pointer;
+  font-size: 13px;
+}
+.btn-page:disabled       { opacity: 0.4; cursor: not-allowed; }
+.btn-page-active         { background: var(--color-primary); color: white; border-color: var(--color-primary); }
+.btn-page:hover:not(:disabled):not(.btn-page-active) { background: var(--color-background-secondary); }
 </style>

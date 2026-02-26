@@ -65,6 +65,14 @@ const routes = [
     component: () => import('./views/POReviewDetails.vue'),
     meta: { requiresAuth: true, roles: ['po', 'admin'] },
   },
+
+  // ─ Admin ───────────────────────────────────────────────────────────────────
+  {
+    path: '/admin',
+    name: 'AdminPanel',
+    component: () => import('./views/AdminPanel.vue'),
+    meta: { requiresAuth: true, roles: ['admin'] },
+  },
 ];
 
 const router = createRouter({
