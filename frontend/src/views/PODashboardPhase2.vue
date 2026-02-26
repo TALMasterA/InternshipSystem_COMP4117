@@ -71,6 +71,7 @@
 </template>
 
 <script>
+import { createApiUrl } from '@/config/api.js';
 import { authStore } from '@/store/auth.js';
 
 export default {
@@ -79,33 +80,16 @@ export default {
         return {
             activeTab: 'phase2',
             selectedStatus: '',
-            submissions: [
-                {
-                    id: 1,
-                    studentName: 'John Doe',
-                    studentId: 'S1234567',
-                    fileName: 'contract_signed_john.pdf',
-                    fileUrl: '/files/contract_signed_john.pdf',
-                    status: 'Pending Review'
-                },
-                {
-                    id: 2,
-                    studentName: 'Jane Smith',
-                    studentId: 'S1234568',
-                    fileName: 'contract_signed_jane.pdf',
-                    fileUrl: '/files/contract_signed_jane.pdf',
-                    status: 'Approved'
-                },
-                {
-                    id: 3,
-                    studentName: 'Mike Johnson',
-                    studentId: 'S1234569',
-                    fileName: 'contract_signed_mike.pdf',
-                    fileUrl: '/files/contract_signed_mike.pdf',
-                    status: 'Pending Review'
-                }
-            ]
+            submissions: []
         }
+    },
+    created() {
+        fetch(createApiUrl('/api/contracts'))
+            .then(r => r.json())
+            .then(data => {
+                if (Array.isArray(data)) this.submissions = data;
+            })
+            .catch(err => console.error('Failed to load contracts:', err));
     },
     computed: {
         filteredSubmissions() {

@@ -26,7 +26,7 @@ router.post('/submit-contract', upload.single('file'), async (req, res) => {
 
 router.get('/contracts', async (req, res) => {
   try {
-    const contracts = await Contract.find().sort({ uploadedAt: -1 }).lean();
+    const contracts = await Contract.find().sort({ _id: -1 }).lean();
     res.json(contracts.map((c) => ({ ...c, id: c._id })));
   } catch (err) {
     res.status(500).json({ error: 'Failed to fetch contracts' });
