@@ -33,8 +33,21 @@
       </div>
     </div>
 
-    <!-- Two-column layout -->
-    <div style="display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap">
+    <!-- Tab Navigation -->
+    <div class="tab-nav">
+      <button :class="['tab-btn', { active: activeTab === 'submissions' }]" @click="activeTab = 'submissions'">
+        📄 Manage Submissions
+      </button>
+      <button :class="['tab-btn', { active: activeTab === 'users' }]" @click="activeTab = 'users'; loadUsers()">
+        👤 Manage Users
+      </button>
+      <button :class="['tab-btn', { active: activeTab === 'import' }]" @click="activeTab = 'import'">
+        📥 Import & Email
+      </button>
+    </div>
+
+    <!-- TAB: Submissions Management -->
+    <div v-if="activeTab === 'submissions'" style="display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap">
 
       <!-- LEFT: Edit Submission -->
       <div class="panel-card" style="flex: 1; min-width: 320px">
@@ -144,6 +157,124 @@
         </div>
       </div>
     </div>
+
+    <!-- USER MANAGEMENT SECTION -->
+    <div class="panel-card" style="margin-top: 24px">
+      <div class="panel-title">👤 User Management</div>
+      
+      <div style="display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap">
+        <button class="btn-primary" @click="loadUsers" :disabled="usersLoading">
+          {{ usersLoading ? 'Loading…' : '🔄 Load Users' }}
+        </button>
+        <button class="btn-secondary" @click="showCreateUser = !showCreateUser">
+          {{ showCreateUser ? '✕ Cancel' : '➕ Create User' }}
+        </button>
+      </div>
+
+      <!-- Create New User Form -->
+      <div v-if="showCreateUser" class="create-user-form" style="margin-bottom: 16px; padding: 16px; background: var(--color-background-secondary); border-radius: var(--radius-md)">
+        <div style="font-weight: 600; margin-bottom: 12px">Create New User</div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px">
+          <div class="form-row">
+            <label class="form-label">Email *</label>
+            <input class="input-field" v-model="newUser.email" placeholder="user@example.com" />
+          </div>
+          <div class="form-row">
+            <label class="form-label">Password *</label>
+            <input class="input-field" type="password" v-model="newUser.password" placeholder="Password" />
+          </div>
+          <div class="form-row">
+            <label class="form-label">Name</label>
+            <input class="input-field" v-model="newUser.name" placeholder="Full Name" />
+          </div>
+          <div class="form-row">
+            <label class="form-label">Role *</label>
+            <select class="input-field" v-model="newUser.role">
+              <option value="">Select Role</option>
+              <option value="student">Student</option>
+              <option value="po">PO (Programme Officer)</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-top: 12px">
+          <button class="btn-primary" @click="createUser" :disabled="creatingUser">
+            {{ creatingUser ? 'Creating…' : '✅ Create User' }}
+          </button>
+        </div>
+        <div v-if="createUserError" class="alert-error" style="margin-top: 8px">{{ createUserError }}</div>
+        <div v-if="createUserSuccess" class="alert-success" style="margin-top: 8px">{{ createUserSuccess }}</div>
+      </div>
+
+      <!-- Users Table -->
+      <div v-if="users.length > 0" style="overflow-x: auto">
+        <table class="users-table">
+          <thead>
+            <tr>
+              <th>Email</th>
+              <th>Name</th>
+              <th>Role</th>
+              <th>Created</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="user in users" :key="user._id || user.id">
+              <td>
+                <input v-if="editingUserId === (user._id || user.id)" 
+                       class="input-field" v-model="editUserData.email" style="width: 180px" />
+                <span v-else>{{ user.email }}</span>
+              </td>
+              <td>
+                <input v-if="editingUserId === (user._id || user.id)" 
+                       class="input-field" v-model="editUserData.name" style="width: 120px" />
+                <span v-else>{{ user.name || '-' }}</span>
+              </td>
+              <td>
+                <select v-if="editingUserId === (user._id || user.id)" 
+                        class="input-field" v-model="editUserData.role" style="width: 100px">
+                  <option value="student">student</option>
+                  <option value="po">po</option>
+                  <option value="admin">admin</option>
+                </select>
+                <span v-else :class="['role-badge', `role-${user.role}`]">{{ user.role }}</span>
+              </td>
+              <td>{{ formatDate(user.createdAt) }}</td>
+              <td>
+                <div style="display: flex; gap: 6px; flex-wrap: nowrap">
+                  <template v-if="editingUserId === (user._id || user.id)">
+                    <button class="btn-sm btn-primary" @click="saveUserEdit" :disabled="savingUser">
+                      {{ savingUser ? '…' : '💾 Save' }}
+                    </button>
+                    <button class="btn-sm btn-secondary" @click="showPasswordChange = !showPasswordChange">
+                      🔑
+                    </button>
+                    <button class="btn-sm btn-secondary" @click="cancelUserEdit">Cancel</button>
+                  </template>
+                  <template v-else>
+                    <button class="btn-sm btn-secondary" @click="startUserEdit(user)">✏️ Edit</button>
+                    <button class="btn-sm btn-danger" @click="deleteUser(user)" :disabled="deletingUserId === (user._id || user.id)">
+                      {{ deletingUserId === (user._id || user.id) ? '…' : '🗑' }}
+                    </button>
+                  </template>
+                </div>
+                <!-- Password Change Row -->
+                <div v-if="editingUserId === (user._id || user.id) && showPasswordChange" style="margin-top: 8px">
+                  <input class="input-field" type="password" v-model="editUserData.newPassword" 
+                         placeholder="New Password" style="width: 140px; margin-right: 6px" />
+                  <span style="font-size: 11px; color: var(--color-foreground-secondary)">Leave blank to keep current</span>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div v-else-if="!usersLoading" style="color: var(--color-foreground-secondary); font-size: 13px">
+        Click "Load Users" to view all users in the system.
+      </div>
+      <div v-if="userError" class="alert-error" style="margin-top: 8px">{{ userError }}</div>
+      <div v-if="userSuccess" class="alert-success" style="margin-top: 8px">{{ userSuccess }}</div>
+    </div>
   </div>
 </template>
 
@@ -195,6 +326,21 @@ export default {
       bulkSending:       false,
       bulkEmailResult:   '',
       bulkEmailError:    '',
+      // User management
+      users:             [],
+      usersLoading:      false,
+      showCreateUser:    false,
+      newUser:           { email: '', password: '', name: '', role: '' },
+      creatingUser:      false,
+      createUserError:   '',
+      createUserSuccess: '',
+      editingUserId:     null,
+      editUserData:      { email: '', name: '', role: '', newPassword: '' },
+      savingUser:        false,
+      deletingUserId:    null,
+      showPasswordChange: false,
+      userError:         '',
+      userSuccess:       '',
     };
   },
   async created() {
@@ -354,6 +500,127 @@ export default {
       this.bulkEmailResult = `Sent ${sent}/${addresses.length} email(s).${failed ? ` ${failed} failed.` : ''}`;
     },
 
+    // ─── User Management Methods ─────────────────────────────────────────────────
+
+    async loadUsers() {
+      this.usersLoading = true;
+      this.userError    = '';
+      this.userSuccess  = '';
+      try {
+        const res  = await fetch(createApiUrl('/api/users'));
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to load users');
+        this.users = data;
+      } catch (e) {
+        this.userError = e.message;
+      } finally {
+        this.usersLoading = false;
+      }
+    },
+
+    async createUser() {
+      if (!this.newUser.email || !this.newUser.password || !this.newUser.role) {
+        this.createUserError = 'Email, password, and role are required.';
+        return;
+      }
+      this.creatingUser      = true;
+      this.createUserError   = '';
+      this.createUserSuccess = '';
+      try {
+        const res = await fetch(createApiUrl('/api/users'), {
+          method:  'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body:    JSON.stringify(this.newUser),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to create user');
+        this.createUserSuccess = `✅ User "${this.newUser.email}" created successfully!`;
+        this.newUser = { email: '', password: '', name: '', role: '' };
+        await this.loadUsers();
+        await this.loadStats();
+      } catch (e) {
+        this.createUserError = e.message;
+      } finally {
+        this.creatingUser = false;
+      }
+    },
+
+    startUserEdit(user) {
+      this.editingUserId  = user._id || user.id;
+      this.editUserData   = { 
+        email: user.email, 
+        name:  user.name || '', 
+        role:  user.role,
+        newPassword: ''
+      };
+      this.showPasswordChange = false;
+      this.userError   = '';
+      this.userSuccess = '';
+    },
+
+    cancelUserEdit() {
+      this.editingUserId  = null;
+      this.editUserData   = { email: '', name: '', role: '', newPassword: '' };
+      this.showPasswordChange = false;
+    },
+
+    async saveUserEdit() {
+      this.savingUser  = true;
+      this.userError   = '';
+      this.userSuccess = '';
+      try {
+        const payload = {
+          email: this.editUserData.email,
+          name:  this.editUserData.name,
+          role:  this.editUserData.role,
+        };
+        if (this.editUserData.newPassword) {
+          payload.password = this.editUserData.newPassword;
+        }
+        const res = await fetch(createApiUrl(`/api/users/${this.editingUserId}`), {
+          method:  'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body:    JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to update user');
+        this.userSuccess = `✅ User updated successfully!`;
+        this.cancelUserEdit();
+        await this.loadUsers();
+      } catch (e) {
+        this.userError = e.message;
+      } finally {
+        this.savingUser = false;
+      }
+    },
+
+    async deleteUser(user) {
+      const userId = user._id || user.id;
+      if (!confirm(`Are you sure you want to DELETE user "${user.email}" (${user.role})?\n\nThis action cannot be undone!`)) {
+        return;
+      }
+      this.deletingUserId = userId;
+      this.userError      = '';
+      this.userSuccess    = '';
+      try {
+        const res = await fetch(createApiUrl(`/api/users/${userId}`), { method: 'DELETE' });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to delete user');
+        this.userSuccess = `🗑 User "${user.email}" deleted successfully!`;
+        await this.loadUsers();
+        await this.loadStats();
+      } catch (e) {
+        this.userError = e.message;
+      } finally {
+        this.deletingUserId = null;
+      }
+    },
+
+    formatDate(dateStr) {
+      if (!dateStr) return '-';
+      return new Date(dateStr).toLocaleDateString();
+    },
+
     logout() {
       if (confirm('Are you sure you want to logout?')) {
         authStore.logout();
@@ -473,6 +740,61 @@ export default {
   cursor: pointer;
   font-size: 13px;
 }
+
+.btn-sm {
+  padding: 4px 10px;
+  font-size: 12px;
+  border-radius: var(--radius-sm);
+}
+.btn-sm.btn-primary {
+  background: var(--color-primary);
+  color: white;
+  border: none;
+}
+.btn-sm.btn-secondary {
+  background: white;
+  color: var(--color-primary);
+  border: 1px solid var(--color-border);
+}
+.btn-sm.btn-danger {
+  background: white;
+  color: #dc3545;
+  border: 1px solid #dc3545;
+}
+.btn-sm:hover { opacity: 0.85; cursor: pointer; }
+.btn-sm:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.users-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.users-table th,
+.users-table td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--color-border);
+}
+.users-table th {
+  background: var(--color-background-secondary);
+  font-weight: 600;
+  color: var(--color-foreground-secondary);
+}
+.users-table tr:hover {
+  background: var(--color-background-secondary);
+}
+
+.role-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+.role-student { background: #e3f2fd; color: #1565c0; }
+.role-po      { background: #fff3e0; color: #e65100; }
+.role-admin   { background: #fce4ec; color: #c2185b; }
 
 .alert-error   { padding: 10px 14px; background: #fff1f0; border: 1px solid #f5c2c2; color: #a8071a; border-radius: var(--radius-md); font-size: 13px; }
 .alert-success { padding: 10px 14px; background: #e6f4ea; border: 1px solid #a7e1b8; color: #137333; border-radius: var(--radius-md); font-size: 13px; }

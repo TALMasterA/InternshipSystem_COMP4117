@@ -129,4 +129,52 @@ router.delete("/users/:id", async (req, res) => {
   }
 });
 
+// ─── GET /api/users/:id  (get single user — admin only) ──────────────────────
+
+router.get("/users/:id", async (req, res) => {
+  try {
+    const user = await User.findById(req.params.id).select("-password").lean();
+    if (!user) return res.status(404).json({ error: "User not found" });
+    res.json({ ...user, id: user._id });
+  } catch (err) {
+    res.status(500).json({ error: "Failed to fetch user" });
+  }
+});
+
+// ─── PATCH /api/users/:id  (update user — admin only) ────────────────────────
+
+router.patch("/users/:id", async (req, res) => {
+  const { email, password, role, name } = req.body;
+  try {
+    const user = await User.findById(req.params.id);
+    if (!user) return res.status(404).json({ error: "User not found" });
+
+    // Update fields if provided
+    if (email) {
+      // Check if email is taken by another user
+      const existing = await User.findOne({ email: email.toLowerCase().trim(), _id: { $ne: user._id } });
+      if (existing) return res.status(409).json({ error: "Email already in use by another user" });
+      user.email = email.toLowerCase().trim();
+    }
+    if (password) {
+      user.password = await bcrypt.hash(password, SALT_ROUNDS);
+    }
+    if (role && ['student', 'po', 'admin'].includes(role)) {
+      user.role = role;
+    }
+    if (name !== undefined) {
+      user.name = name;
+    }
+
+    await user.save();
+    res.json({ 
+      success: true, 
+      user: { id: user._id, email: user.email, role: user.role, name: user.name } 
+    });
+  } catch (err) {
+    console.error("[auth] Update user error:", err.message);
+    res.status(500).json({ error: "Failed to update user" });
+  }
+});
+
 module.exports = router;
