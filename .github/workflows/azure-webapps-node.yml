@@ -5,10 +5,7 @@ on:
     branches:
       - main
     paths:
-      - 'server.js'
-      - 'package-backend.json'
-      - 'web.config'
-      - 'data/**'
+      - 'backend/**'
   workflow_dispatch:
 
 jobs:
@@ -23,20 +20,17 @@ jobs:
         with:
           node-version: '18.x'
 
-      - name: Copy backend package.json
-        run: cp package-backend.json package.json
-
-      - name: npm install, build, and test
-        run: |
-          npm install
-          # npm run build --if-present
-          # npm run test --if-present
+      - name: npm install
+        working-directory: backend
+        run: npm install
 
       - name: Create deployment artifact
         run: |
           mkdir deployment
-          cp -r server.js package.json web.config data/ uploads/ deployment/
-          
+          cp -r backend/server.js backend/package.json backend/web.config deployment/
+          cp -r backend/routes backend/middleware backend/data deployment/
+          mkdir -p deployment/uploads
+
       - name: Upload artifact for deployment job
         uses: actions/upload-artifact@v3
         with:

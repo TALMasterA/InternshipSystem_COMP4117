@@ -122,30 +122,16 @@ export default {
       selectedStatus: "",
       downloadingPDF: false,
       downloadingCSV: false,
-      submissions: [
-        {
-          id: 1,
-          student: "John Doe",
-          organization: "Tech Corp",
-          position: "Software Engineer",
-          status: "Pending",
-        },
-        {
-          id: 2,
-          student: "Jane Smith",
-          organization: "Finance Inc",
-          position: "Financial Analyst",
-          status: "Approved",
-        },
-        {
-          id: 3,
-          student: "Mike Johnson",
-          organization: "Design Studio",
-          position: "UI/UX Designer",
-          status: "Pending",
-        },
-      ],
+      submissions: [],
     };
+  },
+  created() {
+    fetch(createApiUrl("/api/submissions"))
+      .then((r) => r.json())
+      .then((data) => {
+        if (Array.isArray(data)) this.submissions = data;
+      })
+      .catch((err) => console.error("Failed to load submissions:", err));
   },
   computed: {
     filteredSubmissions() {

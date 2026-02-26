@@ -151,7 +151,7 @@ export default {
           title: "Step 1: Student Details",
           completed: true,
           active: false,
-          route: "/student-details",
+          route: "/submission-form",
         },
         {
           number: "2",
