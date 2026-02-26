@@ -71,6 +71,8 @@
 </template>
 
 <script>
+import { authStore } from '@/store/auth.js';
+
 export default {
     name: 'PODashboardPhase2',
     data() {
@@ -134,6 +136,7 @@ export default {
         },
         logout() {
             if (confirm('Are you sure you want to logout?')) {
+                authStore.logout();
                 this.$router.push('/login');
             }
         }

@@ -3,6 +3,150 @@
 ## Overview
 This document describes the complete Pencil prototype for the HSWB3005 Summer Internship System, covering both Phase 1 (Pre-Internship Approval) and Phase 2 (Final Approval) workflows.
 
+---
+
+## Quick Start & Run Guide (VS Code)
+
+> **Last verified:** 26 February 2026 — all APIs and UI routes confirmed working.
+
+### Prerequisites
+
+| Requirement | Minimum Version |
+|-------------|-----------------|
+| Node.js     | 16.0.0          |
+| npm         | 8.0.0           |
+
+Download Node.js (which includes npm) from [https://nodejs.org](https://nodejs.org).
+
+---
+
+### Step 1 — Open the Project in VS Code
+
+1. Open **VS Code**.
+2. Go to **File → Open Folder…** and select the `InternshipSystem_COMP4117-1` folder.
+3. VS Code will load the entire project workspace.
+
+> **Tip:** Install the recommended extensions when prompted:
+> - **Volar** (`Vue.volar`) — Vue 3 language support
+> - **ESLint** (`dbaeumer.vscode-eslint`) — code linting
+
+---
+
+### Step 2 — Open Two Integrated Terminals
+
+Use the VS Code integrated terminal (**Terminal → New Terminal**, or `` Ctrl+` ``).
+
+You need **two separate terminals** — one for the backend and one for the frontend.
+
+Open a second terminal with the **+** icon in the Terminal panel.
+
+---
+
+### Step 3 — Start the Backend Server
+
+In **Terminal 1**:
+
+```bash
+cd backend
+npm install
+node server.js
+```
+
+Expected output:
+```
+Server running on http://localhost:5002
+```
+
+> If port 5002 is busy, the server automatically tries the next available port (5003, 5004, …) and prints the actual URL.
+
+---
+
+### Step 4 — Start the Frontend Dev Server
+
+In **Terminal 2**:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Expected output:
+```
+VITE v4.x.x  ready in ~200ms
+
+  ➜  Local:   http://localhost:5173/
+```
+
+> If port 5173 is busy, Vite automatically moves to 5174, 5175, … and prints the actual URL.
+
+---
+
+### Step 5 — Open the Application
+
+Open your browser and navigate to the URL shown by Vite (e.g. **http://localhost:5173**).
+
+The app redirects automatically to the login page.
+
+---
+
+### Test Accounts
+
+| Role | Email | Password | Landing Page after Login |
+|------|-------|----------|--------------------------|
+| Student | `student@example.com` | `password123` | `/student-dashboard` |
+| Programme Officer | `po@example.com` | `password123` | `/po-dashboard` |
+| Admin | `admin@example.com` | `admin123` | `/po-dashboard` |
+
+---
+
+### Available Application Routes
+
+| URL Path | Component | Accessible By |
+|----------|-----------|---------------|
+| `/login` | Login | All |
+| `/student-dashboard` | Student Dashboard | Student |
+| `/submission-form` | Internship Submission Form | Student |
+| `/review-submission` | Review Submission | Student |
+| `/po-dashboard` | PO Review Dashboard (Phase 1) | PO / Admin |
+| `/po-dashboard-phase2` | PO Dashboard Phase 2 | PO / Admin |
+| `/po-review-details/:id` | PO Review Details | PO / Admin |
+| `/student-phase2-contract` | Student Phase 2 Contract | Student |
+
+---
+
+### Backend API Endpoints (Verified ✅)
+
+All endpoints run on `http://localhost:5002`. The frontend Vite dev server proxies `/api/*` requests to the backend automatically — no manual CORS configuration required.
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| `POST` | `/api/login` | Authenticate user, returns `{ role }` |
+| `POST` | `/api/submit-internship-form` | Submit new internship application (multipart) |
+| `POST` | `/api/submit-contract` | Upload signed PDF contract |
+| `GET`  | `/api/submissions` | List all submissions (PO queue) |
+| `GET`  | `/api/submission/:id` | Get single submission detail |
+| `POST` | `/api/submission/:id/approval` | Approve or reject a submission |
+| `GET`  | `/api/submission/:id/download/csv` | Download single submission as CSV |
+| `GET`  | `/api/submission/:id/download/pdf` | Download single submission as PDF |
+| `GET`  | `/api/contracts` | List uploaded contracts |
+| `GET`  | `/api/export/applications/pdf` | Export all applications as PDF report |
+| `GET`  | `/api/export/applications/csv` | Export all applications as CSV |
+
+---
+
+### Troubleshooting
+
+| Problem | Solution |
+|---------|----------|
+| `npm install` fails | Check Node.js version with `node -v` (must be ≥ 16) |
+| Port already in use | The server auto-retries next port; check terminal output for actual URL |
+| Frontend can't reach API | Ensure backend is running first; Vite proxies `/api` to `localhost:5002` |
+| Blank page in browser | Check Vite terminal for compilation errors; check browser console |
+| Module not found | Delete `node_modules/` and re-run `npm install` in that folder |
+
+---
+
 ## Design System & Variables
 
 ### Color Palette
@@ -277,12 +421,39 @@ This document describes the complete Pencil prototype for the HSWB3005 Summer In
 
 ---
 
+## Implementation Status
+
+### Completed ✅
+- **Interactive Frontend (Vue.js 3)**: All screens implemented as Vue SPA with Vue Router
+  - All page-level components organised under `src/views/`
+  - Reusable sub-components directory at `src/components/` (ready for future additions)
+  - Centralised auth state in `src/store/auth.js` (sessionStorage persistence)
+  - API layer abstracted into `src/services/` (auth, submissions, contracts)
+  - Route guards: unauthenticated → redirected to `/login`; wrong role → redirected to own dashboard
+- **Backend API (Express.js)**: Full REST API on port 5002
+  - Modular `routes/` folder: `auth.js`, `submissions.js`, `contracts.js`, `exports.js`
+  - Shared `middleware/upload.js` for multer disk-storage config
+  - Shared `data/store.js` for in-memory + JSON persistence layer
+  - `server.js` is a clean ~100-line entry point
+- **Dev API Proxy**: Vite proxies `/api` to backend — no CORS issues in development
+- **File Storage**: Uploaded files saved to `/backend/uploads/` (contracts & documents)
+- **Data Persistence**: Submissions saved to `/backend/data/submissions.json`
+
+### Pending / Future Work
+1. **Email Notifications**: Send approval/rejection emails to students with next steps
+2. **Mobile Optimization**: Stack two-column layouts for screens <768px wide
+3. **Accessibility Testing**: Full WCAG AA compliance audit and fix
+4. **Auth Hardening**: Replace plain-text passwords with hashed credentials (bcrypt) + JWT sessions
+5. **Production Deployment**: Configure Azure Static Web Apps (frontend) + Azure Web App (backend) per `DEPLOYMENT.md`
+
+---
+
 ## Next Steps for Development
 
-1. **Create Interactive Prototype**: Add button interactions and form state management
-2. **Implement Backend API**: Student submission endpoints, PO review queue API
+1. ~~**Create Interactive Prototype**: Add button interactions and form state management~~ ✅ Done
+2. ~~**Implement Backend API**: Student submission endpoints, PO review queue API~~ ✅ Done
 3. **Add Email Notifications**: Approval/rejection emails with next steps
-4. **Phase 2 Screens**: Agreement review, director endorsement screens
+4. ~~**Phase 2 Screens**: Agreement review, director endorsement screens~~ ✅ Done
 5. **User Testing**: Test with actual students and PO staff
 6. **Mobile Optimization**: Responsive design implementation
 7. **Accessibility Testing**: WCAG compliance verification
@@ -291,9 +462,51 @@ This document describes the complete Pencil prototype for the HSWB3005 Summer In
 
 ## File Information
 
-- **Format**: Pencil (.pen file)
-- **Design System**: Custom tokens for colors, spacing, radius
-- **Total Screens**: 8 key screens across student and PO workflows
-- **Component Design**: Uses flexbox layouts for responsive behavior
-- **Design Tokens**: 20+ CSS-like variables for consistent theming
+### Project Folder Structure
+
+```
+InternshipSystem_COMP4117-1/
+├── backend/
+│   ├── data/
+│   │   └── store.js          # In-memory store + submissions.json persistence
+│   ├── middleware/
+│   │   └── upload.js         # Multer disk-storage config (shared by routes)
+│   ├── routes/
+│   │   ├── auth.js           # POST /api/login
+│   │   ├── submissions.js    # Submission CRUD, approval, per-file downloads
+│   │   ├── contracts.js      # Phase 2 contract upload & listing
+│   │   └── exports.js        # Bulk PDF / CSV report exports
+│   ├── uploads/              # Uploaded files (gitignored)
+│   └── server.js             # Entry point — wires middleware + routes (~100 lines)
+│
+└── frontend/src/
+    ├── views/                # Page-level Vue components (one per route)
+    │   ├── Login.vue
+    │   ├── StudentDashboard.vue
+    │   ├── SubmissionForm.vue
+    │   ├── ReviewSubmission.vue
+    │   ├── PODashboard.vue
+    │   ├── PODashboardPhase2.vue
+    │   ├── POReviewDetails.vue
+    │   └── StudentPhase2Contract.vue
+    ├── components/           # Reusable sub-components (shared UI widgets)
+    ├── services/             # API layer — all fetch() calls live here
+    │   ├── auth.service.js
+    │   ├── submissions.service.js
+    │   └── contracts.service.js
+    ├── store/
+    │   └── auth.js           # Reactive auth state (role, isLoggedIn, login/logout)
+    ├── config/
+    │   └── api.js            # Base URL helpers
+    ├── router.js             # Vue Router with auth guards
+    ├── App.vue               # Root component + CSS design tokens
+    └── main.js               # App entry point
+```
+
+- **Design Format**: Pencil (.pen file) — prototype wireframes
+- **Frontend**: Vue.js 3 SPA (`src/views/` + `src/services/` + `src/store/`)
+- **Backend**: Express.js modular REST API (`routes/`, `middleware/`, `data/`)
+- **Design System**: Custom CSS tokens (colors, spacing, radius) defined in `App.vue`
+- **Total Screens**: 8 key screens across student and PO workflows (all implemented in Vue)
+- **Last Verified Running**: 26 February 2026 — backend `:5002`, frontend `:5173`
 

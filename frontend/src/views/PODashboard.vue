@@ -112,6 +112,7 @@
 
 <script>
 import { createApiUrl } from "@/config/api.js";
+import { authStore } from "@/store/auth.js";
 
 export default {
   name: "PODashboard",
@@ -171,6 +172,7 @@ export default {
     },
     logout() {
       if (confirm("Are you sure you want to logout?")) {
+        authStore.logout();
         this.$router.push("/login");
       }
     },

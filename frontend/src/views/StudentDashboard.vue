@@ -133,6 +133,7 @@
 
 <script>
 import { createApiUrl } from "@/config/api.js";
+import { authStore } from "@/store/auth.js";
 
 export default {
   name: "StudentDashboard",
@@ -215,8 +216,9 @@ export default {
       this.$router.push("/submission-form");
     },
     logout() {
-      if (confirm("Are you sure you want to logout?")) {
-        this.$router.push("/login");
+      if (confirm('Are you sure you want to logout?')) {
+        authStore.logout();
+        this.$router.push('/login');
       }
     },
   },

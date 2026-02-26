@@ -62,51 +62,42 @@
 </template>
 
 <script>
-import { createApiUrl } from "@/config/api.js";
+import { login } from '@/services/auth.service.js';
+import { authStore } from '@/store/auth.js';
 
 export default {
-  name: "Login",
+  name: 'Login',
   data() {
     return {
-      email: "",
-      password: "",
-      errorMessage: "",
+      email: '',
+      password: '',
+      errorMessage: '',
       isLoading: false,
     };
   },
   methods: {
     async handleLogin() {
-      this.errorMessage = "";
+      this.errorMessage = '';
 
       if (!this.email || !this.password) {
-        this.errorMessage = "Please enter email and password";
+        this.errorMessage = 'Please enter email and password';
         return;
       }
 
       this.isLoading = true;
 
       try {
-        const response = await fetch(createApiUrl("/api/login"), {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email: this.email, password: this.password }),
-        });
+        const data = await login(this.email, this.password);
 
-        const data = await response.json();
+        authStore.login(data.role);
 
-        if (data.success) {
-          // Route PO and admin users to the PO dashboard
-          if (data.role === "po" || data.role === "admin") {
-            this.$router.push("/po-dashboard");
-          } else {
-            this.$router.push("/student-dashboard");
-          }
+        if (authStore.isPO) {
+          this.$router.push('/po-dashboard');
         } else {
-          this.errorMessage = data.error || "Login failed";
+          this.$router.push('/student-dashboard');
         }
       } catch (error) {
-        this.errorMessage = "Network error. Please try again.";
-        console.error(error);
+        this.errorMessage = error.message || 'Network error. Please try again.';
       } finally {
         this.isLoading = false;
       }
