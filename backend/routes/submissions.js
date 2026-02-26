@@ -11,7 +11,7 @@ const router = express.Router();
 
 router.get('/submissions', async (req, res) => {
   try {
-    const list = await Submission.find().sort({ submittedAt: -1 }).lean();
+    const list = await Submission.find().sort({ _id: -1 }).lean();
     res.json(list.map((s) => ({
       id: s._id, student: s.studentName,
       organization: s.organization, position: s.position, status: s.status,
@@ -35,11 +35,20 @@ router.post('/submit-internship-form', upload.single('file'), async (req, res) =
   try {
     const formData = JSON.parse(req.body.data);
     const record = await Submission.create({
-      studentName:  formData.fullName         || '',
-      studentId:    formData.studentId        || '',
-      organization: formData.organizationName || '',
-      position:     formData.positionTitle    || '',
-      duration:     formData.duration         || '',
+      studentName:       formData.fullName          || '',
+      studentId:         String(formData.studentId  || ''),
+      programme:         formData.programme         || '',
+      organization:      formData.organizationName  || '',
+      website:           formData.website           || '',
+      position:          formData.positionTitle     || '',
+      duration:          formData.duration          || '',
+      hoursPerWeek:      String(formData.hoursPerWeek || ''),
+      supervisorName:    formData.supervisorName    || '',
+      supervisorEmail:   formData.supervisorEmail   || '',
+      supervisorPhone:   String(formData.supervisorPhone || ''),
+      description:       formData.description       || '',
+      confirmNotStarted: !!formData.confirmNotStarted,
+      confirmCompliance: !!formData.confirmCompliance,
       validationChecklist: [],
       ...(req.file && { uploadedFile: req.file.filename }),
     });
