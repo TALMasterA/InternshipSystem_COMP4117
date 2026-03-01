@@ -50,6 +50,16 @@ app.use('/api', adminRoutes);
 // Serve uploaded files
 app.use('/uploads', express.static(uploadsDir));
 
+// ─── Template Downloads ──────────────────────────────────────────────────────
+app.get('/api/templates/phase2-agreement', (req, res) => {
+  const templatePath = path.join(__dirname, '../Appendix A Application form and agreement template_WH 2.docx');
+  if (fs.existsSync(templatePath)) {
+    res.download(templatePath, 'Phase2_Agreement_Template.docx');
+  } else {
+    res.status(404).json({ error: 'Template not found' });
+  }
+});
+
 // ─── Favicon ─────────────────────────────────────────────────────────────────
 
 app.get('/favicon.ico', (req, res) => {

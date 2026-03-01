@@ -79,6 +79,31 @@
         </table>
       </div>
 
+      <!-- Phase 2: Agreement Submission (only if Phase 1 approved) -->
+      <div v-if="submission.status === 'Approved'" class="status-card" style="border-left: 4px solid var(--color-primary); background: #f0f8ff">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px">
+          <div>
+            <div style="color: var(--color-primary); font-size: 12px; font-weight: 500">Phase 2: Signed Agreement</div>
+            <div style="color: var(--color-foreground); font-size: 16px; font-weight: 600; margin-top: 4px">{{ phase2StatusMessage }}</div>
+          </div>
+          <span v-if="submission.phase2Status && submission.phase2Status !== 'Not Started'" class="status-badge" :class="'status-' + submission.phase2Status.toLowerCase().replace(' ', '-')">
+            {{ submission.phase2Status }}
+          </span>
+        </div>
+        <div style="font-size: 13px; color: var(--color-foreground-secondary); margin-bottom: 12px">
+          Upload your signed internship agreement document to complete Phase 2.
+        </div>
+        <button v-if="submission.phase2Status === 'Not Started' || submission.phase2Status === 'Rejected'" class="btn-review" @click="$router.push('/student-phase2-contract')">
+          📄 {{ submission.phase2Status === 'Rejected' ? 'Resubmit Agreement' : 'Submit Agreement' }}
+        </button>
+        <div v-else style="font-size: 13px; color: var(--color-foreground-secondary)">
+          <div v-if="submission.phase2SubmittedAt">Submitted on {{ formatDate(submission.phase2SubmittedAt) }}</div>
+          <div v-if="submission.phase2Message" style="margin-top: 8px; padding: 8px; background: var(--color-background); border-radius: 4px">
+            <strong>Feedback:</strong> {{ submission.phase2Message }}
+          </div>
+        </div>
+      </div>
+
       <!-- Progress Steps -->
       <div class="flex-column" style="gap: var(--spacing-md)">
         <div style="color: var(--color-foreground); font-size: 14px; font-weight: 600">Form Progress</div>
@@ -106,6 +131,7 @@
         <table style="width:100%; border-collapse: collapse; font-size: 12px">
           <thead>
             <tr style="background: var(--color-background-secondary)">
+              <th style="padding: 8px; text-align: left; border-bottom: 1px solid var(--color-border)">Phase</th>
               <th style="padding: 8px; text-align: left; border-bottom: 1px solid var(--color-border)">Date</th>
               <th style="padding: 8px; text-align: left; border-bottom: 1px solid var(--color-border)">Organization</th>
               <th style="padding: 8px; text-align: left; border-bottom: 1px solid var(--color-border)">Position</th>
@@ -113,12 +139,13 @@
             </tr>
           </thead>
           <tbody>
-            <tr v-for="sub in allSubmissions" :key="sub.id" :style="{ background: sub.id === (submission._id || submission.id) ? '#e3f2fd' : 'transparent' }">
-              <td style="padding: 8px; border-bottom: 1px solid var(--color-border)">{{ formatDate(sub.submittedAt) }}</td>
+            <tr v-for="sub in submissionHistoryFlat" :key="sub.key" :style="{ background: sub.id === (submission._id || submission.id) && sub.phase === 'Phase 1' ? '#e3f2fd' : 'transparent' }">
+              <td style="padding: 8px; border-bottom: 1px solid var(--color-border)">{{ sub.phase }}</td>
+              <td style="padding: 8px; border-bottom: 1px solid var(--color-border)">{{ sub.date }}</td>
               <td style="padding: 8px; border-bottom: 1px solid var(--color-border)">{{ sub.organization }}</td>
               <td style="padding: 8px; border-bottom: 1px solid var(--color-border)">{{ sub.position }}</td>
               <td style="padding: 8px; text-align: center; border-bottom: 1px solid var(--color-border)">
-                <span class="status-badge" :class="'status-' + sub.status.toLowerCase()">{{ sub.status }}</span>
+                <span class="status-badge" :class="'status-' + sub.status.toLowerCase().replace(' ', '-')">{{ sub.status }}</span>
               </td>
             </tr>
           </tbody>
@@ -162,6 +189,46 @@ export default {
       if (a === 'rejected') return 'status-rejected';
       return 'status-pending';
     },
+    phase2StatusMessage() {
+      const p2 = this.submission?.phase2Status;
+      if (!p2 || p2 === 'Not Started') return 'Ready to submit';
+      if (p2 === 'Submitted') return 'Under review by Programme Office';
+      if (p2 === 'Approved') return 'Your agreement has been approved!';
+      if (p2 === 'Rejected') return 'Your agreement was rejected';
+      return 'Pending';
+    },
+    submissionHistoryFlat() {
+      const flatHistory = [];
+      
+      // Add all Phase 1 submissions
+      for (const sub of this.allSubmissions) {
+        flatHistory.push({
+          key: `phase1-${sub._id || sub.id}`,
+          id: sub._id || sub.id,
+          phase: 'Phase 1',
+          date: this.formatDate(sub.submittedAt),
+          organization: sub.organization,
+          position: sub.position,
+          status: sub.status,
+        });
+        
+        // Add Phase 2 if it has been submitted
+        if (sub.phase2Status && sub.phase2Status !== 'Not Started') {
+          flatHistory.push({
+            key: `phase2-${sub._id || sub.id}`,
+            id: sub._id || sub.id,
+            phase: 'Phase 2',
+            date: this.formatDate(sub.phase2SubmittedAt || sub.submittedAt),
+            organization: sub.organization,
+            position: sub.position,
+            status: sub.phase2Status,
+          });
+        }
+      }
+      
+      // Sort by date descending (newest first)
+      return flatHistory.sort((a, b) => new Date(b.date) - new Date(a.date));
+    },
     summaryRows() {
       if (!this.submission) return [];
       const s = this.submission;
@@ -181,6 +248,7 @@ export default {
     },
     steps() {
       const status = this.submission?.status;
+      const phase2Status = this.submission?.phase2Status;
       return [
         {
           number: '1',
@@ -191,15 +259,29 @@ export default {
         },
         {
           number: '2',
-          title: 'Step 2: Under Review by Programme Office',
+          title: 'Step 2: Under Review (Phase 1)',
           completed: status === 'Approved' || status === 'Rejected',
           active: status === 'Pending',
           route: null,
         },
         {
           number: '3',
-          title: 'Step 3: Decision Made',
-          completed: status === 'Approved' || status === 'Rejected',
+          title: 'Step 3: Submit Agreement (Phase 2)',
+          completed: phase2Status && phase2Status !== 'Not Started',
+          active: status === 'Approved' && (!phase2Status || phase2Status === 'Not Started'),
+          route: status === 'Approved' ? '/student-phase2-contract' : null,
+        },
+        {
+          number: '4',
+          title: 'Step 4: Agreement Review (Phase 2)',
+          completed: phase2Status === 'Approved' || phase2Status === 'Rejected',
+          active: phase2Status === 'Submitted',
+          route: null,
+        },
+        {
+          number: '5',
+          title: 'Step 5: Complete',
+          completed: phase2Status === 'Approved',
           active: false,
           route: null,
         },

@@ -13,6 +13,7 @@
  */
 
 const express     = require('express');
+const path        = require('path');
 const PDFDocument = require('pdfkit');
 const archiver    = require('archiver');
 const { upload }  = require('../middleware/upload.js');
@@ -86,6 +87,15 @@ router.get('/submissions', async (req, res) => {
     if (req.query.isCurrent !== undefined)
       filter.isCurrent = req.query.isCurrent === 'true';
     if (req.query.email)     filter.studentEmail = req.query.email.toLowerCase().trim();
+    
+    // Phase 2 filtering
+    if (req.query.phase2 === 'true') {
+      // Show submissions that have Phase 2 data (not "Not Started")
+      filter.phase2Status = { $ne: 'Not Started', $ne: null };
+    }
+    if (req.query.phase2Status) {
+      filter.phase2Status = req.query.phase2Status.charAt(0).toUpperCase() + req.query.phase2Status.slice(1);
+    }
 
     const [total, list] = await Promise.all([
       Submission.countDocuments(filter),
@@ -94,10 +104,19 @@ router.get('/submissions', async (req, res) => {
 
     res.json({
       data: list.map((s) => ({
-        id: s._id, student: s.studentName, studentId: s.studentId,
-        studentEmail: s.studentEmail, organization: s.organization,
-        position: s.position, status: s.status,
-        academicYear: s.academicYear, isCurrent: s.isCurrent,
+        id: s._id, 
+        student: s.studentName, 
+        studentId: s.studentId,
+        studentEmail: s.studentEmail, 
+        organization: s.organization,
+        position: s.position, 
+        status: s.status,
+        phase2Status: s.phase2Status,
+        phase2SubmittedAt: s.phase2SubmittedAt,
+        phase2UploadedFile: s.phase2UploadedFile,
+        phase2Message: s.phase2Message,
+        academicYear: s.academicYear, 
+        isCurrent: s.isCurrent,
         submittedAt: s.submittedAt,
       })),
       total, page, limit, pages: Math.ceil(total / limit),
@@ -171,6 +190,113 @@ router.post('/submission/:id/approval', async (req, res) => {
     res.json({ success: true, submission: { ...updated.toObject(), id: updated._id } });
   } catch (err) {
     res.status(500).json({ error: 'Failed to save approval' });
+  }
+});
+
+// ─── Phase 2: Submit Agreement/Contract ─────────────────────────────────────
+router.post('/submission-phase2', upload.single('file'), async (req, res) => {
+  try {
+    const { submissionId } = req.body;
+    if (!submissionId) {
+      return res.status(400).json({ error: 'Submission ID is required' });
+    }
+    if (!req.file) {
+      return res.status(400).json({ error: 'No file uploaded' });
+    }
+
+    // Update the submission with phase 2 file details
+    const submission = await Submission.findByIdAndUpdate(
+      submissionId,
+      {
+        phase2Status: 'Submitted',
+        phase2UploadedFile: req.file.filename,
+        phase2SubmittedAt: new Date(),
+      },
+      { new: true }
+    );
+
+    if (!submission) {
+      return res.status(404).json({ error: 'Submission not found' });
+    }
+
+    res.json({ success: true, message: 'Phase 2 agreement submitted for review' });
+  } catch (err) {
+    console.error('[phase2] Submit error:', err.message);
+    res.status(500).json({ error: 'Failed to submit agreement' });
+  }
+});
+
+// ─── Phase 2: Admin/PO Review Phase 2 Agreement ─────────────────────────────
+router.post('/submission/:id/phase2-approval', async (req, res) => {
+  try {
+    const { approval, message } = req.body;
+    const validValues = ['approved', 'rejected'];
+    if (!approval || !validValues.includes(approval)) {
+      return res.status(400).json({ error: 'Invalid approval value (must be "approved" or "rejected")' });
+    }
+
+    const statusMap = { approved: 'Approved', rejected: 'Rejected' };
+    const updated = await Submission.findByIdAndUpdate(
+      req.params.id,
+      {
+        phase2Status: statusMap[approval],
+        phase2Message: message || '',
+      },
+      { new: true }
+    );
+
+    if (!updated) {
+      return res.status(404).json({ error: 'Submission not found' });
+    }
+
+    res.json({ success: true, submission: { ...updated.toObject(), id: updated._id } });
+  } catch (err) {
+    console.error('[phase2] Approval error:', err.message);
+    res.status(500).json({ error: 'Failed to save phase 2 approval' });
+  }
+});
+
+// ─── Phase 2: Download Agreement as PDF ──────────────────────────────────────
+router.get('/submission/:id/download/phase2-pdf', async (req, res) => {
+  try {
+    const s = await Submission.findById(req.params.id).lean();
+    if (!s) return res.status(404).json({ error: 'Submission not found' });
+    if (!s.phase2UploadedFile) return res.status(404).json({ error: 'No Phase 2 agreement uploaded' });
+    
+    // Return the agreement file directly (assuming it's stored as a PDF)
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="phase2_agreement_${s.studentId}.pdf"`);
+    res.sendFile(path.join(__dirname, '../uploads/documents', s.phase2UploadedFile));
+  } catch (err) {
+    console.error('[phase2] PDF download error:', err.message);
+    res.status(500).json({ error: 'Failed to download Phase 2 agreement' });
+  }
+});
+
+// ─── Phase 2: Download Summary as CSV ────────────────────────────────────────
+router.get('/submission/:id/download/phase2-csv', async (req, res) => {
+  try {
+    const s = await Submission.findById(req.params.id).lean();
+    if (!s) return res.status(404).json({ error: 'Submission not found' });
+    
+    const rows = [
+      ['Student Name', s.studentName], 
+      ['Student ID', s.studentId],
+      ['Organization', s.organization], 
+      ['Position', s.position],
+      ['Phase 1 Status', s.status || 'Pending'],
+      ['Phase 2 Status', s.phase2Status || 'Not Started'],
+      ['Phase 2 Submitted', s.phase2SubmittedAt ? new Date(s.phase2SubmittedAt).toLocaleDateString() : ''],
+      ['Phase 2 Agreement File', s.phase2UploadedFile || 'Not uploaded'],
+      ['Phase 2 PO Feedback', s.phase2Message || ''],
+    ];
+    const csv = rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+    res.setHeader('Content-Type', 'text/csv');
+    res.setHeader('Content-Disposition', `attachment; filename="phase2_submission_${s.studentId}.csv"`);
+    res.send(csv);
+  } catch (err) {
+    console.error('[phase2] CSV download error:', err.message);
+    res.status(500).json({ error: 'Failed to generate Phase 2 CSV' });
   }
 });
 

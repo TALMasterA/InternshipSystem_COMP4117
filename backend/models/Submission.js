@@ -40,6 +40,12 @@ const submissionSchema = new mongoose.Schema(
     isResubmission:     { type: Boolean, default: false },
     previousSubmissionId: { type: mongoose.Schema.Types.ObjectId, ref: 'Submission', default: null },
     submissionVersion:  { type: Number, default: 1 },
+
+    // Phase 2: Agreement/Contract
+    phase2Status:       { type: String, enum: ['Not Started', 'Submitted', 'Approved', 'Rejected'], default: 'Not Started' },
+    phase2UploadedFile: { type: String, default: '' },     // PDF filename
+    phase2SubmittedAt:  { type: Date, default: null },
+    phase2Message:      { type: String, default: '' },     // PO/Admin feedback
   },
   { timestamps: { createdAt: 'submittedAt', updatedAt: 'updatedAt' } }
 );

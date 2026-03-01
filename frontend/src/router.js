@@ -65,6 +65,12 @@ const routes = [
     component: () => import('./views/POReviewDetails.vue'),
     meta: { requiresAuth: true, roles: ['po', 'admin'] },
   },
+  {
+    path: '/po-review-details-phase2/:id',
+    name: 'POReviewDetailsPhase2',
+    component: () => import('./views/POReviewDetailsPhase2.vue'),
+    meta: { requiresAuth: true, roles: ['po', 'admin'] },
+  },
 
   // ─ Admin ───────────────────────────────────────────────────────────────────
   {

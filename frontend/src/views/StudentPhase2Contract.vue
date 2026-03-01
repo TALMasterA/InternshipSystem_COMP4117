@@ -141,25 +141,51 @@
 
 <script>
 import { createApiUrl } from "@/config/api.js";
+import { authStore } from "@/store/auth.js";
 
 export default {
   name: "StudentPhase2Contract",
   data() {
     return {
-      templateFileName: "Internship_Agreement_Template.docx",
+      authStore,
+      templateFileName: "Phase2_Agreement_Template.docx",
       uploadedFile: null,
       isDragging: false,
       errorMessage: "",
       isSubmitting: false,
+      submissionId: null,
     };
+  },
+  async created() {
+    // Load the current submission ID so we can link the phase 2 contract to it
+    try {
+      const email = authStore.email;
+      if (!email) return;
+      const url = createApiUrl(`/api/submissions?email=${encodeURIComponent(email)}&limit=1`);
+      const res = await fetch(url);
+      if (res.ok) {
+        const body = await res.json();
+        const list = Array.isArray(body) ? body : (body.data || []);
+        if (list.length > 0) {
+          // Get the most recent non-rejected submission
+          let active = list.find(s => s.status !== 'Rejected');
+          if (!active) active = list[0];
+          this.submissionId = active.id || active._id;
+        }
+      }
+    } catch (err) {
+      console.error('[Phase2] Error loading submission:', err);
+    }
   },
   methods: {
     downloadTemplate() {
-      // 模擬下載模板
-      const link = document.createElement("a");
-      link.href = "/templates/Internship_Agreement_Template.docx";
-      link.download = this.templateFileName;
+      // Download the Phase 2 agreement template from backend
+      const link = document.createElement('a');
+      link.href = createApiUrl('/templates/phase2-agreement');
+      link.download = 'Phase2_Agreement_Template.docx';
+      document.body.appendChild(link);
       link.click();
+      document.body.removeChild(link);
     },
     triggerFileInput() {
       this.$refs.fileInput.click();
@@ -209,24 +235,31 @@ export default {
         return;
       }
 
+      if (!this.submissionId) {
+        this.errorMessage = "Could not find your submission. Please go back and try again.";
+        return;
+      }
+
       this.isSubmitting = true;
 
       try {
         // 構建 FormData 以上傳文件
         const formData = new FormData();
         formData.append("file", this.uploadedFile);
+        formData.append("submissionId", this.submissionId);
 
-        // 發送到後端
-        const response = await fetch(createApiUrl("/api/submit-contract"), {
+        // 發送到後端 — new Phase 2 submission endpoint
+        const response = await fetch(createApiUrl("/api/submission-phase2"), {
           method: "POST",
           body: formData,
         });
 
         if (response.ok) {
-          alert("Contract submitted successfully!");
+          alert("Agreement submitted successfully!");
           this.$router.push("/student-dashboard");
         } else {
-          this.errorMessage = "Failed to submit contract. Please try again.";
+          const errorBody = await response.json();
+          this.errorMessage = errorBody.error || "Failed to submit agreement. Please try again.";
         }
       } catch (error) {
         this.errorMessage = "Network error. Please try again.";

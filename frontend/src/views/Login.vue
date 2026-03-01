@@ -114,7 +114,8 @@ export default {
   justify-content: center;
   align-items: center;
   gap: var(--spacing-xl);
-  background-color: var(--color-background);
+  background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('/login-bg.webp') center/cover no-repeat;
+  background-attachment: fixed;
 }
 
 .login-card {

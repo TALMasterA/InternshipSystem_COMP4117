@@ -25,45 +25,77 @@
         </div>
 
         <div class="filter-row">
-            <div style="font-size: 12px; font-weight: 500;">Filter:</div>
-            <select 
-                v-model="selectedStatus"
-                style="width: 120px; height: 36px; border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 4px;">
-                <option value="">All Status</option>
-                <option value="pending-review">Pending Review</option>
-                <option value="approved">Approved</option>
-                <option value="rejected">Rejected</option>
-            </select>
+            <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap">
+                <!-- Status filter -->
+                <div style="display: flex; align-items: center; gap: 6px">
+                    <span style="font-size: 12px; font-weight: 500">Status:</span>
+                    <select v-model="selectedStatus" class="filter-select" @change="fetchSubmissions(1)">
+                        <option value="">All</option>
+                        <option value="submitted">Submitted</option>
+                        <option value="approved">Approved</option>
+                        <option value="rejected">Rejected</option>
+                    </select>
+                </div>
+
+                <!-- Year filter -->
+                <div style="display: flex; align-items: center; gap: 6px">
+                    <span style="font-size: 12px; font-weight: 500">Year:</span>
+                    <select v-model="selectedYear" class="filter-select" @change="fetchSubmissions(1)">
+                        <option value="">All Years</option>
+                        <option v-for="y in availableYears" :key="y" :value="y">{{ y }}</option>
+                    </select>
+                </div>
+
+                <!-- Current / Past toggle -->
+                <div style="display: flex; align-items: center; gap: 6px">
+                    <span style="font-size: 12px; font-weight: 500">Students:</span>
+                    <select v-model="selectedCurrent" class="filter-select" @change="fetchSubmissions(1)">
+                        <option value="">All</option>
+                        <option value="true">Current</option>
+                        <option value="false">Past</option>
+                    </select>
+                </div>
+            </div>
         </div>
 
         <div class="table-container">
             <!-- Header -->
             <div class="table-row table-header" style="gap: 16px;">
                 <div style="width: 180px;">Student Name</div>
-                <div style="width: 120px;">Student ID</div>
-                <div style="flex: 1;">Contract File</div>
-                <div style="width: 120px;">Status</div>
+                <div style="width: 100px;">Year</div>
+                <div style="flex: 1;">Organization / Position</div>
+                <div style="width: 120px;">Phase 2 Status</div>
+                <div style="width: 120px;">Submitted</div>
                 <div style="width: 100px;">Actions</div>
             </div>
 
+            <div v-if="loading" style="padding: 32px; text-align: center; color: var(--color-foreground-secondary)">Loading…</div>
+
+            <div v-else-if="submissions.length === 0" style="padding: 32px; text-align: center; color: var(--color-foreground-secondary)">
+                No Phase 2 submissions found.
+            </div>
+
             <!-- Rows -->
-            <div v-for="submission in filteredSubmissions" :key="submission.id" class="table-row table-body-row" style="gap: 16px;">
-                <div style="width: 180px;">{{ submission.studentName }}</div>
-                <div style="width: 120px; color: var(--color-foreground-secondary);">{{ submission.studentId }}</div>
+            <div v-for="s in submissions" :key="s._id || s.id" class="table-row table-body-row" style="gap: 16px;">
+                <div style="width: 180px;">
+                    <div style="font-weight: 500">{{ s.studentName }}</div>
+                    <div style="font-size: 11px; color: var(--color-foreground-secondary)">{{ s.studentId }}</div>
+                </div>
+                <div style="width: 100px; font-size: 12px; color: var(--color-foreground-secondary)">{{ s.academicYear || '—' }}</div>
                 <div style="flex: 1;">
-                    <div class="file-link" @click="downloadFile(submission.fileUrl)">
-                        <div class="file-icon"></div>
-                        <span>{{ submission.fileName }}</span>
-                    </div>
+                    <div>{{ s.organization }}</div>
+                    <div style="font-size: 11px; color: var(--color-foreground-secondary)">{{ s.position }}</div>
                 </div>
                 <div style="width: 120px;">
-                    <span class="status-badge" :class="'status-' + submission.status.toLowerCase().replace(' ', '-')">
-                        {{ submission.status }}
+                    <span class="status-badge" :class="'status-' + (s.phase2Status || 'not-started').toLowerCase().replace(' ', '-')">
+                        {{ s.phase2Status || 'Not Started' }}
                     </span>
                 </div>
+                <div style="width: 120px; font-size: 12px; color: var(--color-foreground-secondary)">
+                    {{ s.phase2SubmittedAt ? new Date(s.phase2SubmittedAt).toLocaleDateString() : '—' }}
+                </div>
                 <div class="actions-cell" style="width: 100px;">
-                    <button class="btn-review" @click="goToReviewDetails(submission.id)">Review</button>
-                    <div class="btn-delete" @click="deleteSubmission(submission.id)">🗑️</div>
+                    <button class="btn-review" @click="goToReviewDetails(s._id || s.id)">Review</button>
                 </div>
             </div>
         </div>
@@ -74,58 +106,114 @@
 import { createApiUrl } from '@/config/api.js';
 import { authStore } from '@/store/auth.js';
 
+const PAGE_SIZE = 20;
+
 export default {
     name: 'PODashboardPhase2',
     data() {
         return {
+            authStore,
             activeTab: 'phase2',
             selectedStatus: '',
-            submissions: []
-        }
-    },
-    created() {
-        fetch(createApiUrl('/api/contracts'))
-            .then(r => r.json())
-            .then(data => {
-                if (Array.isArray(data)) this.submissions = data;
-            })
-            .catch(err => console.error('Failed to load contracts:', err));
+            submissions: [],
+            currentPage: 1,
+            totalPages: 1,
+            totalCount: 0,
+            loading: false,
+            availableYears: [],
+            selectedYear: '',
+            selectedCurrent: '',
+        };
     },
     computed: {
+        isAdmin() {
+            return authStore.role === 'admin';
+        },
         filteredSubmissions() {
             if (!this.selectedStatus) {
                 return this.submissions;
             }
-            return this.submissions.filter(s => s.status.toLowerCase().replace(' ', '-') === this.selectedStatus);
+            return this.submissions.filter(s => {
+                const status = s.phase2Status || 'Not Started';
+                return status.toLowerCase().replace(' ', '-') === this.selectedStatus;
+            });
         }
     },
+    async created() {
+        await Promise.all([this.fetchYears(), this.fetchSubmissions(1)]);
+    },
     methods: {
+        async fetchYears() {
+            try {
+                const res  = await fetch(createApiUrl('/api/submissions/years'));
+                const data = await res.json();
+                if (Array.isArray(data)) this.availableYears = data;
+            } catch (e) { console.error('Failed to load years:', e); }
+        },
+
+        async fetchSubmissions(page = 1) {
+            this.loading = true;
+            try {
+                const params = new URLSearchParams({
+                    page,
+                    limit: PAGE_SIZE,
+                    phase2: 'true',  // Filter for Phase 2 submissions
+                    ...(this.selectedStatus  ? { phase2Status: this.selectedStatus  } : {}),
+                    ...(this.selectedYear    ? { year: this.selectedYear    } : {}),
+                    ...(this.selectedCurrent ? { isCurrent: this.selectedCurrent } : {}),
+                });
+                const res  = await fetch(createApiUrl(`/api/submissions?${params}`));
+                const body = await res.json();
+                // Filter to only show submissions where phase2Status is not "Not Started"
+                let data = Array.isArray(body) ? body : (body.data || []);
+                data = data.filter(s => s.phase2Status && s.phase2Status !== 'Not Started');
+                this.submissions  = data;
+                this.currentPage  = body.page  || page;
+                this.totalPages   = body.pages || 1;
+                this.totalCount   = body.total || this.submissions.length;
+            } catch (err) {
+                console.error('Failed to load submissions:', err);
+            } finally {
+                this.loading = false;
+            }
+        },
+
         switchTab(phase) {
             this.activeTab = phase;
-            if (phase === 'phase1') {
-                this.$router.push('/po-dashboard');
-            }
+            if (phase === 'phase1') this.$router.push('/po-dashboard');
         },
+
         goToReviewDetails(id) {
-            this.$router.push(`/po-review-details/${id}`);
+            this.$router.push(`/po-review-details-phase2/${id}`);
         },
-        deleteSubmission(id) {
-            if (confirm('Are you sure you want to delete this submission?')) {
-                this.submissions = this.submissions.filter(s => s.id !== id);
-                alert('Submission deleted');
-            }
+
+        downloadFile(url) {
+            window.open(createApiUrl(url), '_blank');
         },
-        downloadFile(fileUrl) {
-            window.open(fileUrl, '_blank');
-        },
+
         logout() {
             if (confirm('Are you sure you want to logout?')) {
                 authStore.logout();
                 this.$router.push('/login');
             }
+        },
+
+        async deleteSubmission(id) {
+            if (!confirm('Are you sure you want to delete this submission?')) return;
+            try {
+                const res = await fetch(createApiUrl(`/api/submission/${id}`), { method: 'DELETE' });
+                if (res.ok) {
+                    alert('Submission deleted');
+                    this.fetchSubmissions(this.currentPage);
+                } else {
+                    alert('Failed to delete submission');
+                }
+            } catch (err) {
+                alert('Error: ' + err.message);
+            }
         }
     }
-}
+};
 </script>
 
 <style scoped>
@@ -181,6 +269,21 @@ export default {
     gap: var(--spacing-md);
 }
 
+.filter-select {
+    height: 36px;
+    padding: 6px 8px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    font-size: 13px;
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    cursor: pointer;
+}
+
+.filter-select:hover {
+    border-color: var(--color-primary);
+}
+
 .table-container {
     border: 1px solid var(--color-border);
     border-radius: var(--radius-lg);
@@ -223,6 +326,16 @@ export default {
 .status-pending-review {
     background-color: var(--color-warning-light);
     color: var(--color-warning);
+}
+
+.status-submitted {
+    background-color: var(--color-warning-light);
+    color: var(--color-warning);
+}
+
+.status-not-started {
+    background-color: #e0e0e0;
+    color: #424242;
 }
 
 .status-approved {
