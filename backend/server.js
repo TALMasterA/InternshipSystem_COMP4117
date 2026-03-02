@@ -6,9 +6,11 @@
  *   routes/submissions.js — Submission CRUD, approval, downloads
  *   routes/contracts.js   — Phase 2 contract upload & listing
  *   routes/exports.js     — Bulk PDF / CSV exports
+ *   routes/uploads.js     — Azure Blob Storage upload/download
  *   middleware/upload.js  — Multer disk-storage configuration
  *   models/               — Mongoose schemas (Submission, Contract, User)
  *   config/database.js    — MongoDB connection
+ *   utils/azure-blob.js   — Azure Blob Storage utilities
  */
 
 require('dotenv').config();
@@ -26,6 +28,7 @@ const submissionRoutes = require('./routes/submissions.js');
 const contractRoutes   = require('./routes/contracts.js');
 const exportRoutes     = require('./routes/exports.js');
 const adminRoutes      = require('./routes/admin.js');
+const uploadRoutes     = require('./routes/uploads.js');
 
 const app = express();
 
@@ -46,6 +49,7 @@ app.use('/api', submissionRoutes);
 app.use('/api', contractRoutes);
 app.use('/api', exportRoutes);
 app.use('/api', adminRoutes);
+app.use('/api', uploadRoutes);
 
 // Serve uploaded files
 app.use('/uploads', express.static(uploadsDir));
