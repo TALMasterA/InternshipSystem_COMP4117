@@ -91,7 +91,9 @@ export default {
 
         authStore.login(data.role, data.email, data.name);
 
-        if (authStore.isPO) {
+        if (authStore.role === 'admin') {
+          this.$router.push('/admin');
+        } else if (authStore.isPO) {
           this.$router.push('/po-dashboard');
         } else {
           this.$router.push('/student-dashboard');

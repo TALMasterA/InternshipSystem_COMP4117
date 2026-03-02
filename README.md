@@ -158,6 +158,20 @@ npm run dev
 
 Open `http://localhost:5173` and log in with one of these test accounts:
 
+| Role | Email | Password |
+|------|-------|----------|
+| Admin | `admin@internship.com` | `Admin@1234` |
+| PO (Teacher) | `teacher@internship.com` | `Teacher@1234` |
+| Student | `student@internship.com` | `Student@1234` |
+
+> **Imported users** from the database also use role-based default passwords:  
+> - All **student** accounts → `Student@1234`  
+> - All **po** accounts → `Teacher@1234`  
+> - All **admin** accounts → `Admin@1234`  
+>  
+> If you add a user directly in MongoDB, set the password as a plaintext string.  
+> The server will automatically hash it on startup.
+
 ---
 
 ## 🏗️ Deployment Architecture
