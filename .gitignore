@@ -65,3 +65,7 @@ Thumbs.db
 # Misc
 *.swp
 *.swo
+
+# AI assistant tool artifacts
+tmpclaude-*
+.serena/
