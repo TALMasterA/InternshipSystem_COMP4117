@@ -60,9 +60,9 @@
         <div class="input-label">Programme & Concentration *</div>
         <select :class="['input-field', errors.programme ? 'input-error' : '']" v-model="formData.programme" @change="touch('programme')">
           <option value="">Select Programme...</option>
-          <option value="bsc-computing">B.Sc. Computing</option>
-          <option value="bsc-data-science">B.Sc. Data Science</option>
-          <option value="bsc-it">B.Sc. Information Technology</option>
+          <option value="bsc-computing">HSWB Health and Social Wellness</option>
+          <option value="bsc-data-science">HSWB Health Technology and Informatics</option>
+    
         </select>
         <div v-if="errors.programme" class="field-error">{{ errors.programme }}</div>
       </div>
