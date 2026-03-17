@@ -1,0 +1,8 @@
+{
+  "recommendations": [
+    "anthropic.claude-vscode",
+    "dbaeumer.vscode-eslint",
+    "esbenp.prettier-vscode",
+    "vue.volar"
+  ]
+}
