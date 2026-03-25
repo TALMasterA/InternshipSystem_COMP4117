@@ -64,8 +64,8 @@
       <!-- Section 2: Uploaded Agreement -->
       <div class="section-card" v-if="submission.phase2UploadedFile">
         <div class="section-title">Uploaded Agreement</div>
-        <a :href="'/uploads/documents/' + submission.phase2UploadedFile" target="_blank" style="color: var(--color-primary); font-size: 13px">
-          📎 {{ submission.phase2UploadedFile }}
+        <a :href="phase2DownloadUrl()" target="_blank" style="color: var(--color-primary); font-size: 13px">
+          📎 {{ displayFileName(submission.phase2UploadedFile) }}
         </a>
         <button class="btn-download" @click="downloadPDF" style="margin-top: 12px; width: fit-content">
           📄 Download PDF
@@ -178,6 +178,14 @@ export default {
     goBack() {
       this.$router.push("/po-dashboard-phase2");
     },
+    phase2DownloadUrl() {
+      const id = this.submission.id || this.$route.params.id;
+      return id ? createApiUrl(`/api/submission/${id}/download/phase2-pdf`) : '#';
+    },
+    displayFileName(fileRef) {
+      if (!fileRef) return 'agreement.pdf';
+      return fileRef.startsWith('azure:') ? fileRef.slice('azure:'.length) : fileRef;
+    },
     async saveDecision() {
       if (this.poDecision === "rejected" && !this.poMessage.trim()) {
         this.saveError = "Please provide feedback before rejecting.";
@@ -211,11 +219,9 @@ export default {
       }
     },
     downloadPDF() {
-      const filename = this.submission.phase2UploadedFile || "agreement.pdf";
-      const url = createApiUrl(`/uploads/documents/${filename}`);
+      const url = this.phase2DownloadUrl();
       const a = document.createElement("a");
       a.href = url;
-      a.download = filename;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);

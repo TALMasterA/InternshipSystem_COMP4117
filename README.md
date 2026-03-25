@@ -19,6 +19,7 @@ InternshipSystem_COMP4117/
 │   │   │   ├── PODashboard.vue          # ← year filter, pagination, ZIP download
 │   │   │   ├── PODashboardPhase2.vue
 │   │   │   ├── POReviewDetails.vue
+│   │   │   ├── POReviewDetailsPhase2.vue
 │   │   │   └── AdminPanel.vue           # ← edit records, Excel import, email
 │   │   ├── store/
 │   │   │   └── auth.js              # Reactive auth singleton (sessionStorage)
@@ -43,7 +44,8 @@ InternshipSystem_COMP4117/
 │   │   ├── submissions.js           # Submission CRUD, approval, paginated list, ZIP
 │   │   ├── contracts.js             # Contract upload/listing
 │   │   ├── exports.js               # Bulk CSV/PDF export
-│   │   └── admin.js                 # Import students (Excel), send email, stats
+│   │   ├── admin.js                 # Import students (Excel), send email, stats
+│   │   └── uploads.js               # Direct Azure upload + SAS download helper routes
 │   ├── middleware/
 │   │   └── upload.js                # Multer file upload config
 │   ├── web.config                   # Azure Web Apps config
@@ -55,10 +57,19 @@ InternshipSystem_COMP4117/
 │   ├── student/
 │   ├── po/
 │   └── README.md
+├── docs/
+│   ├── FILE_ORGANIZATION.md
+│   ├── reference/
+│   │   └── required-submission-content.md
+│   └── reports/
+│       ├── e2e-checklist-evidence.md
+│       └── teammate-issue-brief-2026-03-25.md
 ├── .github/workflows/               # GitHub Actions (Azure deployment)
 ├── DEPLOYMENT.md                    # Deployment guide
 └── README.md                        # This file
 ```
+
+Note: runtime template files (`Appendix A Application form and agreement template_WH 2.docx` and related reference forms) are intentionally kept at repository root because backend download paths currently resolve from root.
 
 ---
 
@@ -100,8 +111,8 @@ npm run dev
 
 Create a file at `backend/.env` (this file is gitignored — never commit it):
 
-```
-MONGODB_URI (on whatsapp)
+```env
+MONGODB_URI=mongodb://<username>:<password>@<account>.mongo.cosmos.azure.com:10255/Phase1FormDB?ssl=true&replicaSet=globaldb&retrywrites=false&maxIdleTimeMS=120000&appName=@<account>@
 PORT=5002
 ```
 
@@ -164,13 +175,13 @@ Open `http://localhost:5173` and log in with one of these test accounts:
 | PO (Teacher) | `teacher@internship.com` | `Teacher@1234` |
 | Student | `student@internship.com` | `Student@1234` |
 
-> **Imported users** from the database also use role-based default passwords:  
+> **Development-stage policy:** all accounts use role-based default passwords:  
 > - All **student** accounts → `Student@1234`  
 > - All **po** accounts → `Teacher@1234`  
 > - All **admin** accounts → `Admin@1234`  
 >  
-> If you add a user directly in MongoDB, set the password as a plaintext string.  
-> The server will automatically hash it on startup.
+> If you add a user directly in MongoDB, set a plaintext password first.  
+> The server automatically hashes plaintext passwords on startup/login.
 
 ---
 
@@ -193,7 +204,7 @@ Deployments are triggered automatically by pushes to `main` via GitHub Actions (
 | Frontend | Vue.js 3, Vue Router 4, Vite |
 | Backend | Node.js 18, Express.js 4 |
 | Database | MongoDB / Azure Cosmos DB (Mongoose ODM) |
-| File upload | Multer |
+| File upload | Multer + Azure Blob persistence (required for submitted documents) |
 | PDF export | PDFKit |
 | Deployment | Azure Static Web Apps + Azure Web Apps |
 
@@ -203,8 +214,8 @@ Deployments are triggered automatically by pushes to `main` via GitHub Actions (
 
 ```bash
 # 1. Clone the repo
-git clone https://github.com/TALMasterA/InternshipSystemScreenGen.git
-cd InternshipSystem_COMP4117-1
+git clone https://github.com/TALMasterA/InternshipSystem_COMP4117.git
+cd InternshipSystem_COMP4117
 
 # 2. Create backend/.env (see above)
 
@@ -230,9 +241,9 @@ git push origin main
 |---------|-------------|-----|
 | `Cannot connect to database` | Missing or wrong `.env` | Check `backend/.env` exists with correct `MONGODB_URI` |
 | Frontend shows blank page | CSS/route issue | Check browser console; ensure `npm run dev` is running |
-| `EADDRINUSE: port 5002` | Port already in use | Kill the other process: `lsof -ti:5002 \| xargs kill` |
+| `EADDRINUSE: port 5002` | Port already in use | Stop the process using port 5002 (Windows: `netstat -ano | findstr :5002`) |
 | File upload fails | `uploads/` missing | Create the folder: `mkdir backend/uploads` |
-| API 404 in production | Wrong `app_location` | Confirm `.github/workflows` uses `app_location: "frontend"` |
+| API 404 in production | Wrong Static Web Apps app location | Confirm `.github/workflows/azure-static-web-apps-purple-flower-01be3eb00.yml` uses `app_location: "frontend/dist"` |
 
 ---
 
@@ -241,6 +252,10 @@ git push origin main
 - [Frontend Guide](frontend/README.md)
 - [Backend Guide](backend/README.md)
 - [Deployment Guide](DEPLOYMENT.md)
+
+## 🤖 Copilot Agent Skills
+
+Repository skills are stored under `.github/skills/` and are intended to speed up common development tasks (backend changes, frontend changes, release checks, and documentation sync).
 
 ---
 

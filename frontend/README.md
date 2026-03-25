@@ -34,13 +34,15 @@ frontend/src/
 │   ├── StudentPhase2Contract.vue
 │   ├── PODashboard.vue
 │   ├── PODashboardPhase2.vue
-│   └── POReviewDetails.vue
+│   ├── POReviewDetails.vue
+│   ├── POReviewDetailsPhase2.vue
+│   └── AdminPanel.vue
 ├── store/
 │   └── auth.js                # Reactive auth singleton (role, isLoggedIn) persisted to sessionStorage
 ├── services/
 │   ├── auth.service.js        # POST /api/login
 │   ├── submissions.service.js # Submission CRUD + CSV/PDF downloads
-│   └── contracts.service.js   # Phase 2 contract upload
+│   └── contracts.service.js   # Legacy contract API wrappers
 └── config/
     └── api.js                 # createApiUrl() — dev proxy vs production base URL
 ```
@@ -57,6 +59,7 @@ frontend/src/
 | `/po-dashboard` | PODashboard.vue | po, admin |
 | `/po-dashboard-phase2` | PODashboardPhase2.vue | po, admin |
 | `/po-review-details/:id` | POReviewDetails.vue | po, admin |
+| `/po-review-details-phase2/:id` | POReviewDetailsPhase2.vue | po, admin |
 | `/admin` | AdminPanel.vue | admin |
 
 ## Making API Calls
@@ -85,9 +88,14 @@ authStore.isPO        // boolean (true for both po and admin)
 authStore.login(role, email, name)   // call after successful login
 authStore.logout()    // clears state and sessionStorage
 ```
-authStore.login(role) // persist login
-authStore.logout()    // clear session + redirect to /login
-```
+
+## Uploaded File Access
+
+- PO/Admin review pages use API download endpoints (not direct `/uploads/*` links):
+- `/api/submission/:id/download/supporting-file`
+- `/api/submission/:id/download/phase2-pdf`
+- These endpoints are Azure-backed for current submissions and are device-independent.
+- Legacy local-disk references are treated as unsupported and return an explicit API error.
 
 ## Tech Stack
 

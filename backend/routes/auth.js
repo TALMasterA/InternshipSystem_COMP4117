@@ -55,7 +55,7 @@ router.post("/login", async (req, res) => {
     return res.status(400).json({ error: "Email and password are required" });
 
   try {
-    const user = await User.findOne({ email: email.toLowerCase().trim() });
+    const user = await User.findOne({ email: email.toLowerCase().trim() }).select('email password role name');
     if (!user) return res.status(401).json({ error: "Invalid credentials" });
 
     // Convert password to string in case it's stored as a number in DB

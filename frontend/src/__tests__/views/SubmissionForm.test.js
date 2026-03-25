@@ -31,6 +31,38 @@ describe('SubmissionForm Component', () => {
   let wrapper;
   let router;
 
+  async function fillValidFormData() {
+    const textInputs = wrapper.findAll('input[type="text"]');
+    await textInputs[0].setValue('John Doe');
+    await textInputs[1].setValue('S12345');
+    await textInputs[2].setValue('Tech Corp');
+    await textInputs[3].setValue('Software Intern');
+    await textInputs[4].setValue('3 months');
+    await textInputs[5].setValue('Dr. Supervisor');
+
+    const today = new Date();
+    const start = new Date(today);
+    start.setDate(today.getDate() + 7);
+    const end = new Date(start);
+    end.setDate(start.getDate() + 60);
+
+    const toDateInput = (d) => d.toISOString().split('T')[0];
+
+    const dateInputs = wrapper.findAll('input[type="date"]');
+    await dateInputs[0].setValue(toDateInput(start));
+    await dateInputs[1].setValue(toDateInput(end));
+
+    await wrapper.find('select').setValue('bsc-computing');
+    await wrapper.find('input[type="number"]').setValue('40');
+    await wrapper.find('input[type="email"]').setValue('supervisor@corp.com');
+    await wrapper.find('input[type="tel"]').setValue('12345678');
+    await wrapper.find('textarea').setValue('Test internship description');
+
+    const checkboxes = wrapper.findAll('input[type="checkbox"]');
+    await checkboxes[0].setValue(true);
+    await checkboxes[1].setValue(true);
+  }
+
   beforeEach(async () => {
     vi.clearAllMocks();
     globalThis.fetch = vi.fn();
@@ -85,7 +117,7 @@ describe('SubmissionForm Component', () => {
     const select = wrapper.find('select');
     expect(select.exists()).toBe(true);
     const options = select.findAll('option');
-    expect(options.length).toBeGreaterThanOrEqual(4); // placeholder + 3 programmes
+    expect(options.length).toBe(3);
   });
 
   // ─── Validation ─────────────────────────────────────────────────────────────
@@ -186,32 +218,7 @@ describe('SubmissionForm Component', () => {
       json: async () => ({ success: true, submissionId: 'abc123' }),
     });
 
-    // Fill all required fields
-    const textInputs = wrapper.findAll('input[type="text"]');
-    await textInputs[0].setValue('John Doe');        // fullName
-    await textInputs[1].setValue('S12345');           // studentId
-    await textInputs[2].setValue('Tech Corp');        // organizationName
-    await textInputs[3].setValue('Software Intern');  // positionTitle
-    await textInputs[4].setValue('01/06/2025 - 31/08/2025');  // duration
-    await textInputs[5].setValue('Dr. Supervisor');   // supervisorName
-
-    // Select programme
-    await wrapper.find('select').setValue('bsc-computing');
-
-    // Hours per week
-    await wrapper.find('input[type="number"]').setValue('40');
-
-    // Supervisor email & phone
-    await wrapper.find('input[type="email"]').setValue('supervisor@corp.com');
-    await wrapper.find('input[type="tel"]').setValue('12345678');
-
-    // Description
-    await wrapper.find('textarea').setValue('Test internship description');
-
-    // Check declaration checkboxes
-    const checkboxes = wrapper.findAll('input[type="checkbox"]');
-    await checkboxes[0].setValue(true);
-    await checkboxes[1].setValue(true);
+    await fillValidFormData();
 
     await wrapper.find('.btn-submit').trigger('click');
 
@@ -227,22 +234,7 @@ describe('SubmissionForm Component', () => {
       json: async () => ({ error: 'Server error' }),
     });
 
-    // Fill all required fields
-    const textInputs = wrapper.findAll('input[type="text"]');
-    await textInputs[0].setValue('John Doe');
-    await textInputs[1].setValue('S12345');
-    await textInputs[2].setValue('Tech Corp');
-    await textInputs[3].setValue('Software Intern');
-    await textInputs[4].setValue('01/06/2025 - 31/08/2025');
-    await textInputs[5].setValue('Dr. Supervisor');
-    await wrapper.find('select').setValue('bsc-computing');
-    await wrapper.find('input[type="number"]').setValue('40');
-    await wrapper.find('input[type="email"]').setValue('sup@corp.com');
-    await wrapper.find('input[type="tel"]').setValue('12345678');
-    await wrapper.find('textarea').setValue('Test description');
-    const checkboxes = wrapper.findAll('input[type="checkbox"]');
-    await checkboxes[0].setValue(true);
-    await checkboxes[1].setValue(true);
+    await fillValidFormData();
 
     await wrapper.find('.btn-submit').trigger('click');
 
@@ -254,21 +246,7 @@ describe('SubmissionForm Component', () => {
   it('should show network error on fetch failure', async () => {
     globalThis.fetch = vi.fn().mockRejectedValue(new Error('Network error'));
 
-    const textInputs = wrapper.findAll('input[type="text"]');
-    await textInputs[0].setValue('John Doe');
-    await textInputs[1].setValue('S12345');
-    await textInputs[2].setValue('Tech Corp');
-    await textInputs[3].setValue('Software Intern');
-    await textInputs[4].setValue('01/06/2025 - 31/08/2025');
-    await textInputs[5].setValue('Dr. Supervisor');
-    await wrapper.find('select').setValue('bsc-computing');
-    await wrapper.find('input[type="number"]').setValue('40');
-    await wrapper.find('input[type="email"]').setValue('sup@corp.com');
-    await wrapper.find('input[type="tel"]').setValue('12345678');
-    await wrapper.find('textarea').setValue('Test description');
-    const checkboxes = wrapper.findAll('input[type="checkbox"]');
-    await checkboxes[0].setValue(true);
-    await checkboxes[1].setValue(true);
+    await fillValidFormData();
 
     await wrapper.find('.btn-submit').trigger('click');
 
@@ -281,21 +259,7 @@ describe('SubmissionForm Component', () => {
     let resolveSubmit;
     globalThis.fetch = vi.fn().mockReturnValue(new Promise(r => { resolveSubmit = r; }));
 
-    const textInputs = wrapper.findAll('input[type="text"]');
-    await textInputs[0].setValue('John Doe');
-    await textInputs[1].setValue('S12345');
-    await textInputs[2].setValue('Tech Corp');
-    await textInputs[3].setValue('Software Intern');
-    await textInputs[4].setValue('01/06/2025 - 31/08/2025');
-    await textInputs[5].setValue('Dr. Supervisor');
-    await wrapper.find('select').setValue('bsc-computing');
-    await wrapper.find('input[type="number"]').setValue('40');
-    await wrapper.find('input[type="email"]').setValue('sup@corp.com');
-    await wrapper.find('input[type="tel"]').setValue('12345678');
-    await wrapper.find('textarea').setValue('Test description');
-    const checkboxes = wrapper.findAll('input[type="checkbox"]');
-    await checkboxes[0].setValue(true);
-    await checkboxes[1].setValue(true);
+    await fillValidFormData();
 
     await wrapper.find('.btn-submit').trigger('click');
 

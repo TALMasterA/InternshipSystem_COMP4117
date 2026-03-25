@@ -25,7 +25,7 @@ prototypes/
 |------|------------|------|
 | Student | `login.html` | dashboard → submission-form → student-phase2-contract |
 | Programme Officer (PO) | `login.html` | po-dashboard-phase1 → po-review-details → po-dashboard-phase2 |
-| Admin | `login.html` | (admin panel — not yet prototyped) |
+| Admin | `login.html` | (admin panel exists in Vue app; dedicated HTML prototype not included) |
 
 ## How to Use as AI Agent Reference
 
@@ -36,3 +36,5 @@ When prompting an AI agent to implement or improve a Vue component, reference th
 >  using the existing API service at `frontend/src/services/submissions.service.js`."
 
 The corresponding Vue components live in `frontend/src/views/`.
+
+Note: `POReviewDetailsPhase2.vue` is implemented in the frontend and reuses the same design language as the Phase 1 review prototype.

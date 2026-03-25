@@ -48,7 +48,7 @@
         <div style="color: var(--color-primary); font-size: 12px; font-weight: 500">Current Status</div>
         <div style="display: flex; align-items: center; gap: 12px">
           <div style="color: var(--color-primary); font-size: 16px; font-weight: 600">{{ statusMessage }}</div>
-          <span class="status-badge" :class="'status-' + submission.status.toLowerCase()">{{ submission.status }}</span>
+          <span class="status-badge" :class="statusBadgeClass(submission.status)">{{ normalizedStatus }}</span>
         </div>
         <div style="font-size: 12px; color: var(--color-foreground-secondary)">
           Academic Year: {{ submission.academicYear || '—' }}
@@ -145,7 +145,7 @@
               <td style="padding: 8px; border-bottom: 1px solid var(--color-border)">{{ sub.organization }}</td>
               <td style="padding: 8px; border-bottom: 1px solid var(--color-border)">{{ sub.position }}</td>
               <td style="padding: 8px; text-align: center; border-bottom: 1px solid var(--color-border)">
-                <span class="status-badge" :class="'status-' + sub.status.toLowerCase().replace(' ', '-')">{{ sub.status }}</span>
+                <span class="status-badge" :class="statusBadgeClass(sub.status)">{{ sub.status || 'Pending' }}</span>
               </td>
             </tr>
           </tbody>
@@ -170,9 +170,12 @@ export default {
     };
   },
   computed: {
+    normalizedStatus() {
+      return this.submission?.status || 'Pending';
+    },
     statusMessage() {
       if (!this.submission) return '';
-      const s = this.submission.status;
+      const s = this.normalizedStatus;
       if (s === 'Approved') return 'Your application has been approved!';
       if (s === 'Rejected') return 'Your application has been rejected.';
       return 'Your application is under review.';
@@ -313,16 +316,9 @@ export default {
           if (!activeSubmission) {
             activeSubmission = list[0]; // Latest submission (even if rejected)
           }
-          
-          // Fetch full submission details using the ID
-          const detailUrl = createApiUrl(`/api/submission/${activeSubmission.id}`);
-          const detailRes = await fetch(detailUrl);
-          if (detailRes.ok) {
-            this.submission = await detailRes.json();
-          } else {
-            // Fallback to summary if detail fetch fails
-            this.submission = summaryRecord;
-          }
+
+          // The submissions list already contains fields needed by this dashboard.
+          this.submission = activeSubmission;
         }
       } catch (err) {
         console.error('[StudentDashboard] load error:', err);
@@ -348,6 +344,10 @@ export default {
     formatDate(dateStr) {
       if (!dateStr) return '—';
       return new Date(dateStr).toLocaleDateString();
+    },
+    statusBadgeClass(status) {
+      const safeStatus = String(status || 'Pending').toLowerCase().replace(/\s+/g, '-');
+      return `status-${safeStatus}`;
     },
     logout() {
       if (confirm('Are you sure you want to logout?')) {

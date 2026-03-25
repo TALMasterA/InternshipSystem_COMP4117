@@ -6,6 +6,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { createRouter, createWebHistory } from 'vue-router';
 import POReviewDetails from '@/views/POReviewDetails.vue';
+import { createApiUrl } from '@/config/api.js';
 
 function createTestRouter(params = { id: 'abc123' }) {
   return createRouter({
@@ -38,6 +39,7 @@ const mockSubmission = {
   teacherApproval: null,
   teacherMessage: '',
   submittedAt: '2025-01-15T00:00:00Z',
+  uploadedFile: 'evidence.pdf',
 };
 
 describe('POReviewDetails Component', () => {
@@ -328,6 +330,21 @@ describe('POReviewDetails Component', () => {
     await vi.waitFor(() => {
       expect(wrapper.text()).toContain('Previous Feedback');
       expect(wrapper.text()).toContain('Needs more detail on the role');
+    });
+  });
+
+  it('should render supporting document API download link', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => mockSubmission,
+    });
+
+    const wrapper = mount(POReviewDetails, { global: { plugins: [router] } });
+    const expectedHref = createApiUrl('/api/submission/abc123/download/supporting-file');
+
+    await vi.waitFor(() => {
+      const link = wrapper.find(`a[href="${expectedHref}"]`);
+      expect(link.exists()).toBe(true);
     });
   });
 });

@@ -6,7 +6,7 @@
  */
 
 const { BlobServiceClient, BlobSASPermissions, generateBlobSASQueryParameters } = require("@azure/storage-blob");
-const { v1: uuidv1 } = require('uuid');
+const { randomUUID } = require('crypto');
 
 const connStr = process.env.AZURE_STORAGE_CONNECTION_STRING;
 
@@ -37,7 +37,7 @@ async function createBlob(fileName, fileContent) {
     const ext = fileName.split('.').pop();
 
     // Create a unique filename using UUID
-    const blobName = `${uuidv1()}.${ext}`;
+    const blobName = `${randomUUID()}.${ext}`;
 
     const blockBlobClient = containerClient.getBlockBlobClient(blobName);
     const uploadBlobResponse = await blockBlobClient.upload(content, content.length);

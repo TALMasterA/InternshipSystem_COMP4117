@@ -304,6 +304,7 @@ export default {
   data() {
     return {
       stats:             null,
+      activeTab:         'submissions',
       // Edit record
       editId:            '',
       editRecord:        null,
