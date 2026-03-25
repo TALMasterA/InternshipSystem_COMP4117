@@ -23,7 +23,7 @@ const { createBlob, generateBlobSasUri, resolveStorageConnectionString } = requi
 
 const router = express.Router();
 
-const AZURE_UPLOAD_REQUIRED_MESSAGE = 'Azure Blob storage is required for document uploads.';
+const AZURE_UPLOAD_REQUIRED_MESSAGE = 'Azure Blob storage is required for document uploads. Please configure AZURE_STORAGE_CONNECTION_STRING in Azure Web App Application Settings. Check /api/health for diagnostics.';
 const AZURE_LEGACY_FILE_MESSAGE = 'Stored document is not accessible because it is not in Azure Blob storage. Please ask the student to re-submit.';
 
 function createStorageError(message, statusCode = 503) {

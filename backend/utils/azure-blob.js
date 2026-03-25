@@ -158,4 +158,78 @@ function generateBlobSasUri(blobName) {
     return getBlobSasUri(containerClient, blobName, sharedKeyCredential, null);
 }
 
-module.exports = { createBlob, generateBlobSasUri, resolveStorageConnectionString };
+/**
+ * Get diagnostic info about storage configuration (safe to expose, no secrets)
+ * @returns {Object} - Diagnostic information
+ */
+function getStorageDiagnostics() {
+    const foundKeys = [];
+    const checkedKeys = [];
+
+    // Check known keys
+    for (const key of STORAGE_CONN_STRING_KEYS) {
+        checkedKeys.push(key);
+        const value = process.env[key];
+        if (typeof value === 'string' && value.trim()) {
+            foundKeys.push({
+                key,
+                hasValue: true,
+                valueLength: value.trim().length,
+                hasAccountName: /AccountName=/i.test(value),
+                hasAccountKey: /AccountKey=/i.test(value),
+                hasSAS: /SharedAccessSignature=/i.test(value),
+            });
+        }
+    }
+
+    // Check for prefixed keys
+    const prefixedKeys = [];
+    for (const [key, value] of Object.entries(process.env)) {
+        const normalizedKey = String(key || '').toUpperCase();
+        const hasAppServicePrefix = APP_SERVICE_CONN_PREFIXES.some((prefix) => normalizedKey.startsWith(prefix));
+        if (hasAppServicePrefix) {
+            const isStorageLike = typeof value === 'string' &&
+                /AccountName=/i.test(value) &&
+                (/AccountKey=/i.test(value) || /SharedAccessSignature=/i.test(value));
+            prefixedKeys.push({
+                key,
+                isStorageLike,
+                valueLength: typeof value === 'string' ? value.length : 0,
+            });
+        }
+    }
+
+    const connectionString = resolveStorageConnectionString();
+    const isConfigured = !!connectionString;
+
+    return {
+        isConfigured,
+        checkedKeys,
+        foundKeys,
+        prefixedKeys,
+        containerName,
+        resolvedKeyLength: connectionString ? connectionString.length : 0,
+    };
+}
+
+/**
+ * Log storage configuration status on startup
+ */
+function logStorageStatus() {
+    const diag = getStorageDiagnostics();
+    if (diag.isConfigured) {
+        console.log(`[azure-blob] Storage configured (connection string length: ${diag.resolvedKeyLength})`);
+    } else {
+        console.warn('[azure-blob] WARNING: Azure Storage NOT configured.');
+        console.warn('[azure-blob] Checked keys:', diag.checkedKeys.join(', '));
+        if (diag.prefixedKeys.length > 0) {
+            console.warn('[azure-blob] Found prefixed keys:', diag.prefixedKeys.map(k => k.key).join(', '));
+        }
+        console.warn('[azure-blob] File uploads will fail until AZURE_STORAGE_CONNECTION_STRING is set.');
+    }
+}
+
+// Log status on module load
+logStorageStatus();
+
+module.exports = { createBlob, generateBlobSasUri, resolveStorageConnectionString, getStorageDiagnostics };

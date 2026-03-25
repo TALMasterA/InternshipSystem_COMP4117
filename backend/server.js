@@ -23,6 +23,7 @@ const multer    = require('multer');
 const connectDB = require('./config/database.js');
 
 const { uploadsDir }   = require('./middleware/upload.js');
+const { getStorageDiagnostics } = require('./utils/azure-blob.js');
 const authRoutes       = require('./routes/auth.js');
 const submissionRoutes = require('./routes/submissions.js');
 const contractRoutes   = require('./routes/contracts.js');
@@ -77,6 +78,22 @@ app.use('/api', uploadRoutes);
 
 // Serve uploaded files
 app.use('/uploads', express.static(uploadsDir));
+
+// ─── Health Check ─────────────────────────────────────────────────────────────
+app.get('/api/health', (req, res) => {
+  const storageDiag = getStorageDiagnostics();
+  res.json({
+    status: 'ok',
+    timestamp: new Date().toISOString(),
+    storage: {
+      configured: storageDiag.isConfigured,
+      containerName: storageDiag.containerName,
+      checkedEnvKeys: storageDiag.checkedKeys,
+      foundKeys: storageDiag.foundKeys.map(k => ({ key: k.key, hasAccountName: k.hasAccountName })),
+      prefixedKeys: storageDiag.prefixedKeys.map(k => ({ key: k.key, isStorageLike: k.isStorageLike })),
+    },
+  });
+});
 
 // ─── Template Downloads ──────────────────────────────────────────────────────
 app.get('/api/templates/phase2-agreement', (req, res) => {
