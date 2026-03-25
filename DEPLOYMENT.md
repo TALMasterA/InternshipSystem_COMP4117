@@ -78,8 +78,14 @@ AZURE_STORAGE_CONNECTION_STRING=<your storage connection string>
 ```
 
 If you add storage as an App Service **Connection string** instead of an App Setting,
-Azure may expose it as `CUSTOMCONNSTR_AZURE_STORAGE_CONNECTION_STRING` at runtime.
-The backend accepts both names.
+Azure may expose it with a prefix such as:
+- `CUSTOMCONNSTR_AZURE_STORAGE_CONNECTION_STRING`
+- `SQLAZURECONNSTR_AZURE_STORAGE_CONNECTION_STRING`
+- `SQLCONNSTR_AZURE_STORAGE_CONNECTION_STRING`
+- `MYSQLCONNSTR_AZURE_STORAGE_CONNECTION_STRING`
+- `POSTGRESQLCONNSTR_AZURE_STORAGE_CONNECTION_STRING`
+
+The backend automatically detects these prefixed variants.
 
 > The `MONGODB_URI` must match the format used locally in `backend/.env`.  
 > Get the connection string from the Azure Cosmos DB resource → **Connection String**.
@@ -160,7 +166,7 @@ The Vite dev server proxies all `/api/*` requests to `http://localhost:5002`, so
 | Backend fails to start | Missing `MONGODB_URI` | Add `MONGODB_URI` to App Service Application Settings |
 | `MongoServerError: SSL` | TLS cert issue | `tlsAllowInvalidCertificates: true` is already set in `config/database.js` |
 | File upload fails | Missing `uploads/` folder | Add startup script to create the folder, or handle in code |
-| File upload fails with "Azure Blob storage is required for document uploads." | Storage connection string key not set in Web App configuration | Set `AZURE_STORAGE_CONNECTION_STRING` as an App Setting, or set App Service Connection string name to `AZURE_STORAGE_CONNECTION_STRING` so runtime provides `CUSTOMCONNSTR_AZURE_STORAGE_CONNECTION_STRING` |
+| File upload fails with "Azure Blob storage is required for document uploads." | Storage connection string key not set in Web App configuration | Set `AZURE_STORAGE_CONNECTION_STRING` as an App Setting, or set App Service Connection string name to `AZURE_STORAGE_CONNECTION_STRING` so runtime provides prefixed variants like `CUSTOMCONNSTR_*` or `SQLAZURECONNSTR_*` |
 | SPA route returns 404 on refresh | Missing rewrite rule | Check `frontend/staticwebapp.config.json` has the `/*` → `/index.html` fallback |
 
 ### Viewing logs

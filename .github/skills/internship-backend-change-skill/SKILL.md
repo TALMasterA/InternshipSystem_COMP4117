@@ -21,3 +21,8 @@ Use this skill when modifying files in `backend/`.
 - Hardcode production secrets.
 - Remove existing endpoints without providing migration path.
 - Break existing response shape unless explicitly requested.
+
+## Mandatory Team Rules (Future Sessions)
+1. After backend behavior changes, add or modify relevant automated tests.
+2. After amendments, update related documentation in the same task.
+3. Run backend and frontend tests before completion; fix failures or report blockers.

@@ -16,6 +16,14 @@ const STORAGE_CONN_STRING_KEYS = [
     'AzureWebJobsStorage',
 ];
 
+const APP_SERVICE_CONN_PREFIXES = [
+    'CUSTOMCONNSTR_',
+    'SQLAZURECONNSTR_',
+    'SQLCONNSTR_',
+    'MYSQLCONNSTR_',
+    'POSTGRESQLCONNSTR_',
+];
+
 let blobServiceClient = null;
 let activeConnectionString = '';
 const ensuredContainers = new Set();
@@ -29,6 +37,25 @@ function resolveStorageConnectionString() {
             return value.trim();
         }
     }
+
+    const looksLikeStorageConnString = (value) => {
+        if (typeof value !== 'string') return false;
+        const text = value.trim();
+        if (!text) return false;
+        return (
+            /AccountName=/i.test(text) &&
+            (/AccountKey=/i.test(text) || /SharedAccessSignature=/i.test(text))
+        );
+    };
+
+    for (const [key, value] of Object.entries(process.env)) {
+        const normalizedKey = String(key || '').toUpperCase();
+        const hasAppServicePrefix = APP_SERVICE_CONN_PREFIXES.some((prefix) => normalizedKey.startsWith(prefix));
+        if (hasAppServicePrefix && looksLikeStorageConnString(value)) {
+            return value.trim();
+        }
+    }
+
     return '';
 }
 

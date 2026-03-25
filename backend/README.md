@@ -22,8 +22,14 @@ AZURE_STORAGE_CONNECTION_STRING=<your-storage-connection-string>
 PORT=5002
 ```
 
-If running on Azure Web Apps with a Connection string setting, the same value may be exposed as
-`CUSTOMCONNSTR_AZURE_STORAGE_CONNECTION_STRING`. The backend accepts both names.
+If running on Azure Web Apps with a Connection string setting, the same value may be exposed with prefixes such as:
+- `CUSTOMCONNSTR_AZURE_STORAGE_CONNECTION_STRING`
+- `SQLAZURECONNSTR_AZURE_STORAGE_CONNECTION_STRING`
+- `SQLCONNSTR_AZURE_STORAGE_CONNECTION_STRING`
+- `MYSQLCONNSTR_AZURE_STORAGE_CONNECTION_STRING`
+- `POSTGRESQLCONNSTR_AZURE_STORAGE_CONNECTION_STRING`
+
+The backend automatically detects these prefixed variants.
 
 Required database name: `Phase1FormDB`
 
@@ -167,4 +173,4 @@ Roles supported: `student`, `po`, `admin`
 | `MONGODB_URI is not set` | Create `backend/.env` with the correct connection string |
 | SSL / TLS errors | `tlsAllowInvalidCertificates: true` is set in `config/database.js` |
 | Port already in use | Server auto-increments port — check console for actual port used |
-| File upload fails | Verify `AZURE_STORAGE_CONNECTION_STRING` (or Azure-provided `CUSTOMCONNSTR_AZURE_STORAGE_CONNECTION_STRING`) is set and valid in runtime environment |
+| File upload fails | Verify `AZURE_STORAGE_CONNECTION_STRING` (or Azure-prefixed variants like `CUSTOMCONNSTR_*` / `SQLAZURECONNSTR_*`) is set and valid in runtime environment |

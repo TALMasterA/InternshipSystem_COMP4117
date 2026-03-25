@@ -18,3 +18,8 @@
 ## Documentation Checklist
 - Keep `README.md`, `backend/README.md`, `DEPLOYMENT.md`, and `DESIGN_SPECIFICATION.md` aligned when requirements change.
 - Keep credential policy and database naming consistent across docs.
+
+## Mandatory Team Rules (All Future Sessions)
+- If features are added or behavior is amended, add or update relevant automated tests before finishing.
+- After behavior changes, update related documentation in the same task/PR.
+- Run all backend and frontend tests before stopping; if tests fail, fix them or clearly report a blocker.

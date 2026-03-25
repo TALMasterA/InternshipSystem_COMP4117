@@ -242,7 +242,7 @@ git push origin main
 | `Cannot connect to database` | Missing or wrong `.env` | Check `backend/.env` exists with correct `MONGODB_URI` |
 | Frontend shows blank page | CSS/route issue | Check browser console; ensure `npm run dev` is running |
 | `EADDRINUSE: port 5002` | Port already in use | Stop the process using port 5002 (Windows: `netstat -ano | findstr :5002`) |
-| File upload fails with "Azure Blob storage is required for document uploads." | Missing/incorrect storage connection string in deployed backend | Set `AZURE_STORAGE_CONNECTION_STRING` in Azure Web App settings, or set App Service Connection string name `AZURE_STORAGE_CONNECTION_STRING` (available at runtime as `CUSTOMCONNSTR_AZURE_STORAGE_CONNECTION_STRING`) |
+| File upload fails with "Azure Blob storage is required for document uploads." | Missing/incorrect storage connection string in deployed backend | Set `AZURE_STORAGE_CONNECTION_STRING` in Azure Web App settings, or set App Service Connection string name `AZURE_STORAGE_CONNECTION_STRING` (runtime may expose prefixed variants such as `CUSTOMCONNSTR_*` or `SQLAZURECONNSTR_*`) |
 | API 404 in production | Wrong Static Web Apps app location | Confirm `.github/workflows/azure-static-web-apps-purple-flower-01be3eb00.yml` uses `app_location: "frontend/dist"` |
 
 ---

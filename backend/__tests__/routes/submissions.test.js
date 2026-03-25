@@ -20,6 +20,7 @@ const fs = require('fs');
 jest.mock('../../utils/azure-blob.js', () => ({
   createBlob: jest.fn(async () => ({ blobName: 'mock-blob.pdf', url: 'https://example.blob.core.windows.net/bookings/mock-blob.pdf' })),
   generateBlobSasUri: jest.fn((blobName) => `https://example.blob.core.windows.net/bookings/${blobName}?sig=fake`),
+  resolveStorageConnectionString: jest.fn(() => process.env.AZURE_STORAGE_CONNECTION_STRING || process.env.CUSTOMCONNSTR_AZURE_STORAGE_CONNECTION_STRING || process.env.SQLAZURECONNSTR_AZURE_STORAGE_CONNECTION_STRING || ''),
 }));
 
 const Submission = require('../../models/Submission.js');
@@ -272,6 +273,34 @@ describe('POST /api/submit-internship-form', () => {
 
     fs.unlinkSync(testFilePath);
     delete process.env.CUSTOMCONNSTR_AZURE_STORAGE_CONNECTION_STRING;
+    process.env.AZURE_STORAGE_CONNECTION_STRING = 'UseDevelopmentStorage=true';
+  });
+
+  test('should accept submission upload when storage connection uses SQLAZURECONNSTR prefix', async () => {
+    delete process.env.AZURE_STORAGE_CONNECTION_STRING;
+    process.env.SQLAZURECONNSTR_AZURE_STORAGE_CONNECTION_STRING = 'DefaultEndpointsProtocol=https;AccountName=test;AccountKey=test-key';
+
+    const formData = {
+      fullName: 'Prefixed Env Student',
+      studentId: 'SPREFIX',
+      organizationName: 'Org',
+      positionTitle: 'Pos',
+    };
+
+    const testFilePath = path.join(__dirname, 'test-upload-prefix.txt');
+    fs.writeFileSync(testFilePath, 'test file content');
+
+    const res = await request(app)
+      .post('/api/submit-internship-form')
+      .field('data', JSON.stringify(formData))
+      .attach('file', testFilePath);
+
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    expect(createBlob).toHaveBeenCalledTimes(1);
+
+    fs.unlinkSync(testFilePath);
+    delete process.env.SQLAZURECONNSTR_AZURE_STORAGE_CONNECTION_STRING;
     process.env.AZURE_STORAGE_CONNECTION_STRING = 'UseDevelopmentStorage=true';
   });
 

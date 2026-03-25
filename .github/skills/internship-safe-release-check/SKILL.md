@@ -7,6 +7,11 @@ description: Run a final safety gate before deployment: tests, docs consistency,
 
 Run this before merge/deployment.
 
+## Mandatory Rules (Apply To Future Sessions And Teammates)
+1. If features/functions changed, add or modify relevant tests.
+2. After amendments, update related documentation.
+3. Run all tests before completion, and fix test failures if any.
+
 ## Checklist
 1. Run backend tests: `cd backend && npm test`.
 2. Run frontend tests: `cd frontend && npm test`.

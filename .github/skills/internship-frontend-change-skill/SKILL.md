@@ -21,3 +21,8 @@ Use this skill when editing files in `frontend/src/`.
 - Use hardcoded backend host URLs.
 - Bypass auth store guard assumptions.
 - Change route paths without updating tests and docs.
+
+## Mandatory Team Rules (Future Sessions)
+1. After frontend behavior changes, add or modify relevant automated tests.
+2. After amendments, update related documentation in the same task.
+3. Run backend and frontend tests before completion; fix failures or report blockers.

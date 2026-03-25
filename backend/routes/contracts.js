@@ -5,29 +5,15 @@
 const express    = require('express');
 const fs         = require('fs');
 const { upload } = require('../middleware/upload.js');
-const { createBlob } = require('../utils/azure-blob.js');
+const { createBlob, resolveStorageConnectionString } = require('../utils/azure-blob.js');
 const Contract   = require('../models/Contract.js');
 
 const router = express.Router();
 
 const AZURE_UPLOAD_REQUIRED_MESSAGE = 'Azure Blob storage is required for document uploads.';
-const STORAGE_CONN_STRING_KEYS = [
-  'AZURE_STORAGE_CONNECTION_STRING',
-  'CUSTOMCONNSTR_AZURE_STORAGE_CONNECTION_STRING',
-  'AZURE_STORAGE_CONN_STRING',
-  'AZURE_STORAGE_CONNECTIONSTRING',
-  'AzureWebJobsStorage',
-];
 
 function makeAzureFileRef(blobName) {
   return `azure:${blobName}`;
-}
-
-function hasAzureStorageConnectionString() {
-  return STORAGE_CONN_STRING_KEYS.some((key) => {
-    const value = process.env[key];
-    return typeof value === 'string' && value.trim().length > 0;
-  });
 }
 
 function createStorageError(message, statusCode = 503) {
@@ -39,7 +25,7 @@ function createStorageError(message, statusCode = 503) {
 async function persistContractFile(file) {
   if (!file) return '';
 
-  if (!hasAzureStorageConnectionString()) {
+  if (!resolveStorageConnectionString()) {
     throw createStorageError(AZURE_UPLOAD_REQUIRED_MESSAGE, 503);
   }
 

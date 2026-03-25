@@ -15,6 +15,7 @@ jest.mock('../../utils/azure-blob.js', () => ({
     blobName: 'mock-contract-blob.pdf',
     url: 'https://example.blob.core.windows.net/bookings/mock-contract-blob.pdf',
   })),
+  resolveStorageConnectionString: jest.fn(() => process.env.AZURE_STORAGE_CONNECTION_STRING || process.env.CUSTOMCONNSTR_AZURE_STORAGE_CONNECTION_STRING || process.env.SQLAZURECONNSTR_AZURE_STORAGE_CONNECTION_STRING || ''),
 }));
 
 const Contract = require('../../models/Contract.js');
@@ -36,6 +37,7 @@ afterEach(async () => await clearTestDB());
 afterAll(async () => {
   delete process.env.AZURE_STORAGE_CONNECTION_STRING;
   delete process.env.CUSTOMCONNSTR_AZURE_STORAGE_CONNECTION_STRING;
+  delete process.env.SQLAZURECONNSTR_AZURE_STORAGE_CONNECTION_STRING;
   await closeTestDB();
 });
 
@@ -87,6 +89,28 @@ describe('POST /api/submit-contract', () => {
 
     fs.unlinkSync(testFilePath);
     delete process.env.CUSTOMCONNSTR_AZURE_STORAGE_CONNECTION_STRING;
+    process.env.AZURE_STORAGE_CONNECTION_STRING = 'UseDevelopmentStorage=true';
+  });
+
+  test('should accept Azure connection string with SQLAZURECONNSTR prefix', async () => {
+    delete process.env.AZURE_STORAGE_CONNECTION_STRING;
+    process.env.SQLAZURECONNSTR_AZURE_STORAGE_CONNECTION_STRING = 'DefaultEndpointsProtocol=https;AccountName=test;AccountKey=test-key';
+
+    const testFilePath = path.join(__dirname, 'test-contract-sqlazureconnstr.pdf');
+    fs.writeFileSync(testFilePath, '%PDF-1.4 sqlazureconnstr env test');
+
+    const res = await request(app)
+      .post('/api/submit-contract')
+      .field('studentName', 'Prefixed Env')
+      .field('studentId', 'SPREFIX001')
+      .attach('file', testFilePath, { contentType: 'application/pdf' });
+
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    expect(createBlob).toHaveBeenCalledTimes(1);
+
+    fs.unlinkSync(testFilePath);
+    delete process.env.SQLAZURECONNSTR_AZURE_STORAGE_CONNECTION_STRING;
     process.env.AZURE_STORAGE_CONNECTION_STRING = 'UseDevelopmentStorage=true';
   });
 
