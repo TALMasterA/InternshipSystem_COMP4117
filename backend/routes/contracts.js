@@ -11,9 +11,11 @@ const router = express.Router();
 router.post('/submit-contract', upload.single('file'), async (req, res) => {
   if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
   try {
-    const { studentName = '', studentId = '' } = req.body;
+    const { studentName = '', studentId = '', studentEmail = '', submissionId = null } = req.body;
     await Contract.create({
       studentName, studentId,
+      studentEmail,
+      submissionId,
       fileName: req.file.originalname,
       fileUrl:  `/uploads/contracts/${req.file.filename}`,
     });

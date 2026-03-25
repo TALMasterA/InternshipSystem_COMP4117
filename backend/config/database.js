@@ -13,7 +13,7 @@ async function connectDB() {
   if (!uri) {
     throw new Error(
       '[db] MONGODB_URI is not set.\n' +
-      '     Create backend/.env with: MONGODB_URI=mongodb+srv://...'
+      '     Create backend/.env with: MONGODB_URI=mongodb://.../Phase1FormDB?...'
     );
   }
 

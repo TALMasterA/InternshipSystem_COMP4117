@@ -29,13 +29,15 @@ This project uses a two-tier architecture deployed to separate Azure services.
 
 ### 2. GitHub Actions workflow
 
-The workflow file is at `.github/workflows/azure-static-web-apps.yml`.  
+The active workflow file is `.github/workflows/azure-static-web-apps-purple-flower-01be3eb00.yml`.  
 It runs automatically on every push to `main`.
+
+> Note: `.github/workflows/azure-static-web-apps.yml` is kept as a disabled/superseded workflow to avoid duplicate deployments.
 
 Key settings in the workflow:
 ```yaml
-app_location: "frontend"
-output_location: "dist"
+app_location: "frontend/dist"
+skip_app_build: true
 ```
 
 ### 3. Environment variables (production)
@@ -72,10 +74,12 @@ NODE_ENV=production
 WEBSITE_NODE_DEFAULT_VERSION=~18
 PORT=8080
 MONGODB_URI=<your Cosmos DB connection string>
+AZURE_STORAGE_CONNECTION_STRING=<your storage connection string>
 ```
 
 > The `MONGODB_URI` must match the format used locally in `backend/.env`.  
 > Get the connection string from the Azure Cosmos DB resource → **Connection String**.
+> The database segment in `MONGODB_URI` must be `Phase1FormDB`.
 
 ### 4. Cosmos DB connection (production)
 
@@ -123,7 +127,7 @@ The Vite dev server proxies all `/api/*` requests to `http://localhost:5002`, so
 ## Pre-Deployment Checklist
 
 ### Frontend
-- [ ] `app_location: "frontend"` is set in the GitHub Actions workflow
+- [ ] `app_location: "frontend/dist"` is set in the active GitHub Actions workflow
 - [ ] `VITE_API_BASE_URL` is set to the production backend URL in Azure Static Web Apps configuration
 - [ ] `npm run build` completes without errors locally: `cd frontend && npm run build`
 
@@ -138,6 +142,7 @@ The Vite dev server proxies all `/api/*` requests to `http://localhost:5002`, so
 - [ ] Login works with test credentials
 - [ ] API calls succeed (check browser Network tab)
 - [ ] File upload works (contract submission)
+- [ ] Phase 1 and Phase 2 uploaded files can be opened from PO/Admin review pages
 - [ ] SPA routing works (refresh any page — no 404)
 
 ---
@@ -146,7 +151,7 @@ The Vite dev server proxies all `/api/*` requests to `http://localhost:5002`, so
 
 | Symptom | Likely Cause | Fix |
 |---------|-------------|-----|
-| Frontend deploys but shows blank/404 | Wrong `app_location` | Set `app_location: "frontend"` in workflow |
+| Frontend deploys but shows blank/404 | Wrong `app_location` | Set `app_location: "frontend/dist"` in the active SWA workflow |
 | API calls fail in production | Wrong API URL | Set `VITE_API_BASE_URL` in SWA configuration |
 | Backend fails to start | Missing `MONGODB_URI` | Add `MONGODB_URI` to App Service Application Settings |
 | `MongoServerError: SSL` | TLS cert issue | `tlsAllowInvalidCertificates: true` is already set in `config/database.js` |
@@ -166,7 +171,8 @@ The Vite dev server proxies all `/api/*` requests to `http://localhost:5002`, so
 |------|---------|
 | `frontend/staticwebapp.config.json` | SPA routing rules for Azure Static Web Apps |
 | `backend/web.config` | IIS/Node.js config for Azure Web Apps |
-| `.github/workflows/azure-static-web-apps.yml` | Frontend CI/CD pipeline |
+| `.github/workflows/azure-static-web-apps-purple-flower-01be3eb00.yml` | Active frontend CI/CD pipeline |
+| `.github/workflows/azure-static-web-apps.yml` | Disabled legacy frontend CI/CD workflow |
 | `.github/workflows/azure-webapps-node.yml` | Backend CI/CD pipeline |
 | `backend/.env.example` | Template for local environment variables |
 | `backend/config/database.js` | Mongoose connection with Cosmos DB options |

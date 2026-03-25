@@ -16,7 +16,14 @@
 const request = require('supertest');
 const path = require('path');
 const fs = require('fs');
+
+jest.mock('../../utils/azure-blob.js', () => ({
+  createBlob: jest.fn(async () => ({ blobName: 'mock-blob.pdf', url: 'https://example.blob.core.windows.net/bookings/mock-blob.pdf' })),
+  generateBlobSasUri: jest.fn((blobName) => `https://example.blob.core.windows.net/bookings/${blobName}?sig=fake`),
+}));
+
 const Submission = require('../../models/Submission.js');
+const { createBlob } = require('../../utils/azure-blob.js');
 const { connectTestDB, closeTestDB, clearTestDB } = require('../setup.js');
 const createTestApp = require('../app.js');
 
@@ -26,8 +33,15 @@ beforeAll(async () => {
   await connectTestDB();
   app = createTestApp();
 });
+beforeEach(() => {
+  process.env.AZURE_STORAGE_CONNECTION_STRING = 'UseDevelopmentStorage=true';
+  jest.clearAllMocks();
+});
 afterEach(async () => await clearTestDB());
-afterAll(async () => await closeTestDB());
+afterAll(async () => {
+  delete process.env.AZURE_STORAGE_CONNECTION_STRING;
+  await closeTestDB();
+});
 
 // Helper: create a sample submission
 async function createSampleSubmission(overrides = {}) {
@@ -224,8 +238,36 @@ describe('POST /api/submit-internship-form', () => {
 
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
+    expect(createBlob).toHaveBeenCalledTimes(1);
+
+    const stored = await Submission.findById(res.body.submissionId);
+    expect(stored.uploadedFile).toMatch(/^azure:/);
 
     // Clean up
+    fs.unlinkSync(testFilePath);
+  });
+
+  test('should reject document upload when Azure storage is not configured', async () => {
+    delete process.env.AZURE_STORAGE_CONNECTION_STRING;
+
+    const formData = {
+      fullName: 'No Azure Student',
+      studentId: 'SNOAZURE',
+      organizationName: 'Org',
+      positionTitle: 'Pos',
+    };
+
+    const testFilePath = path.join(__dirname, 'test-upload-no-azure.txt');
+    fs.writeFileSync(testFilePath, 'test file content');
+
+    const res = await request(app)
+      .post('/api/submit-internship-form')
+      .field('data', JSON.stringify(formData))
+      .attach('file', testFilePath);
+
+    expect(res.status).toBe(503);
+    expect(res.body.error).toMatch(/Azure Blob storage is required/i);
+
     fs.unlinkSync(testFilePath);
   });
 });
@@ -361,6 +403,49 @@ describe('GET /api/submission/:id/download/pdf', () => {
     const fakeId = '507f1f77bcf86cd799439011';
     const res = await request(app).get(`/api/submission/${fakeId}/download/pdf`);
     expect(res.status).toBe(404);
+  });
+});
+
+// ─── Supporting file downloads ───────────────────────────────────────────────
+
+describe('GET /api/submission/:id/download/supporting-file', () => {
+  test('should return 404 when supporting file does not exist', async () => {
+    const sub = await createSampleSubmission({ uploadedFile: '' });
+
+    const res = await request(app).get(`/api/submission/${sub._id}/download/supporting-file`);
+    expect(res.status).toBe(404);
+  });
+
+  test('should return 503 when stored file is local legacy reference', async () => {
+    const sub = await createSampleSubmission({ uploadedFile: 'legacy-file.pdf' });
+
+    const res = await request(app).get(`/api/submission/${sub._id}/download/supporting-file`);
+    expect(res.status).toBe(503);
+  });
+});
+
+// ─── Phase 2 upload + download ───────────────────────────────────────────────
+
+describe('Phase 2 file flow', () => {
+  test('should upload and download a phase2 agreement file', async () => {
+    const sub = await createSampleSubmission();
+
+    const testFilePath = path.join(__dirname, 'test-phase2-agreement.pdf');
+    fs.writeFileSync(testFilePath, '%PDF-1.4 fake agreement content');
+
+    const uploadRes = await request(app)
+      .post('/api/submission-phase2')
+      .field('submissionId', sub._id.toString())
+      .attach('file', testFilePath, { contentType: 'application/pdf' });
+
+    expect(uploadRes.status).toBe(200);
+    expect(uploadRes.body.success).toBe(true);
+
+    const downloadRes = await request(app).get(`/api/submission/${sub._id}/download/phase2-pdf`);
+    expect(downloadRes.status).toBe(302);
+    expect(downloadRes.headers.location).toContain('example.blob.core.windows.net');
+
+    fs.unlinkSync(testFilePath);
   });
 });
 

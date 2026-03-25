@@ -40,25 +40,28 @@ const mockContracts = [
     id: '1',
     studentName: 'Alice Wang',
     studentId: 'S001',
-    fileName: 'contract_alice.pdf',
-    fileUrl: '/uploads/contracts/contract_alice.pdf',
-    status: 'Pending Review',
+    organization: 'Hospital A',
+    position: 'Health Intern',
+    academicYear: '2025-2026',
+    phase2Status: 'Submitted',
   },
   {
     id: '2',
     studentName: 'Bob Lee',
     studentId: 'S002',
-    fileName: 'contract_bob.pdf',
-    fileUrl: '/uploads/contracts/contract_bob.pdf',
-    status: 'Approved',
+    organization: 'Clinic B',
+    position: 'Data Assistant',
+    academicYear: '2025-2026',
+    phase2Status: 'Approved',
   },
   {
     id: '3',
     studentName: 'Charlie Chen',
     studentId: 'S003',
-    fileName: 'contract_charlie.pdf',
-    fileUrl: '/uploads/contracts/contract_charlie.pdf',
-    status: 'Rejected',
+    organization: 'Lab C',
+    position: 'Research Intern',
+    academicYear: '2024-2025',
+    phase2Status: 'Rejected',
   },
 ];
 
@@ -116,7 +119,7 @@ describe('PODashboardPhase2 Component', () => {
     });
   });
 
-  it('should display contract file names', async () => {
+  it('should display organization and position details', async () => {
     globalThis.fetch = vi.fn().mockResolvedValue({
       ok: true,
       json: async () => mockContracts,
@@ -125,8 +128,8 @@ describe('PODashboardPhase2 Component', () => {
     const wrapper = mount(PODashboardPhase2, { global: { plugins: [router] } });
 
     await vi.waitFor(() => {
-      expect(wrapper.text()).toContain('contract_alice.pdf');
-      expect(wrapper.text()).toContain('contract_bob.pdf');
+      expect(wrapper.text()).toContain('Hospital A');
+      expect(wrapper.text()).toContain('Data Assistant');
     });
   });
 
@@ -155,7 +158,7 @@ describe('PODashboardPhase2 Component', () => {
     const wrapper = mount(PODashboardPhase2, { global: { plugins: [router] } });
 
     await vi.waitFor(() => {
-      expect(wrapper.text()).toContain('Pending Review');
+      expect(wrapper.text()).toContain('Submitted');
       expect(wrapper.text()).toContain('Approved');
       expect(wrapper.text()).toContain('Rejected');
     });
@@ -232,11 +235,12 @@ describe('PODashboardPhase2 Component', () => {
 
   // ─── Delete Submission ────────────────────────────────────────────────────
 
-  it('should remove submission from list when deleted', async () => {
-    globalThis.fetch = vi.fn().mockResolvedValue({
-      ok: true,
-      json: async () => [...mockContracts],
-    });
+  it('should call delete API when deleting a submission', async () => {
+    globalThis.fetch = vi.fn()
+      .mockResolvedValueOnce({ ok: true, json: async () => ['2025-2026'] })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ data: [...mockContracts], total: 3, page: 1, pages: 1 }) })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ success: true }) })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ data: [...mockContracts], total: 3, page: 1, pages: 1 }) });
 
     window.confirm = vi.fn().mockReturnValue(true);
     window.alert = vi.fn();
@@ -247,16 +251,15 @@ describe('PODashboardPhase2 Component', () => {
       expect(wrapper.vm.submissions.length).toBe(3);
     });
 
-    wrapper.vm.deleteSubmission('1');
-    expect(wrapper.vm.submissions.length).toBe(2);
-    expect(wrapper.vm.submissions.find(s => s.id === '1')).toBeUndefined();
+    await wrapper.vm.deleteSubmission('1');
+    expect(globalThis.fetch).toHaveBeenCalledWith(expect.stringContaining('/api/submission/1'), expect.objectContaining({ method: 'DELETE' }));
+    expect(window.alert).toHaveBeenCalledWith('Submission deleted');
   });
 
   it('should not delete when user cancels confirmation', async () => {
-    globalThis.fetch = vi.fn().mockResolvedValue({
-      ok: true,
-      json: async () => [...mockContracts],
-    });
+    globalThis.fetch = vi.fn()
+      .mockResolvedValueOnce({ ok: true, json: async () => ['2025-2026'] })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ data: [...mockContracts], total: 3, page: 1, pages: 1 }) });
 
     window.confirm = vi.fn().mockReturnValue(false);
 
@@ -266,8 +269,8 @@ describe('PODashboardPhase2 Component', () => {
       expect(wrapper.vm.submissions.length).toBe(3);
     });
 
-    wrapper.vm.deleteSubmission('1');
-    expect(wrapper.vm.submissions.length).toBe(3);
+    await wrapper.vm.deleteSubmission('1');
+    expect(globalThis.fetch).toHaveBeenCalledTimes(2);
   });
 
   // ─── Tab Switching ────────────────────────────────────────────────────────
@@ -280,7 +283,7 @@ describe('PODashboardPhase2 Component', () => {
 
     const wrapper = mount(PODashboardPhase2, { global: { plugins: [router] } });
 
-    wrapper.vm.switchTab('phase1');
+    await wrapper.vm.switchTab('phase1');
     // Should navigate to po-dashboard
     expect(router.currentRoute.value.path).toBe('/po-dashboard');
   });
@@ -336,9 +339,10 @@ describe('PODashboardPhase2 Component', () => {
     const wrapper = mount(PODashboardPhase2, { global: { plugins: [router] } });
 
     expect(wrapper.text()).toContain('Student Name');
-    expect(wrapper.text()).toContain('Student ID');
-    expect(wrapper.text()).toContain('Contract File');
-    expect(wrapper.text()).toContain('Status');
+    expect(wrapper.text()).toContain('Year');
+    expect(wrapper.text()).toContain('Organization / Position');
+    expect(wrapper.text()).toContain('Phase 2 Status');
+    expect(wrapper.text()).toContain('Submitted');
     expect(wrapper.text()).toContain('Actions');
   });
 });

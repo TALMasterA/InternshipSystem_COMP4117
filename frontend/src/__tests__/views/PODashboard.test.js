@@ -87,8 +87,8 @@ describe('PODashboard Component', () => {
         ok: true,
         json: async () => ({
           data: [
-            { id: '1', student: 'Alice Wang', studentId: 'S001', organization: 'Tech Corp', position: 'Intern', status: 'Pending', academicYear: '2025-2026' },
-            { id: '2', student: 'Bob Lee', studentId: 'S002', organization: 'Big Corp', position: 'Analyst', status: 'Approved', academicYear: '2025-2026' },
+            { id: '1', studentName: 'Alice Wang', studentId: 'S001', organization: 'Tech Corp', position: 'Intern', status: 'Pending', academicYear: '2025-2026' },
+            { id: '2', studentName: 'Bob Lee', studentId: 'S002', organization: 'Big Corp', position: 'Analyst', status: 'Approved', academicYear: '2025-2026' },
           ],
           total: 2, page: 1, limit: 20, pages: 1,
         }),

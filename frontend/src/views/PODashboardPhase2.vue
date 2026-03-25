@@ -178,9 +178,9 @@ export default {
             }
         },
 
-        switchTab(phase) {
+        async switchTab(phase) {
             this.activeTab = phase;
-            if (phase === 'phase1') this.$router.push('/po-dashboard');
+            if (phase === 'phase1') await this.$router.push('/po-dashboard');
         },
 
         goToReviewDetails(id) {

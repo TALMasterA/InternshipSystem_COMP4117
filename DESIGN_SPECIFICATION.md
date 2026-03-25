@@ -23,7 +23,7 @@ Download Node.js (which includes npm) from [https://nodejs.org](https://nodejs.o
 ### Step 1 — Open the Project in VS Code
 
 1. Open **VS Code**.
-2. Go to **File → Open Folder…** and select the `InternshipSystem_COMP4117-1` folder.
+2. Go to **File → Open Folder…** and select the `InternshipSystem_COMP4117` folder.
 3. VS Code will load the entire project workspace.
 
 > **Tip:** Install the recommended extensions when prompted:
@@ -90,13 +90,15 @@ The app redirects automatically to the login page.
 
 ---
 
-### Test Accounts
+### Test Accounts (Development Stage)
 
 | Role | Email | Password | Landing Page after Login |
 |------|-------|----------|--------------------------|
-| Student | `student@example.com` | `password123` | `/student-dashboard` |
-| Programme Officer | `po@example.com` | `password123` | `/po-dashboard` |
-| Admin | `admin@example.com` | `admin123` | `/po-dashboard` |
+| Student | `student@internship.com` (or any student account) | `Student@1234` | `/student-dashboard` |
+| Programme Officer | `teacher@internship.com` (or any po account) | `Teacher@1234` | `/po-dashboard` |
+| Admin | `admin@internship.com` (or any admin account) | `Admin@1234` | `/admin` |
+
+Database requirement: all runtime data must be stored in `Phase1FormDB`.
 
 ---
 
@@ -123,13 +125,15 @@ All endpoints run on `http://localhost:5002`. The frontend Vite dev server proxi
 |--------|----------|-------------|
 | `POST` | `/api/login` | Authenticate user, returns `{ role }` |
 | `POST` | `/api/submit-internship-form` | Submit new internship application (multipart) |
-| `POST` | `/api/submit-contract` | Upload signed PDF contract |
+| `POST` | `/api/submission-phase2` | Upload Phase 2 signed agreement |
 | `GET`  | `/api/submissions` | List all submissions (PO queue) |
 | `GET`  | `/api/submission/:id` | Get single submission detail |
 | `POST` | `/api/submission/:id/approval` | Approve or reject a submission |
+| `POST` | `/api/submission/:id/phase2-approval` | Approve or reject a Phase 2 agreement |
+| `GET`  | `/api/submission/:id/download/supporting-file` | Open/download Phase 1 uploaded supporting document |
+| `GET`  | `/api/submission/:id/download/phase2-pdf` | Open/download Phase 2 uploaded agreement |
 | `GET`  | `/api/submission/:id/download/csv` | Download single submission as CSV |
 | `GET`  | `/api/submission/:id/download/pdf` | Download single submission as PDF |
-| `GET`  | `/api/contracts` | List uploaded contracts |
 | `GET`  | `/api/export/applications/pdf` | Export all applications as PDF report |
 | `GET`  | `/api/export/applications/csv` | Export all applications as CSV |
 
@@ -431,20 +435,21 @@ All endpoints run on `http://localhost:5002`. The frontend Vite dev server proxi
   - API layer abstracted into `src/services/` (auth, submissions, contracts)
   - Route guards: unauthenticated → redirected to `/login`; wrong role → redirected to own dashboard
 - **Backend API (Express.js)**: Full REST API on port 5002
-  - Modular `routes/` folder: `auth.js`, `submissions.js`, `contracts.js`, `exports.js`
-  - Shared `middleware/upload.js` for multer disk-storage config
-  - Shared `data/store.js` for in-memory + JSON persistence layer
+  - Modular `routes/` folder: `auth.js`, `submissions.js`, `contracts.js`, `exports.js`, `admin.js`, `uploads.js`
+  - Shared `middleware/upload.js` for multer config
   - `server.js` is a clean ~100-line entry point
 - **Dev API Proxy**: Vite proxies `/api` to backend — no CORS issues in development
-- **File Storage**: Uploaded files saved to `/backend/uploads/` (contracts & documents)
-- **Data Persistence**: Submissions saved to `/backend/data/submissions.json`
+- **File Storage**: New submission documents are persisted in Azure Blob Storage
+- **Data Persistence**: Users/submissions/contracts persisted in MongoDB (`Phase1FormDB`)
+- **Automated Test Baseline (Latest Run)**:
+  - Backend: 9/9 suites, 104/104 tests passed
+  - Frontend: 16/16 files, 184/184 tests passed
 
 ### Pending / Future Work
 1. **Email Notifications**: Send approval/rejection emails to students with next steps
 2. **Mobile Optimization**: Stack two-column layouts for screens <768px wide
 3. **Accessibility Testing**: Full WCAG AA compliance audit and fix
-4. **Auth Hardening**: Replace plain-text passwords with hashed credentials (bcrypt) + JWT sessions
-5. **Production Deployment**: Configure Azure Static Web Apps (frontend) + Azure Web App (backend) per `DEPLOYMENT.md`
+4. **Production Monitoring**: Add deployment dashboards/alerts for frontend and backend health
 
 ---
 
@@ -453,10 +458,10 @@ All endpoints run on `http://localhost:5002`. The frontend Vite dev server proxi
 1. ~~**Create Interactive Prototype**: Add button interactions and form state management~~ ✅ Done
 2. ~~**Implement Backend API**: Student submission endpoints, PO review queue API~~ ✅ Done
 3. **Add Email Notifications**: Approval/rejection emails with next steps
-4. ~~**Phase 2 Screens**: Agreement review, director endorsement screens~~ ✅ Done
-5. **User Testing**: Test with actual students and PO staff
-6. **Mobile Optimization**: Responsive design implementation
-7. **Accessibility Testing**: WCAG compliance verification
+4. **User Testing**: Test with actual students and PO staff
+5. **Mobile Optimization**: Responsive design implementation
+6. **Accessibility Testing**: WCAG compliance verification
+7. **Production Observability**: Configure logging and alerting runbooks
 
 ---
 
@@ -465,17 +470,17 @@ All endpoints run on `http://localhost:5002`. The frontend Vite dev server proxi
 ### Project Folder Structure
 
 ```
-InternshipSystem_COMP4117-1/
+InternshipSystem_COMP4117/
 ├── backend/
-│   ├── data/
-│   │   └── store.js          # In-memory store + submissions.json persistence
 │   ├── middleware/
-│   │   └── upload.js         # Multer disk-storage config (shared by routes)
+│   │   └── upload.js         # Multer config (shared by routes)
 │   ├── routes/
 │   │   ├── auth.js           # POST /api/login
 │   │   ├── submissions.js    # Submission CRUD, approval, per-file downloads
 │   │   ├── contracts.js      # Phase 2 contract upload & listing
-│   │   └── exports.js        # Bulk PDF / CSV report exports
+│   │   ├── exports.js        # Bulk PDF / CSV report exports
+│   │   ├── admin.js          # Admin stats/import/email APIs
+│   │   └── uploads.js        # Azure upload + download helper APIs
 │   ├── uploads/              # Uploaded files (gitignored)
 │   └── server.js             # Entry point — wires middleware + routes (~100 lines)
 │
@@ -488,7 +493,9 @@ InternshipSystem_COMP4117-1/
     │   ├── PODashboard.vue
     │   ├── PODashboardPhase2.vue
     │   ├── POReviewDetails.vue
-    │   └── StudentPhase2Contract.vue
+    │   ├── POReviewDetailsPhase2.vue
+    │   ├── StudentPhase2Contract.vue
+    │   └── AdminPanel.vue
     ├── components/           # Reusable sub-components (shared UI widgets)
     ├── services/             # API layer — all fetch() calls live here
     │   ├── auth.service.js
@@ -505,8 +512,8 @@ InternshipSystem_COMP4117-1/
 
 - **Design Format**: Pencil (.pen file) — prototype wireframes
 - **Frontend**: Vue.js 3 SPA (`src/views/` + `src/services/` + `src/store/`)
-- **Backend**: Express.js modular REST API (`routes/`, `middleware/`, `data/`)
+- **Backend**: Express.js modular REST API (`routes/`, `middleware/`)
 - **Design System**: Custom CSS tokens (colors, spacing, radius) defined in `App.vue`
-- **Total Screens**: 8 key screens across student and PO workflows (all implemented in Vue)
-- **Last Verified Running**: 26 February 2026 — backend `:5002`, frontend `:5173`
+- **Total Screens**: 10 key screens across student, PO, and admin workflows (all implemented in Vue)
+- **Last Verified Running**: 25 March 2026 — backend tests and frontend tests passing end-to-end
 

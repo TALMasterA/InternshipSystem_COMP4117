@@ -117,8 +117,8 @@
       <!-- Section 5: Uploaded File -->
       <div class="section-card" v-if="submission.uploadedFile">
         <div class="section-title">Supporting Document</div>
-        <a :href="'/uploads/documents/' + submission.uploadedFile" target="_blank" style="color: var(--color-primary); font-size: 13px">
-          📎 {{ submission.uploadedFile }}
+        <a :href="supportingFileDownloadUrl()" target="_blank" style="color: var(--color-primary); font-size: 13px">
+          📎 {{ displayFileName(submission.uploadedFile) }}
         </a>
       </div>
 
@@ -213,6 +213,14 @@ export default {
     formatDate(ts) {
       if (!ts) return "—";
       return new Date(ts).toLocaleDateString("en-HK", { day: "numeric", month: "short", year: "numeric" });
+    },
+    supportingFileDownloadUrl() {
+      const id = this.submission.id || this.$route.params.id;
+      return id ? createApiUrl(`/api/submission/${id}/download/supporting-file`) : '#';
+    },
+    displayFileName(fileRef) {
+      if (!fileRef) return 'uploaded-file';
+      return fileRef.startsWith('azure:') ? fileRef.slice('azure:'.length) : fileRef;
     },
     goBack() {
       this.$router.push("/po-dashboard");

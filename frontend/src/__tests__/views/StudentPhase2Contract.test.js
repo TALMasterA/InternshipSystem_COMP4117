@@ -49,7 +49,7 @@ describe('StudentPhase2Contract Component', () => {
 
   it('should render download template button', () => {
     expect(wrapper.text()).toContain('Download Template');
-    expect(wrapper.text()).toContain('Internship_Agreement_Template.docx');
+    expect(wrapper.text()).toContain('Phase2_Agreement_Template.docx');
   });
 
   it('should render upload zone', () => {
@@ -135,6 +135,7 @@ describe('StudentPhase2Contract Component', () => {
 
     const pdfFile = new File(['content'], 'contract.pdf', { type: 'application/pdf' });
     wrapper.vm.uploadedFile = pdfFile;
+    wrapper.vm.submissionId = 'sub-1';
 
     await wrapper.vm.submitContract();
 
@@ -143,10 +144,11 @@ describe('StudentPhase2Contract Component', () => {
   });
 
   it('should show error on submission failure', async () => {
-    globalThis.fetch = vi.fn().mockResolvedValue({ ok: false });
+    globalThis.fetch = vi.fn().mockResolvedValue({ ok: false, json: async () => ({ error: 'Failed to submit agreement. Please try again.' }) });
 
     const pdfFile = new File(['content'], 'contract.pdf', { type: 'application/pdf' });
     wrapper.vm.uploadedFile = pdfFile;
+    wrapper.vm.submissionId = 'sub-1';
 
     await wrapper.vm.submitContract();
 
@@ -158,6 +160,7 @@ describe('StudentPhase2Contract Component', () => {
 
     const pdfFile = new File(['content'], 'contract.pdf', { type: 'application/pdf' });
     wrapper.vm.uploadedFile = pdfFile;
+    wrapper.vm.submissionId = 'sub-1';
 
     await wrapper.vm.submitContract();
 
@@ -170,6 +173,7 @@ describe('StudentPhase2Contract Component', () => {
 
     const pdfFile = new File(['content'], 'contract.pdf', { type: 'application/pdf' });
     wrapper.vm.uploadedFile = pdfFile;
+    wrapper.vm.submissionId = 'sub-1';
 
     wrapper.vm.submitContract();
     await wrapper.vm.$nextTick();

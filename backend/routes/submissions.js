@@ -14,12 +14,23 @@
 
 const express     = require('express');
 const path        = require('path');
+const fs          = require('fs');
 const PDFDocument = require('pdfkit');
-const archiver    = require('archiver');
+const JSZip       = require('jszip');
 const { upload }  = require('../middleware/upload.js');
 const Submission  = require('../models/Submission.js');
+const { createBlob, generateBlobSasUri } = require('../utils/azure-blob.js');
 
 const router = express.Router();
+
+const AZURE_UPLOAD_REQUIRED_MESSAGE = 'Azure Blob storage is required for document uploads.';
+const AZURE_LEGACY_FILE_MESSAGE = 'Stored document is not accessible because it is not in Azure Blob storage. Please ask the student to re-submit.';
+
+function createStorageError(message, statusCode = 503) {
+  const err = new Error(message);
+  err.statusCode = statusCode;
+  return err;
+}
 
 // ─── Simple in-memory cache for academic years (avoids repeat distinct() calls)
 let _yearsCache = null;
@@ -62,6 +73,48 @@ function buildPdfBody(doc, s) {
   }
 }
 
+function isAzureFileRef(fileRef) {
+  return typeof fileRef === 'string' && fileRef.startsWith('azure:');
+}
+
+function getAzureBlobName(fileRef) {
+  return isAzureFileRef(fileRef) ? fileRef.slice('azure:'.length) : null;
+}
+
+function makeAzureFileRef(blobName) {
+  return `azure:${blobName}`;
+}
+
+async function persistUploadedFile(file) {
+  if (!file) return '';
+
+  if (!process.env.AZURE_STORAGE_CONNECTION_STRING) {
+    throw createStorageError(AZURE_UPLOAD_REQUIRED_MESSAGE, 503);
+  }
+
+  try {
+    const fileBuffer = fs.readFileSync(file.path);
+    const blob = await createBlob(file.originalname || file.filename, fileBuffer);
+    return makeAzureFileRef(blob.blobName);
+  } catch (err) {
+    console.error('[submissions] Azure upload failed:', err.message);
+    throw createStorageError('Failed to upload document to Azure Blob storage.', 503);
+  }
+}
+
+function openStoredFile(storedFileRef) {
+  if (!storedFileRef) {
+    return { kind: 'none', value: '' };
+  }
+
+  const blobName = getAzureBlobName(storedFileRef);
+  if (blobName) {
+    return { kind: 'azure', value: blobName };
+  }
+
+  return { kind: 'unsupported', value: storedFileRef };
+}
+
 // ─── GET /api/submissions/years ──────────────────────────────────────────────
 router.get('/submissions/years', async (req, res) => {
   try {
@@ -91,7 +144,7 @@ router.get('/submissions', async (req, res) => {
     // Phase 2 filtering
     if (req.query.phase2 === 'true') {
       // Show submissions that have Phase 2 data (not "Not Started")
-      filter.phase2Status = { $ne: 'Not Started', $ne: null };
+      filter.phase2Status = { $nin: ['Not Started', null] };
     }
     if (req.query.phase2Status) {
       filter.phase2Status = req.query.phase2Status.charAt(0).toUpperCase() + req.query.phase2Status.slice(1);
@@ -139,6 +192,7 @@ router.get('/submission/:id', async (req, res) => {
 router.post('/submit-internship-form', upload.single('file'), async (req, res) => {
   try {
     const formData = JSON.parse(req.body.data);
+    const storedFileRef = req.file ? await persistUploadedFile(req.file) : '';
     const record = await Submission.create({
       studentName:       formData.fullName          || '',
       studentId:         String(formData.studentId  || ''),
@@ -162,13 +216,13 @@ router.post('/submit-internship-form', upload.single('file'), async (req, res) =
       isResubmission:    formData.isResubmission || false,
       previousSubmissionId: formData.previousSubmissionId || null,
       validationChecklist: [],
-      ...(req.file && { uploadedFile: req.file.filename }),
+      ...(storedFileRef && { uploadedFile: storedFileRef }),
     });
     res.json({ success: true, message: 'Form submitted successfully', submissionId: record._id });
     invalidateYearsCache(); // new submission may introduce a new academic year
   } catch (err) {
     console.error('[submissions] Submit error:', err.message);
-    res.status(500).json({ error: 'Failed to submit form' });
+    res.status(err.statusCode || 500).json({ error: err.message || 'Failed to submit form' });
   }
 });
 
@@ -204,12 +258,14 @@ router.post('/submission-phase2', upload.single('file'), async (req, res) => {
       return res.status(400).json({ error: 'No file uploaded' });
     }
 
+    const storedFileRef = await persistUploadedFile(req.file);
+
     // Update the submission with phase 2 file details
     const submission = await Submission.findByIdAndUpdate(
       submissionId,
       {
         phase2Status: 'Submitted',
-        phase2UploadedFile: req.file.filename,
+        phase2UploadedFile: storedFileRef,
         phase2SubmittedAt: new Date(),
       },
       { new: true }
@@ -222,7 +278,7 @@ router.post('/submission-phase2', upload.single('file'), async (req, res) => {
     res.json({ success: true, message: 'Phase 2 agreement submitted for review' });
   } catch (err) {
     console.error('[phase2] Submit error:', err.message);
-    res.status(500).json({ error: 'Failed to submit agreement' });
+    res.status(err.statusCode || 500).json({ error: err.message || 'Failed to submit agreement' });
   }
 });
 
@@ -262,14 +318,39 @@ router.get('/submission/:id/download/phase2-pdf', async (req, res) => {
     const s = await Submission.findById(req.params.id).lean();
     if (!s) return res.status(404).json({ error: 'Submission not found' });
     if (!s.phase2UploadedFile) return res.status(404).json({ error: 'No Phase 2 agreement uploaded' });
-    
-    // Return the agreement file directly (assuming it's stored as a PDF)
-    res.setHeader('Content-Type', 'application/pdf');
-    res.setHeader('Content-Disposition', `attachment; filename="phase2_agreement_${s.studentId}.pdf"`);
-    res.sendFile(path.join(__dirname, '../uploads/documents', s.phase2UploadedFile));
+
+    const resolved = openStoredFile(s.phase2UploadedFile);
+    if (resolved.kind === 'azure') {
+      return res.redirect(generateBlobSasUri(resolved.value));
+    }
+    if (resolved.kind === 'unsupported') {
+      return res.status(503).json({ error: AZURE_LEGACY_FILE_MESSAGE });
+    }
+    return res.status(404).json({ error: 'Agreement file not found' });
   } catch (err) {
     console.error('[phase2] PDF download error:', err.message);
     res.status(500).json({ error: 'Failed to download Phase 2 agreement' });
+  }
+});
+
+// ─── Phase 1: Download Supporting Document ──────────────────────────────────
+router.get('/submission/:id/download/supporting-file', async (req, res) => {
+  try {
+    const s = await Submission.findById(req.params.id).lean();
+    if (!s) return res.status(404).json({ error: 'Submission not found' });
+    if (!s.uploadedFile) return res.status(404).json({ error: 'No supporting file uploaded' });
+
+    const resolved = openStoredFile(s.uploadedFile);
+    if (resolved.kind === 'azure') {
+      return res.redirect(generateBlobSasUri(resolved.value));
+    }
+    if (resolved.kind === 'unsupported') {
+      return res.status(503).json({ error: AZURE_LEGACY_FILE_MESSAGE });
+    }
+    return res.status(404).json({ error: 'Supporting file not found' });
+  } catch (err) {
+    console.error('[submissions] Supporting file download error:', err.message);
+    res.status(500).json({ error: 'Failed to download supporting file' });
   }
 });
 
@@ -380,32 +461,38 @@ router.get('/export/submissions/zip', async (req, res) => {
     const submissions = await Submission.find(filter).sort({ _id: -1 }).lean();
     if (!submissions.length) return res.status(404).json({ error: 'No submissions found' });
 
+    const zip = new JSZip();
+
     res.setHeader('Content-Type', 'application/zip');
     res.setHeader('Content-Disposition', 'attachment; filename="internship-applications.zip"');
 
-    const archive = archiver('zip', { zlib: { level: 6 } });
-    archive.on('error', (err) => { if (!res.headersSent) res.status(500).end(); });
-    archive.pipe(res);
-
     for (const s of submissions) {
-      await new Promise((resolve) => {
-        const doc    = new PDFDocument({ margin: 50 });
+      const pdfBuffer = await new Promise((resolve, reject) => {
+        const doc = new PDFDocument({ margin: 50 });
         const chunks = [];
+
         doc.on('data', (c) => chunks.push(c));
-        doc.on('end', () => {
-          archive.append(Buffer.concat(chunks), {
-            name: `${s.studentId}_${(s.studentName || 'student').replace(/\s+/g, '_')}.pdf`,
-          });
-          resolve();
-        });
+        doc.on('error', reject);
+        doc.on('end', () => resolve(Buffer.concat(chunks)));
+
         doc.fontSize(18).font('Helvetica-Bold').text('Internship Application', { align: 'center' }).moveDown();
         doc.fontSize(11).font('Helvetica').text(`Generated: ${new Date().toLocaleDateString()}`, { align: 'center' }).moveDown();
         buildPdfBody(doc, s);
         doc.end();
       });
+
+      const safeName = String(s.studentName || 'student').replace(/[^a-zA-Z0-9_-]+/g, '_');
+      const safeId = String(s.studentId || 'unknown').replace(/[^a-zA-Z0-9_-]+/g, '_');
+      zip.file(`${safeId}_${safeName}.pdf`, pdfBuffer);
     }
 
-    await archive.finalize();
+    const zipBuffer = await zip.generateAsync({
+      type: 'nodebuffer',
+      compression: 'DEFLATE',
+      compressionOptions: { level: 6 },
+    });
+
+    res.end(zipBuffer);
   } catch (err) {
     console.error('[submissions] ZIP error:', err.message);
     if (!res.headersSent) res.status(500).json({ error: 'Failed to generate ZIP' });

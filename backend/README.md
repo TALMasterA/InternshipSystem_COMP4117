@@ -16,10 +16,12 @@ npm install
 
 Create `backend/.env` (use `.env.example` as a template):
 
-```
-MONGODB_URI=<connection-string-from-group-chat>
+```env
+MONGODB_URI=<connection-string-with-Phase1FormDB>
 PORT=5002
 ```
+
+Required database name: `Phase1FormDB`
 
 > **The `.env` file is gitignored — create it locally, never commit it.**
 
@@ -29,10 +31,9 @@ PORT=5002
 node server.js
 ```
 
-Expected output on first run:
+Expected output on startup:
 ```
 [db] Connected to database
-[auth] Default users seeded
 [server] Running on http://localhost:5002
 ```
 
@@ -54,11 +55,11 @@ backend/
 │   ├── auth.js            # POST /api/login  — seeds default users on first run
 │   ├── submissions.js     # Submission CRUD, approval, CSV/PDF download
 │   ├── contracts.js       # Phase 2 contract upload & listing
-│   └── exports.js         # Bulk PDF / CSV export
+│   ├── exports.js         # Bulk PDF / CSV export
+│   ├── admin.js           # Admin stats/import/email
+│   └── uploads.js         # Direct Azure upload + SAS URL endpoints
 ├── middleware/
 │   └── upload.js          # Multer config (10 MB limit, PDF only for contracts)
-├── data/
-│   └── store.js           # Legacy in-memory store — unused, gitignored
 └── uploads/               # Runtime uploaded files — gitignored
     └── contracts/
 ```
@@ -80,10 +81,14 @@ backend/
 | GET | `/api/submissions/years` | — | List of distinct academic years |
 | GET | `/api/submission/:id` | — | Single submission detail |
 | POST | `/api/submit-internship-form` | — | Student submits Phase 1 form |
+| POST | `/api/submission-phase2` | — | Student submits Phase 2 agreement |
 | PATCH | `/api/submission/:id` | — | Admin edits any field |
 | POST | `/api/submission/:id/approval` | — | PO approves or rejects |
+| POST | `/api/submission/:id/phase2-approval` | — | PO/Admin approves or rejects Phase 2 |
 | GET | `/api/submission/:id/download/csv` | — | Individual CSV download |
 | GET | `/api/submission/:id/download/pdf` | — | Individual PDF download |
+| GET | `/api/submission/:id/download/supporting-file` | — | Download/open student uploaded Phase 1 document |
+| GET | `/api/submission/:id/download/phase2-pdf` | — | Download/open student uploaded Phase 2 agreement |
 
 ### Exports
 | Method | Path | Query Params | Description |
@@ -91,6 +96,12 @@ backend/
 | GET | `/api/export/submissions/zip` | `year`, `status` | ZIP archive of individual PDFs |
 | GET | `/api/export/applications/csv` | — | Bulk CSV export |
 | GET | `/api/export/applications/pdf` | — | Bulk PDF export |
+
+### Uploads (Azure Blob helper routes)
+| Method | Path | Description |
+|--------|------|-------------|
+| POST | `/api/upload` | Upload a single file to Azure Blob Storage |
+| GET | `/api/download/:blobName` | Get SAS URL for a blob |
 
 ### Admin
 | Method | Path | Description |
@@ -104,8 +115,14 @@ backend/
 ### Contracts (Phase 2)
 | Method | Path | Description |
 |--------|------|-------------|
-| POST | `/api/submit-contract` | Student uploads Phase 2 signed contract |
+| POST | `/api/submit-contract` | Legacy contract upload endpoint |
 | GET | `/api/contracts` | List all contracts (PO Phase 2 queue) |
+
+## File Upload Persistence
+
+- Uploaded supporting documents and Phase 2 agreements are stored in Azure Blob Storage only.
+- If `AZURE_STORAGE_CONNECTION_STRING` is missing or Azure upload fails, upload endpoints return an error and do not fall back to local disk.
+- PO/Admin review pages use API download endpoints backed by Azure SAS links so documents remain accessible across devices.
 
 ## Submission Model — Fields
 
@@ -145,4 +162,4 @@ Roles supported: `student`, `po`, `admin`
 | `MONGODB_URI is not set` | Create `backend/.env` with the correct connection string |
 | SSL / TLS errors | `tlsAllowInvalidCertificates: true` is set in `config/database.js` |
 | Port already in use | Server auto-increments port — check console for actual port used |
-| File upload fails | Ensure `uploads/contracts/` directory exists with write permission |
+| File upload fails | Verify `AZURE_STORAGE_CONNECTION_STRING` is set and valid in runtime environment |

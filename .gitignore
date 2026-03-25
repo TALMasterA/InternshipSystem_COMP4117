@@ -52,6 +52,12 @@ test-results/
 data/
 uploads/
 tmp/
+backend/uploads/documents/*
+backend/uploads/contracts/*
+backend/uploads/tmp/*
+
+# Keep upload folder placeholders if present
+!backend/uploads/**/.gitkeep
 
 # OS / Editor
 .DS_Store
@@ -65,7 +71,20 @@ Thumbs.db
 # Misc
 *.swp
 *.swo
+*.tmp
+*.temp
 
-# AI assistant tool artifacts
-tmpclaude-*
+# Local Azure emulator artifacts
+__azurite_db_*.json
+AzuriteConfig/
+
+# Workspace-local AI/agent artifacts
 .serena/
+tmpclaude-*
+
+# Local env overrides
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+

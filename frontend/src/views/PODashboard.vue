@@ -90,7 +90,7 @@
         class="table-row table-body-row"
       >
         <div style="width: 180px">
-          <div style="font-weight: 500">{{ s.studentName }}</div>
+          <div style="font-weight: 500">{{ s.studentName || s.student }}</div>
           <div style="font-size: 11px; color: var(--color-foreground-secondary)">{{ s.studentId }}</div>
         </div>
         <div style="width: 100px; font-size: 12px; color: var(--color-foreground-secondary)">{{ s.academicYear || '—' }}</div>

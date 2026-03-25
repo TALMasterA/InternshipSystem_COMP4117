@@ -65,3 +65,15 @@ Thumbs.db
 # Misc
 *.swp
 *.swo
+*.tmp
+*.temp
+
+# Local Azure emulator artifacts
+__azurite_db_*.json
+AzuriteConfig/
+
+# Local env overrides
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
