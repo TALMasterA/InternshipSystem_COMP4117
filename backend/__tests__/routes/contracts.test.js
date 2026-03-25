@@ -9,7 +9,16 @@
 const request = require('supertest');
 const path = require('path');
 const fs = require('fs');
+
+jest.mock('../../utils/azure-blob.js', () => ({
+  createBlob: jest.fn(async () => ({
+    blobName: 'mock-contract-blob.pdf',
+    url: 'https://example.blob.core.windows.net/bookings/mock-contract-blob.pdf',
+  })),
+}));
+
 const Contract = require('../../models/Contract.js');
+const { createBlob } = require('../../utils/azure-blob.js');
 const { connectTestDB, closeTestDB, clearTestDB } = require('../setup.js');
 const createTestApp = require('../app.js');
 
@@ -19,8 +28,16 @@ beforeAll(async () => {
   await connectTestDB();
   app = createTestApp();
 });
+beforeEach(() => {
+  process.env.AZURE_STORAGE_CONNECTION_STRING = 'UseDevelopmentStorage=true';
+  jest.clearAllMocks();
+});
 afterEach(async () => await clearTestDB());
-afterAll(async () => await closeTestDB());
+afterAll(async () => {
+  delete process.env.AZURE_STORAGE_CONNECTION_STRING;
+  delete process.env.CUSTOMCONNSTR_AZURE_STORAGE_CONNECTION_STRING;
+  await closeTestDB();
+});
 
 describe('POST /api/submit-contract', () => {
   test('should upload a contract successfully', async () => {
@@ -44,9 +61,52 @@ describe('POST /api/submit-contract', () => {
     expect(contracts[0].studentName).toBe('Alice Wang');
     expect(contracts[0].studentId).toBe('S54321');
     expect(contracts[0].fileName).toBe('test-contract.pdf');
+    expect(contracts[0].fileUrl).toMatch(/^azure:/);
+    expect(createBlob).toHaveBeenCalledTimes(1);
 
     // Clean up
     fs.unlinkSync(testFilePath);
+  });
+
+  test('should accept Azure connection string from App Service style env key', async () => {
+    delete process.env.AZURE_STORAGE_CONNECTION_STRING;
+    process.env.CUSTOMCONNSTR_AZURE_STORAGE_CONNECTION_STRING = 'UseDevelopmentStorage=true';
+
+    const testFilePath = path.join(__dirname, 'test-contract-appservice.pdf');
+    fs.writeFileSync(testFilePath, '%PDF-1.4 app service env test');
+
+    const res = await request(app)
+      .post('/api/submit-contract')
+      .field('studentName', 'Azure Env')
+      .field('studentId', 'SENV001')
+      .attach('file', testFilePath, { contentType: 'application/pdf' });
+
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    expect(createBlob).toHaveBeenCalledTimes(1);
+
+    fs.unlinkSync(testFilePath);
+    delete process.env.CUSTOMCONNSTR_AZURE_STORAGE_CONNECTION_STRING;
+    process.env.AZURE_STORAGE_CONNECTION_STRING = 'UseDevelopmentStorage=true';
+  });
+
+  test('should reject contract upload when Azure storage is not configured', async () => {
+    delete process.env.AZURE_STORAGE_CONNECTION_STRING;
+
+    const testFilePath = path.join(__dirname, 'test-contract-no-azure.pdf');
+    fs.writeFileSync(testFilePath, '%PDF-1.4 no azure test');
+
+    const res = await request(app)
+      .post('/api/submit-contract')
+      .field('studentName', 'No Azure')
+      .field('studentId', 'SNOAZURE')
+      .attach('file', testFilePath, { contentType: 'application/pdf' });
+
+    expect(res.status).toBe(503);
+    expect(res.body.error).toMatch(/Azure Blob storage is required/i);
+
+    fs.unlinkSync(testFilePath);
+    process.env.AZURE_STORAGE_CONNECTION_STRING = 'UseDevelopmentStorage=true';
   });
 
   test('should return 400 if no file is uploaded', async () => {
@@ -63,8 +123,8 @@ describe('POST /api/submit-contract', () => {
 describe('GET /api/contracts', () => {
   beforeEach(async () => {
     await Contract.create([
-      { studentName: 'Alice', studentId: 'S1', fileName: 'a.pdf', fileUrl: '/uploads/contracts/a.pdf' },
-      { studentName: 'Bob', studentId: 'S2', fileName: 'b.pdf', fileUrl: '/uploads/contracts/b.pdf' },
+      { studentName: 'Alice', studentId: 'S1', fileName: 'a.pdf', fileUrl: 'azure:blob-a.pdf' },
+      { studentName: 'Bob', studentId: 'S2', fileName: 'b.pdf', fileUrl: 'azure:blob-b.pdf' },
     ]);
   });
 

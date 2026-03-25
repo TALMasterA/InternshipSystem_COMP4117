@@ -18,8 +18,12 @@ Create `backend/.env` (use `.env.example` as a template):
 
 ```env
 MONGODB_URI=<connection-string-with-Phase1FormDB>
+AZURE_STORAGE_CONNECTION_STRING=<your-storage-connection-string>
 PORT=5002
 ```
+
+If running on Azure Web Apps with a Connection string setting, the same value may be exposed as
+`CUSTOMCONNSTR_AZURE_STORAGE_CONNECTION_STRING`. The backend accepts both names.
 
 Required database name: `Phase1FormDB`
 
@@ -115,12 +119,13 @@ backend/
 ### Contracts (Phase 2)
 | Method | Path | Description |
 |--------|------|-------------|
-| POST | `/api/submit-contract` | Legacy contract upload endpoint |
+| POST | `/api/submit-contract` | Legacy contract upload endpoint (stored in Azure Blob Storage) |
 | GET | `/api/contracts` | List all contracts (PO Phase 2 queue) |
 
 ## File Upload Persistence
 
 - Uploaded supporting documents and Phase 2 agreements are stored in Azure Blob Storage only.
+- Legacy contract uploads via `/api/submit-contract` are also stored in Azure Blob Storage only.
 - If `AZURE_STORAGE_CONNECTION_STRING` is missing or Azure upload fails, upload endpoints return an error and do not fall back to local disk.
 - PO/Admin review pages use API download endpoints backed by Azure SAS links so documents remain accessible across devices.
 
@@ -162,4 +167,4 @@ Roles supported: `student`, `po`, `admin`
 | `MONGODB_URI is not set` | Create `backend/.env` with the correct connection string |
 | SSL / TLS errors | `tlsAllowInvalidCertificates: true` is set in `config/database.js` |
 | Port already in use | Server auto-increments port — check console for actual port used |
-| File upload fails | Verify `AZURE_STORAGE_CONNECTION_STRING` is set and valid in runtime environment |
+| File upload fails | Verify `AZURE_STORAGE_CONNECTION_STRING` (or Azure-provided `CUSTOMCONNSTR_AZURE_STORAGE_CONNECTION_STRING`) is set and valid in runtime environment |

@@ -8,15 +8,59 @@
 const { BlobServiceClient, BlobSASPermissions, generateBlobSASQueryParameters } = require("@azure/storage-blob");
 const { randomUUID } = require('crypto');
 
-const connStr = process.env.AZURE_STORAGE_CONNECTION_STRING;
+const STORAGE_CONN_STRING_KEYS = [
+    'AZURE_STORAGE_CONNECTION_STRING',
+    'CUSTOMCONNSTR_AZURE_STORAGE_CONNECTION_STRING',
+    'AZURE_STORAGE_CONN_STRING',
+    'AZURE_STORAGE_CONNECTIONSTRING',
+    'AzureWebJobsStorage',
+];
 
-// Initialize blob service client (will be null if no connection string)
 let blobServiceClient = null;
-if (connStr) {
-    blobServiceClient = BlobServiceClient.fromConnectionString(connStr);
-}
+let activeConnectionString = '';
+const ensuredContainers = new Set();
 
 const containerName = "bookings";
+
+function resolveStorageConnectionString() {
+    for (const key of STORAGE_CONN_STRING_KEYS) {
+        const value = process.env[key];
+        if (typeof value === 'string' && value.trim()) {
+            return value.trim();
+        }
+    }
+    return '';
+}
+
+function getBlobServiceClient() {
+    const connStr = resolveStorageConnectionString();
+    if (!connStr) {
+        return null;
+    }
+
+    if (!blobServiceClient || connStr !== activeConnectionString) {
+        blobServiceClient = BlobServiceClient.fromConnectionString(connStr);
+        activeConnectionString = connStr;
+        ensuredContainers.clear();
+    }
+
+    return blobServiceClient;
+}
+
+async function getContainerClient() {
+    const client = getBlobServiceClient();
+    if (!client) {
+        throw new Error('Azure Storage connection string not configured');
+    }
+
+    const containerClient = client.getContainerClient(containerName);
+    if (!ensuredContainers.has(containerName)) {
+        await containerClient.createIfNotExists();
+        ensuredContainers.add(containerName);
+    }
+
+    return containerClient;
+}
 
 /**
  * Create a blob in Azure Storage
@@ -25,11 +69,7 @@ const containerName = "bookings";
  * @returns {Promise<{blobName: string, url: string}>} - Blob name and URL
  */
 async function createBlob(fileName, fileContent) {
-    if (!blobServiceClient) {
-        throw new Error('Azure Storage connection string not configured');
-    }
-
-    const containerClient = blobServiceClient.getContainerClient(containerName);
+    const containerClient = await getContainerClient();
   
     const content = fileContent;
 
@@ -80,14 +120,15 @@ function getBlobSasUri(containerClient, blobName, sharedKeyCredential, storedPol
  * @returns {string} - Full URL with SAS token for accessing the blob
  */
 function generateBlobSasUri(blobName) {
-    if (!blobServiceClient) {
+    const client = getBlobServiceClient();
+    if (!client) {
         throw new Error('Azure Storage connection string not configured');
     }
 
-    const containerClient = blobServiceClient.getContainerClient(containerName);
-    const sharedKeyCredential = blobServiceClient.credential;
+    const containerClient = client.getContainerClient(containerName);
+    const sharedKeyCredential = client.credential;
 
     return getBlobSasUri(containerClient, blobName, sharedKeyCredential, null);
 }
 
-module.exports = { createBlob, generateBlobSasUri };
+module.exports = { createBlob, generateBlobSasUri, resolveStorageConnectionString };

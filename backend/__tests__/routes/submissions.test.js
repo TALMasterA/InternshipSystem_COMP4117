@@ -247,6 +247,34 @@ describe('POST /api/submit-internship-form', () => {
     fs.unlinkSync(testFilePath);
   });
 
+  test('should accept submission upload when Azure connection string uses App Service env key', async () => {
+    delete process.env.AZURE_STORAGE_CONNECTION_STRING;
+    process.env.CUSTOMCONNSTR_AZURE_STORAGE_CONNECTION_STRING = 'UseDevelopmentStorage=true';
+
+    const formData = {
+      fullName: 'Alias Env Student',
+      studentId: 'SALIAS',
+      organizationName: 'Org',
+      positionTitle: 'Pos',
+    };
+
+    const testFilePath = path.join(__dirname, 'test-upload-alias.txt');
+    fs.writeFileSync(testFilePath, 'test file content');
+
+    const res = await request(app)
+      .post('/api/submit-internship-form')
+      .field('data', JSON.stringify(formData))
+      .attach('file', testFilePath);
+
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    expect(createBlob).toHaveBeenCalledTimes(1);
+
+    fs.unlinkSync(testFilePath);
+    delete process.env.CUSTOMCONNSTR_AZURE_STORAGE_CONNECTION_STRING;
+    process.env.AZURE_STORAGE_CONNECTION_STRING = 'UseDevelopmentStorage=true';
+  });
+
   test('should reject document upload when Azure storage is not configured', async () => {
     delete process.env.AZURE_STORAGE_CONNECTION_STRING;
 

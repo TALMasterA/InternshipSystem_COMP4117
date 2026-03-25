@@ -439,7 +439,7 @@ All endpoints run on `http://localhost:5002`. The frontend Vite dev server proxi
   - Shared `middleware/upload.js` for multer config
   - `server.js` is a clean ~100-line entry point
 - **Dev API Proxy**: Vite proxies `/api` to backend — no CORS issues in development
-- **File Storage**: New submission documents are persisted in Azure Blob Storage
+- **File Storage**: All uploaded documents (Phase 1 supporting files, Phase 2 agreements, and legacy contract endpoint uploads) are persisted in Azure Blob Storage
 - **Data Persistence**: Users/submissions/contracts persisted in MongoDB (`Phase1FormDB`)
 - **Automated Test Baseline (Latest Run)**:
   - Backend: 9/9 suites, 104/104 tests passed
