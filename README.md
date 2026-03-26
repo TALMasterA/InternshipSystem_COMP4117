@@ -169,19 +169,7 @@ npm run dev
 
 Open `http://localhost:5173` and log in with one of these test accounts:
 
-| Role | Email | Password |
-|------|-------|----------|
-| Admin | `admin@internship.com` | `Admin@1234` |
-| PO (Teacher) | `teacher@internship.com` | `Teacher@1234` |
-| Student | `student@internship.com` | `Student@1234` |
-
-> **Development-stage policy:** all accounts use role-based default passwords:  
-> - All **student** accounts → `Student@1234`  
-> - All **po** accounts → `Teacher@1234`  
-> - All **admin** accounts → `Admin@1234`  
->  
-> If you add a user directly in MongoDB, set a plaintext password first.  
-> The server automatically hashes plaintext passwords on startup/login.
+View the Excel chart in the WhatsApp group for each account email and password for testing.
 
 ---
 
