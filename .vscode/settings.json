@@ -1,0 +1,7 @@
+{
+  "claude.model": "claude-opus-4-6-20260314",
+  "claude.maxTokens": 8192,
+  "claude.temperature": 1.0,
+  "claude.topP": 0.9,
+  "claude.topK": 40
+}
