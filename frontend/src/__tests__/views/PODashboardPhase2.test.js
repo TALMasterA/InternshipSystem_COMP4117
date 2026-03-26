@@ -70,6 +70,7 @@ describe('PODashboardPhase2 Component', () => {
 
   beforeEach(async () => {
     vi.clearAllMocks();
+    authStore.role = 'po';
     router = createTestRouter();
     await router.push('/po-dashboard-phase2');
     await router.isReady();
@@ -236,6 +237,7 @@ describe('PODashboardPhase2 Component', () => {
   // ─── Delete Submission ────────────────────────────────────────────────────
 
   it('should call delete API when deleting a submission', async () => {
+    authStore.role = 'admin';
     globalThis.fetch = vi.fn()
       .mockResolvedValueOnce({ ok: true, json: async () => ['2025-2026'] })
       .mockResolvedValueOnce({ ok: true, json: async () => ({ data: [...mockContracts], total: 3, page: 1, pages: 1 }) })
@@ -254,6 +256,25 @@ describe('PODashboardPhase2 Component', () => {
     await wrapper.vm.deleteSubmission('1');
     expect(globalThis.fetch).toHaveBeenCalledWith(expect.stringContaining('/api/submission/1'), expect.objectContaining({ method: 'DELETE' }));
     expect(window.alert).toHaveBeenCalledWith('Submission deleted');
+  });
+
+  it('should block delete for non-admin users', async () => {
+    authStore.role = 'po';
+    globalThis.fetch = vi.fn()
+      .mockResolvedValueOnce({ ok: true, json: async () => ['2025-2026'] })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ data: [...mockContracts], total: 3, page: 1, pages: 1 }) });
+
+    window.alert = vi.fn();
+
+    const wrapper = mount(PODashboardPhase2, { global: { plugins: [router] } });
+
+    await vi.waitFor(() => {
+      expect(wrapper.vm.submissions.length).toBe(3);
+    });
+
+    await wrapper.vm.deleteSubmission('1');
+    expect(globalThis.fetch).toHaveBeenCalledTimes(2);
+    expect(window.alert).toHaveBeenCalledWith('Only admin can delete submissions.');
   });
 
   it('should not delete when user cancels confirmation', async () => {

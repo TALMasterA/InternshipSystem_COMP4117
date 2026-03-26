@@ -41,6 +41,7 @@ describe('PODashboard Component', () => {
 
   beforeEach(async () => {
     vi.clearAllMocks();
+    authStore.role = 'po';
     router = createTestRouter();
     await router.push('/po-dashboard');
     await router.isReady();
@@ -177,5 +178,52 @@ describe('PODashboard Component', () => {
       expect(wrapper.text()).toContain('PDF');
       expect(wrapper.text()).toContain('CSV');
     });
+  });
+
+  it('should delete submission for admin', async () => {
+    authStore.role = 'admin';
+    globalThis.fetch = vi.fn()
+      .mockResolvedValueOnce({ ok: true, json: async () => ['2025-2026'] })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          data: [{ id: '1', studentName: 'Alice', studentId: 'S001', organization: 'Org', position: 'Intern', status: 'Pending', academicYear: '2025-2026' }],
+          total: 1, page: 1, limit: 20, pages: 1,
+        }),
+      })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ success: true }) })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          data: [], total: 0, page: 1, limit: 20, pages: 1,
+        }),
+      });
+
+    window.confirm = vi.fn().mockReturnValue(true);
+    window.alert = vi.fn();
+
+    const wrapper = mount(PODashboard, { global: { plugins: [router] } });
+
+    await vi.waitFor(() => {
+      expect(wrapper.vm.submissions.length).toBe(1);
+    });
+
+    await wrapper.vm.deleteSubmission('1');
+    expect(globalThis.fetch).toHaveBeenCalledWith(expect.stringContaining('/api/submission/1'), expect.objectContaining({ method: 'DELETE' }));
+  });
+
+  it('should block delete for non-admin users', async () => {
+    authStore.role = 'po';
+    globalThis.fetch = vi.fn()
+      .mockResolvedValueOnce({ ok: true, json: async () => ['2025-2026'] })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ data: [], total: 0, page: 1, limit: 20, pages: 1 }) });
+
+    window.alert = vi.fn();
+
+    const wrapper = mount(PODashboard, { global: { plugins: [router] } });
+    await wrapper.vm.deleteSubmission('1');
+
+    expect(window.alert).toHaveBeenCalledWith('Only admin can delete submissions.');
+    expect(globalThis.fetch).toHaveBeenCalledTimes(2);
   });
 });

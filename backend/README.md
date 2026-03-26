@@ -95,6 +95,7 @@ backend/
 | PATCH | `/api/submission/:id` | — | Admin edits any field |
 | POST | `/api/submission/:id/approval` | — | PO approves or rejects |
 | POST | `/api/submission/:id/phase2-approval` | — | PO/Admin approves or rejects Phase 2 |
+| DELETE | `/api/submission/:id` | — | Admin deletes a submission (Phase 1 or Phase 2 record) |
 | GET | `/api/submission/:id/download/csv` | — | Individual CSV download |
 | GET | `/api/submission/:id/download/pdf` | — | Individual PDF download |
 | GET | `/api/submission/:id/download/supporting-file` | — | Download/open student uploaded Phase 1 document |

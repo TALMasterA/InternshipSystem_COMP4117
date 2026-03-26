@@ -66,7 +66,7 @@
                 <div style="flex: 1;">Organization / Position</div>
                 <div style="width: 120px;">Phase 2 Status</div>
                 <div style="width: 120px;">Submitted</div>
-                <div style="width: 100px;">Actions</div>
+                <div :style="{ width: isAdmin ? '170px' : '100px' }">Actions</div>
             </div>
 
             <div v-if="loading" style="padding: 32px; text-align: center; color: var(--color-foreground-secondary)">Loading…</div>
@@ -94,8 +94,14 @@
                 <div style="width: 120px; font-size: 12px; color: var(--color-foreground-secondary)">
                     {{ s.phase2SubmittedAt ? new Date(s.phase2SubmittedAt).toLocaleDateString() : '—' }}
                 </div>
-                <div class="actions-cell" style="width: 100px;">
+                                <div class="actions-cell" :style="{ width: isAdmin ? '170px' : '100px' }">
                     <button class="btn-review" @click="goToReviewDetails(s._id || s.id)">Review</button>
+                                        <button
+                                            v-if="isAdmin"
+                                            class="btn-review"
+                                            @click="deleteSubmission(s._id || s.id)"
+                                            style="margin-left: 6px; background-color: #dc3545"
+                                        >Delete</button>
                 </div>
             </div>
         </div>
@@ -199,6 +205,10 @@ export default {
         },
 
         async deleteSubmission(id) {
+            if (!this.isAdmin) {
+                alert('Only admin can delete submissions.');
+                return;
+            }
             if (!confirm('Are you sure you want to delete this submission?')) return;
             try {
                 const res = await fetch(createApiUrl(`/api/submission/${id}`), { method: 'DELETE' });

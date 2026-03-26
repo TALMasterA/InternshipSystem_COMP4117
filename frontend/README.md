@@ -97,6 +97,14 @@ authStore.logout()    // clears state and sessionStorage
 - These endpoints are Azure-backed for current submissions and are device-independent.
 - Legacy local-disk references are treated as unsupported and return an explicit API error.
 
+## Admin Deletion of Submissions
+
+- Admin users can delete records directly from both review queues:
+- `PODashboard.vue` (Phase 1 application submissions)
+- `PODashboardPhase2.vue` (Phase 2 contract submissions)
+- The UI action calls `DELETE /api/submission/:id` and refreshes the list after a successful deletion.
+- PO users can view/review records but cannot delete them from these dashboards.
+
 ## Tech Stack
 
 - Vue.js 3 + Vue Router 4

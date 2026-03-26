@@ -77,7 +77,7 @@
         <div style="width: 100px">Year</div>
         <div style="flex: 1">Organization / Position</div>
         <div style="width: 100px">Status</div>
-        <div style="width: 180px; text-align: right">Actions</div>
+        <div :style="{ width: isAdmin ? '250px' : '180px', textAlign: 'right' }">Actions</div>
       </div>
 
       <div v-if="submissions.length === 0" style="padding: 32px; text-align: center; color: var(--color-foreground-secondary)">
@@ -101,9 +101,15 @@
         <div style="width: 100px">
           <span class="status-badge" :class="'status-' + (s.status || '').toLowerCase()">{{ s.status }}</span>
         </div>
-        <div style="width: 180px; display: flex; gap: 6px; justify-content: flex-end">
+        <div :style="{ width: isAdmin ? '250px' : '180px', display: 'flex', gap: '6px', justifyContent: 'flex-end' }">
           <button class="btn-review" @click="goToReviewDetails(s._id || s.id)">Review</button>
           <button class="btn-dl-pdf" @click="downloadOnePDF(s._id || s.id, s.studentName)" title="Download PDF">📄</button>
+          <button
+            v-if="isAdmin"
+            class="btn-dl-pdf"
+            @click="deleteSubmission(s._id || s.id)"
+            title="Delete submission"
+          >🗑</button>
         </div>
       </div>
     </div>
@@ -258,6 +264,25 @@ export default {
         const safe = (name || id).replace(/[^a-z0-9]/gi, '_');
         await this._triggerDownload(`/api/submission/${id}/download/pdf`, `${safe}.pdf`);
       } catch (e) { alert('PDF download failed: ' + e.message); }
+    },
+
+    async deleteSubmission(id) {
+      if (!this.isAdmin) {
+        alert('Only admin can delete submissions.');
+        return;
+      }
+      if (!confirm('Delete this submission permanently?')) return;
+
+      try {
+        const res = await fetch(createApiUrl(`/api/submission/${id}`), { method: 'DELETE' });
+        if (!res.ok) {
+          const body = await res.json().catch(() => ({}));
+          throw new Error(body.error || 'Failed to delete submission');
+        }
+        await this.fetchSubmissions(this.currentPage);
+      } catch (e) {
+        alert('Delete failed: ' + e.message);
+      }
     },
   },
 };
