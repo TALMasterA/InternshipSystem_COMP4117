@@ -187,13 +187,13 @@ export default {
     },
     teacherStatusText() {
       const a = this.submission?.teacherApproval;
-      if (a === 'approved') return 'Allowed';
-      if (a === 'rejected') return 'Not Allowed';
+      if (a === 'approved') return 'Approved';
+      if (a === 'rejected') return 'Rejected';
       return 'Pending';
     },
     teacherStatusClass() {
       const a = this.submission?.teacherApproval;
-      if (a === 'approved') return 'status-allowed';
+      if (a === 'approved') return 'status-approved';
       if (a === 'rejected') return 'status-rejected';
       return 'status-pending';
     },
@@ -451,7 +451,7 @@ export default {
   border-radius: 16px;
   font-size: 12px;
 }
-.status-allowed {
+.status-approved {
   background-color: #e6f4ea;
   color: #137333;
   border: 1px solid #a7e1b8;

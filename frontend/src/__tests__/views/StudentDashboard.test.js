@@ -312,8 +312,8 @@ describe('StudentDashboard Component', () => {
     const wrapper = mount(StudentDashboard, { global: { plugins: [router] } });
 
     await vi.waitFor(() => {
-      // Should show 'Not Allowed' status (not 'Pending')
-      expect(wrapper.text()).toContain('Not Allowed');
+      // Should show 'Rejected' status (not 'Pending')
+      expect(wrapper.text()).toContain('Rejected');
       // Should show the feedback message
       expect(wrapper.text()).toContain('Please provide more details about your internship');
     });
@@ -337,8 +337,8 @@ describe('StudentDashboard Component', () => {
     const wrapper = mount(StudentDashboard, { global: { plugins: [router] } });
 
     await vi.waitFor(() => {
-      // Should show 'Allowed' status 
-      expect(wrapper.text()).toContain('Allowed');
+      // Should show 'Approved' status in PO Note section
+      expect(wrapper.find('.status-approved').exists()).toBe(true);
       // Should show the feedback message
       expect(wrapper.text()).toContain('Great work! Your application is approved.');
     });
