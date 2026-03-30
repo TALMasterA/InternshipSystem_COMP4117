@@ -20,6 +20,7 @@ const JSZip       = require('jszip');
 const { upload }  = require('../middleware/upload.js');
 const Submission  = require('../models/Submission.js');
 const { createBlob, generateBlobSasUri, resolveStorageConnectionString } = require('../utils/azure-blob.js');
+const { sendEmail } = require('../utils/email.js');
 
 const router = express.Router();
 
@@ -240,9 +241,29 @@ router.post('/submission/:id/approval', async (req, res) => {
       { teacherApproval: approval === 'pending' ? null : approval,
         teacherMessage: message || '', status: statusMap[approval] || 'Pending' },
       { new: true }
-    );
+    ).lean();
+
     if (!updated) return res.status(404).json({ error: 'Submission not found' });
-    res.json({ success: true, submission: { ...updated.toObject(), id: updated._id } });
+
+    // Send notification email to student if a message was added
+    if (updated.studentEmail && message) {
+      try {
+        const subject = `Feedback on your internship submission for ${updated.organization}`;
+        const text = `Dear ${updated.studentName || 'Student'},\n\n`
+          + `Your Programme Officer has left feedback on your internship submission for "${updated.organization}".\n\n`
+          + `Status: ${statusMap[approval] || 'Pending'}\n`
+          + `Message: ${message}\n\n`
+          + `You can view your submission details by logging into the portal.\n\n`
+          + `Regards,\nThe Internship System`;
+        
+        await sendEmail({ to: updated.studentEmail, subject, text });
+      } catch (emailErr) {
+        // Log the error but don't fail the request, as the approval was saved.
+        console.error(`[submissions] Failed to send approval email to ${updated.studentEmail}:`, emailErr.message);
+      }
+    }
+
+    res.json({ success: true, submission: { ...updated, id: updated._id } });
   } catch (err) {
     res.status(500).json({ error: 'Failed to save approval' });
   }
@@ -300,13 +321,30 @@ router.post('/submission/:id/phase2-approval', async (req, res) => {
         phase2Message: message || '',
       },
       { new: true }
-    );
+    ).lean();
 
     if (!updated) {
       return res.status(404).json({ error: 'Submission not found' });
     }
 
-    res.json({ success: true, submission: { ...updated.toObject(), id: updated._id } });
+    // Send notification email to student
+    if (updated.studentEmail && message) {
+      try {
+        const subject = `Feedback on your Phase 2 submission for ${updated.organization}`;
+        const text = `Dear ${updated.studentName || 'Student'},\n\n`
+          + `Your Programme Officer has left feedback on your Phase 2 submission for "${updated.organization}".\n\n`
+          + `Status: ${statusMap[approval]}\n`
+          + `Message: ${message}\n\n`
+          + `You can view your submission details by logging into the portal.\n\n`
+          + `Regards,\nThe Internship System`;
+        
+        await sendEmail({ to: updated.studentEmail, subject, text });
+      } catch (emailErr) {
+        console.error(`[phase2] Failed to send approval email to ${updated.studentEmail}:`, emailErr.message);
+      }
+    }
+
+    res.json({ success: true, submission: { ...updated, id: updated._id } });
   } catch (err) {
     console.error('[phase2] Approval error:', err.message);
     res.status(500).json({ error: 'Failed to save phase 2 approval' });
