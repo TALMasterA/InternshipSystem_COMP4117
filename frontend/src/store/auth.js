@@ -25,7 +25,7 @@ function loadSession() {
   } catch (_) {
     // Ignore parse errors
   }
-  return { role: null, email: null, name: null };
+  return { role: null, email: null, name: null, userId: null };
 }
 
 function saveSession(data) {
@@ -45,6 +45,8 @@ export const authStore = reactive({
   email: _state.email || null,
   /** Logged-in user's display name */
   name:  _state.name  || null,
+  /** Logged-in user's unique 8-digit account ID */
+  userId: _state.userId || null,
 
   /** True when a user is authenticated */
   get isLoggedIn() {
@@ -66,12 +68,14 @@ export const authStore = reactive({
    * @param {string} role  - The role returned by the server
    * @param {string} email - The user's email address
    * @param {string} name  - The user's display name
+   * @param {string} userId - The user's unique 8-digit account ID
    */
-  login(role, email, name) {
+  login(role, email, name, userId) {
     this.role  = role;
     this.email = email  || null;
     this.name  = name   || null;
-    saveSession({ role, email: this.email, name: this.name });
+    this.userId = userId || null;
+    saveSession({ role, email: this.email, name: this.name, userId: this.userId });
   },
 
   /**
@@ -81,6 +85,7 @@ export const authStore = reactive({
     this.role  = null;
     this.email = null;
     this.name  = null;
+    this.userId = null;
     sessionStorage.removeItem(SESSION_KEY);
   },
 });

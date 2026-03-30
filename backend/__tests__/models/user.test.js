@@ -25,8 +25,18 @@ describe('User Model', () => {
     expect(user.role).toBe('student');
     expect(user.name).toBe('Test User');
     expect(user._id).toBeDefined();
+    expect(user.userId).toMatch(/^\d{8}$/);
     expect(user.createdAt).toBeDefined();
     expect(user.updatedAt).toBeDefined();
+  });
+
+  test('should auto-generate unique userId per user', async () => {
+    const first = await User.create({ ...validUser, email: 'id1@test.com' });
+    const second = await User.create({ ...validUser, email: 'id2@test.com' });
+
+    expect(first.userId).toMatch(/^\d{8}$/);
+    expect(second.userId).toMatch(/^\d{8}$/);
+    expect(first.userId).not.toBe(second.userId);
   });
 
   test('should lowercase and trim email', async () => {

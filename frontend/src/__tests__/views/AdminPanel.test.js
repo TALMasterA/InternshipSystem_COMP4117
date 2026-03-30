@@ -354,6 +354,87 @@ describe('AdminPanel Component', () => {
     expect(wrapper.vm.bulkEmailResult).toContain('Sent 2/2');
   });
 
+  // ─── User Management Create User ID ──────────────────────────────────────
+
+  it('should render User ID field in create user form', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => mockStats,
+    });
+
+    const wrapper = mount(AdminPanel, { global: { plugins: [router] } });
+
+    wrapper.vm.showCreateUser = true;
+    await wrapper.vm.$nextTick();
+
+    expect(wrapper.text()).toContain('User ID (8 digits)');
+  });
+
+  it('should include provided userId when creating a user', async () => {
+    globalThis.fetch = vi.fn()
+      .mockResolvedValueOnce({ ok: true, json: async () => mockStats })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          success: true,
+          user: {
+            id: 'u-1',
+            email: 'newid@test.com',
+            role: 'admin',
+            name: 'New Admin',
+            userId: '12345678',
+          },
+        }),
+      })
+      .mockResolvedValueOnce({ ok: true, json: async () => [] })
+      .mockResolvedValueOnce({ ok: true, json: async () => mockStats });
+
+    const wrapper = mount(AdminPanel, { global: { plugins: [router] } });
+
+    await vi.waitFor(() => {
+      expect(wrapper.text()).toContain('Admin Panel');
+    });
+
+    wrapper.vm.newUser = {
+      email: 'newid@test.com',
+      password: 'pass123',
+      name: 'New Admin',
+      role: 'admin',
+      userId: '12345678',
+    };
+    await wrapper.vm.createUser();
+
+    const [, createOpts] = globalThis.fetch.mock.calls[1];
+    const body = JSON.parse(createOpts.body);
+    expect(body.userId).toBe('12345678');
+    expect(wrapper.vm.createUserSuccess).toContain('12345678');
+  });
+
+  it('should reject invalid userId before API call', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => mockStats,
+    });
+
+    const wrapper = mount(AdminPanel, { global: { plugins: [router] } });
+
+    await vi.waitFor(() => {
+      expect(wrapper.text()).toContain('Admin Panel');
+    });
+
+    wrapper.vm.newUser = {
+      email: 'badid@test.com',
+      password: 'pass123',
+      name: 'Bad ID',
+      role: 'student',
+      userId: '12',
+    };
+    await wrapper.vm.createUser();
+
+    expect(wrapper.vm.createUserError).toContain('8 digits');
+    expect(globalThis.fetch).toHaveBeenCalledTimes(1);
+  });
+
   // ─── Navigation Links ────────────────────────────────────────────────────
 
   it('should show PO Dashboard link', async () => {

@@ -18,6 +18,7 @@ vi.mock('@/store/auth.js', () => ({
     role: null,
     email: null,
     name: null,
+    userId: null,
     isLoggedIn: false,
     isPO: false,
     isStudent: false,
@@ -99,13 +100,13 @@ describe('Login Component', () => {
   });
 
   it('should call authStore.login on success', async () => {
-    mockLogin.mockResolvedValue({ success: true, role: 'student', email: 's@t.com', name: 'S' });
+    mockLogin.mockResolvedValue({ success: true, role: 'student', email: 's@t.com', name: 'S', userId: '12345678' });
 
     await wrapper.find('input[type="email"]').setValue('s@t.com');
     await wrapper.find('input[type="password"]').setValue('p');
     await wrapper.find('.login-btn').trigger('click');
 
-    expect(authStore.login).toHaveBeenCalledWith('student', 's@t.com', 'S');
+    expect(authStore.login).toHaveBeenCalledWith('student', 's@t.com', 'S', '12345678');
   });
 
   it('should show error message on login failure', async () => {

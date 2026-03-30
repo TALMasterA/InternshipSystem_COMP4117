@@ -251,6 +251,7 @@ Repository skills are stored under `.github/skills/` and are intended to speed u
 
 ### Student Dashboard
 - Loads the logged-in student's real submission from the database (matched by email)
+- Shows the logged-in account's persistent 8-digit user ID in the dashboard header
 - Displays current Status badge: **Pending / Approved / Rejected**
 - Shows a red rejection-reason alert box when status is Rejected
 - Shows a submission summary table (organization, dates, supervisor, etc.)
@@ -266,6 +267,8 @@ Repository skills are stored under `.github/skills/` and are intended to speed u
 
 ### Admin Panel  (`/admin` — requires `admin` role)
 - **Stats cards**: total, pending, approved, rejected submissions and user count
+- **User Management**: each account shows a unique 8-digit `userId` (all roles)
+- **Create User**: admin can optionally enter an 8-digit `userId`; if omitted, backend auto-generates one
 - **Edit Submission**: load any record by ID, edit all fields including Status, PO Note/rejection reason, save via `PATCH /api/submission/:id`
 - **Email Student**: one-click email to a student after reviewing their record
 - **Excel Import**: upload a `.xlsx` file to bulk-create submission records

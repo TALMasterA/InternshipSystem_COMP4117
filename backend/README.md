@@ -79,15 +79,15 @@ backend/
 ### Authentication
 | Method | Path | Description |
 |--------|------|-------------|
-| POST | `/api/login` | Authenticate user, returns `{ role, name, email }` |
+| POST | `/api/login` | Authenticate user, returns `{ role, name, email, userId }` |
 | GET | `/api/users` | List all users (admin) |
-| POST | `/api/users` | Create user (admin) |
+| POST | `/api/users` | Create user (admin). Accepts optional `userId` (8 digits); auto-generated if omitted |
 | DELETE | `/api/users/:id` | Delete user (admin) |
 
 ### Submissions
 | Method | Path | Query Params | Description |
 |--------|------|--------------|-------------|
-| GET | `/api/submissions` | `page`, `limit`, `status`, `year`, `isCurrent` | Paginated list — returns `{ data, total, page, limit, pages }` |
+| GET | `/api/submissions` | `page`, `limit`, `status`, `year`, `isCurrent` | Paginated list — returns `{ data, total, page, limit, pages }` (each item includes student profile fields such as `studentId`, `studentEmail`, and `programme`) |
 | GET | `/api/submissions/years` | — | List of distinct academic years |
 | GET | `/api/submission/:id` | — | Single submission detail |
 | POST | `/api/submit-internship-form` | — | Student submits Phase 1 form |
@@ -151,6 +151,10 @@ New fields added in Phase 2:
 ## Default Test Accounts
 
 Stored in `Phase1FormDB.users` (Azure Cosmos DB). Password hashing is performed with bcrypt on first login if plaintext passwords are detected.
+
+Each user record also has a unique 8-digit `userId` (for all roles: `student`, `po`, `admin`). Existing users are auto-backfilled on backend startup if `userId` is missing or invalid.
+
+If you need to backfill immediately without restarting the server, run: `node backfill-userids.js`
 
 | Email | Password | Role |
 |-------|----------|------|

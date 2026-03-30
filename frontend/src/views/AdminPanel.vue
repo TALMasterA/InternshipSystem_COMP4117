@@ -176,6 +176,10 @@
         <div style="font-weight: 600; margin-bottom: 12px">Create New User</div>
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px">
           <div class="form-row">
+            <label class="form-label">User ID (8 digits)</label>
+            <input class="input-field" v-model="newUser.userId" placeholder="Optional: 12345678" maxlength="8" />
+          </div>
+          <div class="form-row">
             <label class="form-label">Email *</label>
             <input class="input-field" v-model="newUser.email" placeholder="user@example.com" />
           </div>
@@ -211,6 +215,7 @@
         <table class="users-table">
           <thead>
             <tr>
+              <th>User ID</th>
               <th>Email</th>
               <th>Name</th>
               <th>Role</th>
@@ -220,6 +225,7 @@
           </thead>
           <tbody>
             <tr v-for="user in users" :key="user._id || user.id">
+              <td>{{ user.userId || '-' }}</td>
               <td>
                 <input v-if="editingUserId === (user._id || user.id)" 
                        class="input-field" v-model="editUserData.email" style="width: 180px" />
@@ -331,7 +337,7 @@ export default {
       users:             [],
       usersLoading:      false,
       showCreateUser:    false,
-      newUser:           { email: '', password: '', name: '', role: '' },
+      newUser:           { email: '', password: '', name: '', role: '', userId: '' },
       creatingUser:      false,
       createUserError:   '',
       createUserSuccess: '',
@@ -524,19 +530,34 @@ export default {
         this.createUserError = 'Email, password, and role are required.';
         return;
       }
+
+      const normalizedUserId = (this.newUser.userId || '').trim();
+      if (normalizedUserId && !/^\d{8}$/.test(normalizedUserId)) {
+        this.createUserError = 'User ID must be exactly 8 digits.';
+        return;
+      }
+
       this.creatingUser      = true;
       this.createUserError   = '';
       this.createUserSuccess = '';
       try {
+        const payload = {
+          email: this.newUser.email,
+          password: this.newUser.password,
+          name: this.newUser.name,
+          role: this.newUser.role,
+        };
+        if (normalizedUserId) payload.userId = normalizedUserId;
+
         const res = await fetch(createApiUrl('/api/users'), {
           method:  'POST',
           headers: { 'Content-Type': 'application/json' },
-          body:    JSON.stringify(this.newUser),
+          body:    JSON.stringify(payload),
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Failed to create user');
-        this.createUserSuccess = `✅ User "${this.newUser.email}" created successfully!`;
-        this.newUser = { email: '', password: '', name: '', role: '' };
+        this.createUserSuccess = `✅ User "${this.newUser.email}" created successfully! User ID: ${data?.user?.userId || '-'}`;
+        this.newUser = { email: '', password: '', name: '', role: '', userId: '' };
         await this.loadUsers();
         await this.loadStats();
       } catch (e) {

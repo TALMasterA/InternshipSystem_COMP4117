@@ -8,8 +8,7 @@
         </div>
       </div>
       <div style="color: var(--color-foreground-secondary); font-size: 13px; display: flex; align-items: center; gap: 8px">
-        <span v-if="submission">{{ submission.studentName }} ({{ submission.studentId }})</span>
-        <span v-else>{{ authStore.name || authStore.email }}</span>
+        <span>{{ userHeaderText }}</span>
         <span
           style="cursor: pointer; margin-left: 20px; color: var(--color-primary)"
           @click="logout"
@@ -158,6 +157,7 @@
 <script>
 import { createApiUrl } from "@/config/api.js";
 import { authStore } from "@/store/auth.js";
+import { formatProgramme } from "@/utils/programme.js";
 
 export default {
   name: "StudentDashboard",
@@ -170,6 +170,11 @@ export default {
     };
   },
   computed: {
+    userHeaderText() {
+      const displayName = this.submission?.studentName || authStore.name || authStore.email || 'User';
+      const displayId = authStore.userId || this.submission?.studentId;
+      return displayId ? `${displayName} (${displayId})` : displayName;
+    },
     normalizedStatus() {
       return this.submission?.status || 'Pending';
     },
@@ -236,8 +241,8 @@ export default {
       if (!this.submission) return [];
       const s = this.submission;
       return [
-        { label: 'Student ID',       value: s.studentId },
-        { label: 'Programme',        value: s.programme },
+        { label: 'Student ID',       value: authStore.userId || s.studentId },
+        { label: 'Programme',        value: formatProgramme(s.programme) },
         { label: 'Organization',     value: s.organization },
         { label: 'Position',         value: s.position },
         { label: 'Duration',         value: s.duration },

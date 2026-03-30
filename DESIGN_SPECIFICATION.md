@@ -98,6 +98,9 @@ The app redirects automatically to the login page.
 | Programme Officer | `teacher@internship.com` (or any po account) | `Teacher@1234` | `/po-dashboard` |
 | Admin | `admin@internship.com` (or any admin account) | `Admin@1234` | `/admin` |
 
+All user accounts are assigned a unique 8-digit `userId` in `Phase1FormDB.users` (applies to student, PO, and admin roles).
+When creating users from the Admin panel, admins can provide an 8-digit `userId`; if left blank, the backend assigns one automatically.
+
 Database requirement: all runtime data must be stored in `Phase1FormDB`.
 
 ---
@@ -123,7 +126,7 @@ All endpoints run on `http://localhost:5002`. The frontend Vite dev server proxi
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| `POST` | `/api/login` | Authenticate user, returns `{ role }` |
+| `POST` | `/api/login` | Authenticate user, returns `{ role, name, email, userId }` |
 | `POST` | `/api/submit-internship-form` | Submit new internship application (multipart) |
 | `POST` | `/api/submission-phase2` | Upload Phase 2 signed agreement |
 | `GET`  | `/api/submissions` | List all submissions (PO queue) |

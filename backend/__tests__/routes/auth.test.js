@@ -44,6 +44,7 @@ describe('POST /api/login', () => {
     expect(res.body.role).toBe('student');
     expect(res.body.name).toBe('Test Student');
     expect(res.body.email).toBe('student@test.com');
+    expect(res.body.userId).toMatch(/^\d{8}$/);
   });
 
   test('should return 400 if email is missing', async () => {
@@ -131,6 +132,7 @@ describe('GET /api/users', () => {
     expect(res.body[0].id).toBeDefined();
     expect(res.body[0].email).toBeDefined();
     expect(res.body[0].role).toBeDefined();
+    expect(res.body[0].userId).toMatch(/^\d{8}$/);
   });
 
   test('should return users sorted by _id', async () => {
@@ -154,6 +156,55 @@ describe('POST /api/users', () => {
     expect(res.body.user.role).toBe('student');
     expect(res.body.user.name).toBe('New User');
     expect(res.body.user.id).toBeDefined();
+    expect(res.body.user.userId).toMatch(/^\d{8}$/);
+  });
+
+  test('should create a new user with provided 8-digit userId', async () => {
+    const res = await request(app)
+      .post('/api/users')
+      .send({ email: 'manualid@test.com', password: 'pass123', role: 'admin', name: 'Manual ID', userId: '12345678' });
+
+    expect(res.status).toBe(201);
+    expect(res.body.success).toBe(true);
+    expect(res.body.user.userId).toBe('12345678');
+  });
+
+  test('should return 400 for invalid provided userId format', async () => {
+    const res = await request(app)
+      .post('/api/users')
+      .send({ email: 'badid@test.com', password: 'pass123', role: 'student', userId: 'A123' });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error).toMatch(/userId/i);
+  });
+
+  test('should return 409 for duplicate provided userId', async () => {
+    await request(app)
+      .post('/api/users')
+      .send({ email: 'existingid@test.com', password: 'pass123', role: 'student', userId: '23456789' });
+
+    const res = await request(app)
+      .post('/api/users')
+      .send({ email: 'dup-userid@test.com', password: 'pass123', role: 'po', userId: '23456789' });
+
+    expect(res.status).toBe(409);
+    expect(res.body.error).toMatch(/userId/i);
+  });
+
+  test('should assign unique 8-digit IDs to created users', async () => {
+    const first = await request(app)
+      .post('/api/users')
+      .send({ email: 'unique1@test.com', password: 'pass123', role: 'student', name: 'Unique One' });
+
+    const second = await request(app)
+      .post('/api/users')
+      .send({ email: 'unique2@test.com', password: 'pass123', role: 'po', name: 'Unique Two' });
+
+    expect(first.status).toBe(201);
+    expect(second.status).toBe(201);
+    expect(first.body.user.userId).toMatch(/^\d{8}$/);
+    expect(second.body.user.userId).toMatch(/^\d{8}$/);
+    expect(first.body.user.userId).not.toBe(second.body.user.userId);
   });
 
   test('should hash the password', async () => {

@@ -11,6 +11,7 @@ vi.mock('@/store/auth.js', () => ({
   authStore: {
     email: 'student@test.com',
     name: 'Test Student',
+    userId: '87654321',
     role: 'student',
     isLoggedIn: true,
     isPO: false,
@@ -100,7 +101,7 @@ describe('StudentDashboard Component', () => {
     await vi.waitFor(() => {
       expect(wrapper.text()).toContain('My Internship Submission');
       expect(wrapper.text()).toContain('Tech Corp');
-      expect(wrapper.text()).toContain('S12345');
+      expect(wrapper.text()).toContain('87654321');
     });
   });
 
@@ -141,6 +142,27 @@ describe('StudentDashboard Component', () => {
 
     await vi.waitFor(() => {
       expect(wrapper.text()).toContain('approved');
+    });
+  });
+
+  it('should display readable programme name for stored programme code', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        data: [{
+          id: '1', studentName: 'Test', studentId: 'S1',
+          organization: 'Org', position: 'Pos',
+          status: 'Pending', academicYear: '2025-2026',
+          programme: 'bsc-computing',
+        }],
+        total: 1,
+      }),
+    });
+
+    const wrapper = mount(StudentDashboard, { global: { plugins: [router] } });
+
+    await vi.waitFor(() => {
+      expect(wrapper.text()).toContain('HSWB Health and Social Wellness');
     });
   });
 
@@ -268,6 +290,19 @@ describe('StudentDashboard Component', () => {
     const wrapper = mount(StudentDashboard, { global: { plugins: [router] } });
 
     expect(wrapper.text()).toContain('My Internship Submission');
+  });
+
+  it('should show persisted user ID in header', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ data: [], total: 0 }),
+    });
+
+    const wrapper = mount(StudentDashboard, { global: { plugins: [router] } });
+
+    await vi.waitFor(() => {
+      expect(wrapper.text()).toContain('87654321');
+    });
   });
 
   it('should show logout link', async () => {

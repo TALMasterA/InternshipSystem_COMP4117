@@ -154,6 +154,7 @@ describe('GET /api/submissions', () => {
     expect(item.id).toBeDefined();
     expect(item.student).toBeDefined();
     expect(item.studentId).toBeDefined();
+    expect(item.programme).toBeDefined();
     expect(item.organization).toBeDefined();
     expect(item.position).toBeDefined();
     expect(item.status).toBeDefined();

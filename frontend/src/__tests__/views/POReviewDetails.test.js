@@ -23,7 +23,7 @@ const mockSubmission = {
   id: 'abc123',
   studentName: 'Alice Wang',
   studentId: 'S12345',
-  programme: 'Computer Science',
+  programme: 'bsc-computing',
   organization: 'Tech Corp',
   website: 'techcorp.com',
   position: 'Software Intern',
@@ -75,7 +75,7 @@ describe('POReviewDetails Component', () => {
     await vi.waitFor(() => {
       expect(wrapper.text()).toContain('Alice Wang');
       expect(wrapper.text()).toContain('S12345');
-      expect(wrapper.text()).toContain('Computer Science');
+      expect(wrapper.text()).toContain('HSWB Health and Social Wellness');
     });
   });
 

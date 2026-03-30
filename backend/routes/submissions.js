@@ -161,6 +161,7 @@ router.get('/submissions', async (req, res) => {
         student: s.studentName, 
         studentId: s.studentId,
         studentEmail: s.studentEmail, 
+        programme: s.programme,
         organization: s.organization,
         position: s.position, 
         status: s.status,

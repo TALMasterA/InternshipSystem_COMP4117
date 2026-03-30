@@ -91,6 +91,8 @@ The backend automatically detects these prefixed variants.
 > Get the connection string from the Azure Cosmos DB resource → **Connection String**.
 > The database segment in `MONGODB_URI` must be `Phase1FormDB`.
 
+On startup, the backend validates user records and auto-assigns a unique 8-digit `userId` to any account missing one (or with invalid legacy values).
+
 ### 4. Cosmos DB connection (production)
 
 The backend uses Mongoose with the following options for Cosmos DB compatibility:

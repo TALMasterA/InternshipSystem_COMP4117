@@ -40,7 +40,7 @@
           </div>
           <div class="info-field">
             <div class="info-label">Programme</div>
-            <div class="info-value">{{ submission.programme || '—' }}</div>
+            <div class="info-value">{{ displayProgramme(submission.programme) || '—' }}</div>
           </div>
         </div>
       </div>
@@ -180,6 +180,7 @@
 
 <script>
 import { createApiUrl } from "@/config/api.js";
+import { formatProgramme } from "@/utils/programme.js";
 
 export default {
   name: "POReviewDetails",
@@ -225,6 +226,9 @@ export default {
     goBack() {
       this.$router.push("/po-dashboard");
     },
+    displayProgramme(programme) {
+      return formatProgramme(programme);
+    },
     async saveDecision() {
       if (this.poDecision === "rejected" && !this.poMessage.trim()) {
         this.saveError = "Please provide feedback before rejecting.";
@@ -262,7 +266,7 @@ export default {
       const rows = [
         ["Student Name",    s.studentName   || ""],
         ["Student ID",      s.studentId     || ""],
-        ["Programme",       s.programme     || ""],
+        ["Programme",       this.displayProgramme(s.programme) || ""],
         ["Organization",    s.organization  || ""],
         ["Website",         s.website       || ""],
         ["Position",        s.position      || ""],
@@ -297,7 +301,7 @@ export default {
         </head><body>
         <h1>Internship Application Review</h1>
         <h2>Student Details</h2>
-        <div class="row"><div class="field"><div class="label">Name</div><div class="value">${esc(s.studentName)}</div></div><div class="field"><div class="label">Student ID</div><div class="value">${esc(s.studentId)}</div></div><div class="field"><div class="label">Programme</div><div class="value">${esc(s.programme)}</div></div></div>
+        <div class="row"><div class="field"><div class="label">Name</div><div class="value">${esc(s.studentName)}</div></div><div class="field"><div class="label">Student ID</div><div class="value">${esc(s.studentId)}</div></div><div class="field"><div class="label">Programme</div><div class="value">${esc(this.displayProgramme(s.programme))}</div></div></div>
         <h2>Internship Details</h2>
         <div class="row"><div class="field"><div class="label">Organization</div><div class="value">${esc(s.organization)}</div></div><div class="field"><div class="label">Position</div><div class="value">${esc(s.position)}</div></div></div>
         <div class="row"><div class="field"><div class="label">Duration</div><div class="value">${esc(s.duration)}</div></div><div class="field"><div class="label">Hours/Week</div><div class="value">${esc(s.hoursPerWeek)}</div></div><div class="field"><div class="label">Website</div><div class="value">${esc(s.website)}</div></div></div>

@@ -89,7 +89,7 @@ export default {
       try {
         const data = await login(this.email, this.password);
 
-        authStore.login(data.role, data.email, data.name);
+        authStore.login(data.role, data.email, data.name, data.userId);
 
         if (authStore.role === 'admin') {
           this.$router.push('/admin');

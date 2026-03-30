@@ -13,13 +13,14 @@ describe('Auth Service', () => {
   it('should return user data on successful login', async () => {
     globalThis.fetch = vi.fn().mockResolvedValue({
       ok: true,
-      json: async () => ({ success: true, role: 'student', email: 'test@test.com', name: 'Test' }),
+      json: async () => ({ success: true, role: 'student', email: 'test@test.com', name: 'Test', userId: '12345678' }),
     });
 
     const result = await login('test@test.com', 'password');
     expect(result.success).toBe(true);
     expect(result.role).toBe('student');
     expect(result.email).toBe('test@test.com');
+    expect(result.userId).toBe('12345678');
   });
 
   it('should call fetch with correct params', async () => {
