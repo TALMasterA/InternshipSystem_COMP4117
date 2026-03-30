@@ -105,6 +105,44 @@ describe('StudentDashboard Component', () => {
     });
   });
 
+  it('should display all submission summary fields', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        data: [{
+          id: '1',
+          studentName: 'Test Student',
+          studentId: 'S12345',
+          organization: 'Tech Corp',
+          position: 'Software Intern',
+          status: 'Pending',
+          academicYear: '2025-2026',
+          programme: 'bsc-computing',
+          duration: '6 months',
+          hoursPerWeek: '35',
+          supervisorName: 'Dr. Supervisor',
+          supervisorEmail: 'supervisor@corp.com',
+          startDate: '2025-06-01',
+          endDate: '2025-12-01',
+          submittedAt: '2025-01-15T00:00:00Z',
+        }],
+        total: 1,
+      }),
+    });
+
+    const wrapper = mount(StudentDashboard, { global: { plugins: [router] } });
+
+    await vi.waitFor(() => {
+      // Verify summary section displays all fields
+      expect(wrapper.text()).toContain('6 months');
+      expect(wrapper.text()).toContain('35');
+      expect(wrapper.text()).toContain('Dr. Supervisor');
+      expect(wrapper.text()).toContain('supervisor@corp.com');
+      expect(wrapper.text()).toContain('2025-06-01');
+      expect(wrapper.text()).toContain('2025-12-01');
+    });
+  });
+
   it('should show pending status message', async () => {
     globalThis.fetch = vi.fn().mockResolvedValue({
       ok: true,
@@ -253,6 +291,56 @@ describe('StudentDashboard Component', () => {
 
     await vi.waitFor(() => {
       expect(wrapper.text()).toContain('No message from the Programme Office');
+    });
+  });
+
+  it('should show correct PO status when application is rejected', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        data: [{
+          id: '1', studentName: 'Test', studentId: 'S1',
+          organization: 'Org', position: 'Pos',
+          status: 'Rejected', academicYear: '2025-2026',
+          teacherApproval: 'rejected',
+          teacherMessage: 'Please provide more details about your internship',
+        }],
+        total: 1,
+      }),
+    });
+
+    const wrapper = mount(StudentDashboard, { global: { plugins: [router] } });
+
+    await vi.waitFor(() => {
+      // Should show 'Not Allowed' status (not 'Pending')
+      expect(wrapper.text()).toContain('Not Allowed');
+      // Should show the feedback message
+      expect(wrapper.text()).toContain('Please provide more details about your internship');
+    });
+  });
+
+  it('should show correct PO status when application is approved', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        data: [{
+          id: '1', studentName: 'Test', studentId: 'S1',
+          organization: 'Org', position: 'Pos',
+          status: 'Approved', academicYear: '2025-2026',
+          teacherApproval: 'approved',
+          teacherMessage: 'Great work! Your application is approved.',
+        }],
+        total: 1,
+      }),
+    });
+
+    const wrapper = mount(StudentDashboard, { global: { plugins: [router] } });
+
+    await vi.waitFor(() => {
+      // Should show 'Allowed' status 
+      expect(wrapper.text()).toContain('Allowed');
+      // Should show the feedback message
+      expect(wrapper.text()).toContain('Great work! Your application is approved.');
     });
   });
 

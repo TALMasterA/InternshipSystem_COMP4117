@@ -159,6 +159,52 @@ describe('GET /api/submissions', () => {
     expect(item.position).toBeDefined();
     expect(item.status).toBeDefined();
     expect(item.academicYear).toBeDefined();
+    // Fields needed for StudentDashboard summary
+    expect(item).toHaveProperty('duration');
+    expect(item).toHaveProperty('hoursPerWeek');
+    expect(item).toHaveProperty('supervisorName');
+    expect(item).toHaveProperty('supervisorEmail');
+    expect(item).toHaveProperty('startDate');
+    expect(item).toHaveProperty('endDate');
+  });
+
+  test('should include teacherApproval and teacherMessage in list response', async () => {
+    // Create a submission with PO decision data
+    await createSampleSubmission({
+      studentEmail: 'reviewed@test.com',
+      status: 'Rejected',
+      teacherApproval: 'rejected',
+      teacherMessage: 'Please resubmit with more details',
+    });
+
+    const res = await request(app).get('/api/submissions?email=reviewed@test.com');
+    expect(res.status).toBe(200);
+    expect(res.body.total).toBe(1);
+    const item = res.body.data[0];
+    expect(item.teacherApproval).toBe('rejected');
+    expect(item.teacherMessage).toBe('Please resubmit with more details');
+  });
+
+  test('should include student dashboard summary fields with correct values', async () => {
+    await createSampleSubmission({
+      studentEmail: 'summary@test.com',
+      duration: '6 months',
+      hoursPerWeek: '35',
+      supervisorName: 'Dr. Summary',
+      supervisorEmail: 'summary@supervisor.com',
+      startDate: '2025-06-01',
+      endDate: '2025-12-01',
+    });
+
+    const res = await request(app).get('/api/submissions?email=summary@test.com');
+    expect(res.status).toBe(200);
+    const item = res.body.data[0];
+    expect(item.duration).toBe('6 months');
+    expect(item.hoursPerWeek).toBe('35');
+    expect(item.supervisorName).toBe('Dr. Summary');
+    expect(item.supervisorEmail).toBe('summary@supervisor.com');
+    expect(item.startDate).toBe('2025-06-01');
+    expect(item.endDate).toBe('2025-12-01');
   });
 });
 
