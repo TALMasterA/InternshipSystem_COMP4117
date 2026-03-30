@@ -14,6 +14,7 @@
 const express = require("express");
 const bcrypt  = require("bcrypt");
 const User    = require("../models/User.js");
+const { sendEnrollmentEmail } = require("../utils/email.js");
 
 const SALT_ROUNDS = 10;
 const USER_ID_REGEX = /^\d{8}$/;
@@ -173,7 +174,19 @@ router.post("/users", async (req, res) => {
     if (normalizedUserId) userPayload.userId = normalizedUserId;
 
     const user = await User.create(userPayload);
-    res.status(201).json({ success: true, user: { id: user._id, email: user.email, role: user.role, name: user.name, userId: user.userId } });
+
+    // Send enrollment notification email (non-blocking - don't fail user creation if email fails)
+    const emailResult = await sendEnrollmentEmail({
+      to: user.email,
+      name: user.name,
+      userId: user.userId,
+    });
+
+    res.status(201).json({ 
+      success: true, 
+      user: { id: user._id, email: user.email, role: user.role, name: user.name, userId: user.userId },
+      emailSent: emailResult.success,
+    });
   } catch (err) {
     if (err?.code === 11000 && err?.keyPattern?.userId) {
       return res.status(409).json({ error: "A user with that userId already exists" });

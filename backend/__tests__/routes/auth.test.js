@@ -273,3 +273,55 @@ describe('DELETE /api/users/:id', () => {
     expect(res.status).toBe(404);
   });
 });
+
+describe('POST /api/users - Enrollment Email', () => {
+  const originalEnv = process.env;
+
+  beforeEach(() => {
+    process.env = { ...originalEnv };
+  });
+
+  afterEach(() => {
+    process.env = originalEnv;
+  });
+
+  test('should return emailSent: false when SMTP is not configured', async () => {
+    delete process.env.SMTP_HOST;
+    delete process.env.SMTP_USER;
+    delete process.env.SMTP_PASS;
+
+    const res = await request(app)
+      .post('/api/users')
+      .send({ email: 'nosmtp@test.com', password: 'pass123', role: 'student', name: 'No SMTP User' });
+
+    expect(res.status).toBe(201);
+    expect(res.body.success).toBe(true);
+    expect(res.body.emailSent).toBe(false);
+    expect(res.body.user.email).toBe('nosmtp@test.com');
+  });
+
+  test('should still create user even if SMTP is not configured', async () => {
+    delete process.env.SMTP_HOST;
+
+    const res = await request(app)
+      .post('/api/users')
+      .send({ email: 'created@test.com', password: 'pass123', role: 'student', name: 'Created User' });
+
+    expect(res.status).toBe(201);
+    expect(res.body.success).toBe(true);
+
+    const user = await User.findOne({ email: 'created@test.com' });
+    expect(user).not.toBeNull();
+    expect(user.name).toBe('Created User');
+  });
+
+  test('should include emailSent field in response', async () => {
+    const res = await request(app)
+      .post('/api/users')
+      .send({ email: 'emailfield@test.com', password: 'pass123', role: 'po', name: 'Email Field User' });
+
+    expect(res.status).toBe(201);
+    expect(res.body).toHaveProperty('emailSent');
+    expect(typeof res.body.emailSent).toBe('boolean');
+  });
+});

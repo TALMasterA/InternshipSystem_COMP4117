@@ -217,3 +217,57 @@ describe('GET /api/admin/stats', () => {
     expect(res.body.users).toBe(0);
   });
 });
+
+// ─── GET /api/admin/email-config ──────────────────────────────────────────────
+
+describe('GET /api/admin/email-config', () => {
+  const originalEnv = process.env;
+
+  beforeEach(() => {
+    process.env = { ...originalEnv };
+  });
+
+  afterEach(() => {
+    process.env = originalEnv;
+  });
+
+  test('should return configured: false when SMTP is not set', async () => {
+    delete process.env.SMTP_HOST;
+    delete process.env.SMTP_USER;
+    delete process.env.SMTP_PASS;
+
+    const res = await request(app).get('/api/admin/email-config');
+
+    expect(res.status).toBe(200);
+    expect(res.body.configured).toBe(false);
+    expect(res.body.message).toContain('SMTP not configured');
+  });
+
+  test('should return configured: true when SMTP vars are set', async () => {
+    process.env.SMTP_HOST = 'smtp.test.com';
+    process.env.SMTP_USER = 'user@test.com';
+    process.env.SMTP_PASS = 'password';
+    process.env.SMTP_FROM = 'HKBU System <noreply@hkbu.edu.hk>';
+
+    const res = await request(app).get('/api/admin/email-config');
+
+    expect(res.status).toBe(200);
+    expect(res.body.configured).toBe(true);
+    expect(res.body.host).toBe('smtp.test.com');
+    expect(res.body.user).toBe('user@test.com');
+    expect(res.body.from).toBe('HKBU System <noreply@hkbu.edu.hk>');
+    expect(res.body.message).toContain('Emails will be sent from');
+  });
+
+  test('should not expose password in response', async () => {
+    process.env.SMTP_HOST = 'smtp.test.com';
+    process.env.SMTP_USER = 'user@test.com';
+    process.env.SMTP_PASS = 'secret-password';
+
+    const res = await request(app).get('/api/admin/email-config');
+
+    expect(res.body.password).toBeUndefined();
+    expect(res.body.pass).toBeUndefined();
+    expect(JSON.stringify(res.body)).not.toContain('secret-password');
+  });
+});

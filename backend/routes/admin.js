@@ -4,6 +4,7 @@
  * POST /api/admin/import-students   – import students from Excel (.xlsx)
  * POST /api/admin/send-email        – send notification email to a student (requires SMTP env vars)
  * GET  /api/admin/stats             – quick stats for admin dashboard
+ * GET  /api/admin/email-config      – check SMTP email configuration status
  */
 
 const express    = require('express');
@@ -12,6 +13,7 @@ const XLSX       = require('xlsx');
 const nodemailer = require('nodemailer');
 const Submission = require('../models/Submission.js');
 const User       = require('../models/User.js');
+const { getEmailConfig } = require('../utils/email.js');
 
 const router  = express.Router();
 const memUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 10 * 1024 * 1024 } });
@@ -154,6 +156,23 @@ router.get('/admin/stats', async (req, res) => {
   } catch (err) {
     res.status(500).json({ error: 'Failed to fetch stats' });
   }
+});
+
+// ─── GET /api/admin/email-config ──────────────────────────────────────────────
+// Returns current SMTP configuration status (without exposing password)
+
+router.get('/admin/email-config', (req, res) => {
+  const config = getEmailConfig();
+  res.json({
+    configured: config.configured,
+    host: config.host,
+    port: config.port,
+    user: config.user,
+    from: config.from,
+    message: config.configured 
+      ? `Emails will be sent from: ${config.from}` 
+      : 'SMTP not configured. Set SMTP_HOST, SMTP_USER, SMTP_PASS in backend/.env',
+  });
 });
 
 module.exports = router;
