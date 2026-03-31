@@ -61,15 +61,27 @@ function createTransporter() {
 }
 
 /**
- * Sends an email using Azure Communication Services.
+ * Delay helper — returns a promise that resolves after `ms` milliseconds.
+ * @param {number} ms
+ * @returns {Promise<void>}
+ */
+function delay(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+/**
+ * Sends an email using Azure Communication Services with automatic retry
+ * for rate-limit (throttle) errors.
+ * Azure ACS returns " - Please try again after N seconds." when throttled.
  * @param {object} options
  * @param {string} options.to Recipient email address.
  * @param {string} options.subject Email subject.
  * @param {string} options.text Email body (plain text).
+ * @param {number} [maxRetries=3] Maximum number of retry attempts.
  * @returns {Promise<void>}
- * @throws {Error} If Azure Communication Services is not configured or sending fails.
+ * @throws {Error} If Azure Communication Services is not configured or sending fails after retries.
  */
-async function sendEmailViaAzure({ to, subject, text }) {
+async function sendEmailViaAzure({ to, subject, text }, maxRetries = 3) {
   const { AZURE_COMMUNICATION_CONNECTION_STRING, AZURE_EMAIL_SENDER } = process.env;
   
   if (!AZURE_COMMUNICATION_CONNECTION_STRING || !AZURE_EMAIL_SENDER) {
@@ -89,12 +101,33 @@ async function sendEmailViaAzure({ to, subject, text }) {
     },
   };
 
-  // Send email and wait for completion
-  const poller = await emailClient.beginSend(message);
-  const result = await poller.pollUntilDone();
-  
-  if (result.status !== 'Succeeded') {
-    throw new Error(`Azure email failed with status: ${result.status}`);
+  for (let attempt = 1; attempt <= maxRetries + 1; attempt++) {
+    try {
+      const poller = await emailClient.beginSend(message);
+      const result = await poller.pollUntilDone();
+      
+      if (result.status !== 'Succeeded') {
+        throw new Error(`Azure email failed with status: ${result.status}`);
+      }
+      return; // success
+    } catch (err) {
+      const isThrottled = err.message && err.message.includes('try again after');
+      
+      if (isThrottled && attempt <= maxRetries) {
+        // Parse the retry-after seconds from the error message
+        // Azure often says "0 seconds" but actually needs longer, so use minimum 10s
+        const retryMatch = err.message.match(/after (\d+) seconds/);
+        const waitSeconds = retryMatch ? Math.max(parseInt(retryMatch[1], 10), 10) : 10;
+        const waitMs = waitSeconds * 1000 + attempt * 2000; // add progressive back-off
+        
+        console.warn(`[email] Azure rate-limited sending to ${to} (attempt ${attempt}/${maxRetries + 1}). Retrying in ${waitMs}ms...`);
+        await module.exports.delay(waitMs);
+        continue;
+      }
+      
+      // Not a throttle error or out of retries — rethrow
+      throw err;
+    }
   }
 }
 
@@ -186,16 +219,14 @@ async function sendEnrollmentEmail({ to, name, userId }) {
   const subject = 'Welcome to the HKBU Internship System - You Are Now Enrolled';
   const text = `Dear ${displayName} (${userId}),
 
-Welcome to the HKBU Innovation in Health and Social Well-Being Programme Internship System!
+You have been successfully enrolled in the HKBU Innovation in Health and Social Well-Being Programme Internship System.
 
-You have been successfully enrolled into the internship system. You can now log in and start your internship application.
-
-To access the system, please visit the internship portal and log in using your registered email address and password.
+You can now log in to the internship portal using your registered email address and password to start your internship application process.
 
 If you have any questions or need assistance, please contact the Programme Office.
 
 Best regards,
-HKBU Innovation in Health and Social Well-Being Programme
+HKBU Health and Social Well-Being
 ${emailDate}`;
 
   try {
@@ -213,11 +244,203 @@ ${emailDate}`;
   }
 }
 
+/**
+ * Sends a notification email to PO/teachers when a student submits or resubmits Phase 1.
+ * This is called automatically when a student submits the internship form.
+ * @param {object} options
+ * @param {string} options.poEmail Recipient PO/teacher email address.
+ * @param {string} options.poName PO/teacher name (optional, defaults to 'Programme Officer').
+ * @param {string} options.studentName Student's name.
+ * @param {string} options.studentId Student's ID.
+ * @param {string} options.organization Organization name.
+ * @param {string} options.position Position title.
+ * @param {boolean} options.isResubmission Whether this is a resubmission.
+ * @returns {Promise<{success: boolean, error?: string, sentFrom?: string, provider?: string}>}
+ */
+async function sendPhase1SubmissionNotification({ poEmail, poName, studentName, studentId, organization, position, isResubmission }) {
+  const config = getEmailConfig();
+  
+  // If no email service is configured, log warning and return gracefully
+  if (!config.configured) {
+    console.warn('[email] No email service configured — skipping Phase 1 submission notification to', poEmail);
+    return { success: false, error: 'Email service not configured' };
+  }
+
+  const displayPoName = poName || 'Programme Officer';
+  const emailDate = formatEmailDate(new Date());
+  const actionType = isResubmission ? 'resubmitted' : 'submitted';
+
+  const subject = `Phase 1 Internship Form ${isResubmission ? 'Resubmission' : 'Submission'} - ${studentName} (${studentId})`;
+  const text = `Dear ${displayPoName},
+
+A student has ${actionType} their Phase 1 Internship Application Form and requires your review.
+
+Student Details:
+- Name: ${studentName}
+- Student ID: ${studentId}
+- Organization: ${organization}
+- Position: ${position}
+
+Please log in to the Internship System to review and approve/reject this submission.
+
+Best regards,
+HKBU Health and Social Well-Being
+${emailDate}`;
+
+  try {
+    await sendEmail({ to: poEmail, subject, text });
+    console.log(`[email] Phase 1 ${isResubmission ? 'RESUBMISSION' : 'submission'} notification sent to ${poEmail} via ${config.provider}`);
+    return { success: true, sentFrom: config.from, provider: config.provider };
+  } catch (err) {
+    console.error(`[email] Failed to send Phase 1 notification to ${poEmail}:`, err.message);
+    return { success: false, error: err.message };
+  }
+}
+
+/**
+ * Sends Phase 1 submission notifications to all PO/admin users.
+ * Adds a stagger delay between sends to avoid Azure rate-limiting.
+ * @param {object} submissionData - The submission data containing student info.
+ * @param {mongoose.Model} UserModel - The User model to query PO/admin users.
+ * @returns {Promise<{sent: number, failed: number, errors: string[]}>}
+ */
+async function notifyAllPOsOfSubmission(submissionData, UserModel) {
+  const { studentName, studentId, organization, position, isResubmission } = submissionData;
+  
+  // Stagger delay between emails to avoid Azure rate-limiting (ms)
+  // Azure free tier allows ~5 emails/minute → need ~12s between sends
+  const STAGGER_DELAY_MS = 12000;
+  
+  try {
+    // Find all PO and admin users to notify
+    const poUsers = await UserModel.find({ role: { $in: ['po', 'admin'] } }).select('email name').lean();
+    
+    if (poUsers.length === 0) {
+      console.warn('[email] No PO/admin users found to notify about Phase 1 submission');
+      return { sent: 0, failed: 0, errors: ['No PO/admin users found'] };
+    }
+
+    const results = { sent: 0, failed: 0, errors: [] };
+
+    for (let i = 0; i < poUsers.length; i++) {
+      const po = poUsers[i];
+      
+      // Add a stagger delay between sends (skip delay for the first email)
+      if (i > 0) {
+        await module.exports.delay(STAGGER_DELAY_MS);
+      }
+      
+      const result = await sendPhase1SubmissionNotification({
+        poEmail: po.email,
+        poName: po.name,
+        studentName,
+        studentId,
+        organization,
+        position,
+        isResubmission,
+      });
+
+      if (result.success) {
+        results.sent++;
+      } else {
+        results.failed++;
+        results.errors.push(`${po.email}: ${result.error}`);
+      }
+    }
+
+    console.log(`[email] Phase 1 submission notifications: ${results.sent} sent, ${results.failed} failed`);
+    return results;
+  } catch (err) {
+    console.error('[email] Error notifying POs of submission:', err.message);
+    return { sent: 0, failed: 0, errors: [err.message] };
+  }
+}
+
+/**
+ * Sends a notification email to a student after PO reviews their Phase 1 submission.
+ * Called automatically when PO approves or rejects a submission.
+ * @param {object} options
+ * @param {string} options.studentEmail Student's email address.
+ * @param {string} options.studentName Student's name.
+ * @param {string} options.studentId Student's ID.
+ * @param {string} options.organization Organization name.
+ * @param {string} options.status 'Approved' or 'Rejected'.
+ * @param {string} options.feedback PO's feedback message (required for rejection, optional for approval).
+ * @param {string} options.reviewerName Name of the PO who reviewed (optional).
+ * @returns {Promise<{success: boolean, error?: string, sentFrom?: string, provider?: string}>}
+ */
+async function sendPhase1ReviewNotification({ studentEmail, studentName, studentId, organization, status, feedback, reviewerName }) {
+  const config = getEmailConfig();
+  
+  // If no email service is configured, log warning and return gracefully
+  if (!config.configured) {
+    console.warn('[email] No email service configured — skipping Phase 1 review notification to', studentEmail);
+    return { success: false, error: 'Email service not configured' };
+  }
+
+  const displayName = studentName || 'Student';
+  const emailDate = formatEmailDate(new Date());
+  const isApproved = status === 'Approved';
+  const reviewerInfo = reviewerName ? ` by ${reviewerName}` : '';
+
+  let subject, text;
+
+  if (isApproved) {
+    subject = `Phase 1 Internship Application Approved - ${organization}`;
+    text = `Dear ${displayName} (${studentId}),
+
+Congratulations! Your Phase 1 Internship Application for "${organization}" has been approved${reviewerInfo}.
+
+You can now proceed to Phase 2 to submit your internship contract/agreement. Please log in to the Internship System and upload your signed contract document.${feedback ? `
+
+Feedback from ${reviewerName || 'Programme Officer'}:
+${feedback}` : ''}
+
+If you have any questions, please contact the Programme Office.
+
+Best regards,
+HKBU Health and Social Well-Being
+${emailDate}`;
+  } else {
+    // Rejected
+    subject = `Phase 1 Internship Application Requires Revision - ${organization}`;
+    text = `Dear ${displayName} (${studentId}),
+
+Your Phase 1 Internship Application for "${organization}" requires revision.
+
+Reviewed by: ${reviewerName || 'Programme Officer'}
+
+Feedback:
+${feedback || 'Please contact the Programme Office for details.'}
+
+Please review the feedback carefully and resubmit your Phase 1 application form as soon as possible through the Internship System.
+
+If you have any questions, please contact the Programme Office.
+
+Best regards,
+HKBU Health and Social Well-Being
+${emailDate}`;
+  }
+
+  try {
+    await sendEmail({ to: studentEmail, subject, text });
+    console.log(`[email] Phase 1 review notification (${status}) sent to ${studentEmail} via ${config.provider}`);
+    return { success: true, sentFrom: config.from, provider: config.provider };
+  } catch (err) {
+    console.error(`[email] Failed to send Phase 1 review notification to ${studentEmail}:`, err.message);
+    return { success: false, error: err.message };
+  }
+}
+
 module.exports = { 
   sendEmail, 
   sendEmailViaAzure,
   sendEmailViaSMTP,
-  sendEnrollmentEmail, 
+  sendEnrollmentEmail,
+  sendPhase1SubmissionNotification,
+  notifyAllPOsOfSubmission,
+  sendPhase1ReviewNotification,
   formatEmailDate, 
-  getEmailConfig 
+  getEmailConfig,
+  delay,
 };

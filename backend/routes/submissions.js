@@ -20,7 +20,8 @@ const JSZip       = require('jszip');
 const { upload }  = require('../middleware/upload.js');
 const Submission  = require('../models/Submission.js');
 const { createBlob, generateBlobSasUri, resolveStorageConnectionString } = require('../utils/azure-blob.js');
-const { sendEmail } = require('../utils/email.js');
+const { sendEmail, notifyAllPOsOfSubmission, sendPhase1ReviewNotification } = require('../utils/email.js');
+const User = require('../models/User.js');
 
 const router = express.Router();
 
@@ -142,6 +143,23 @@ router.get('/submissions', async (req, res) => {
       filter.isCurrent = req.query.isCurrent === 'true';
     if (req.query.email)     filter.studentEmail = req.query.email.toLowerCase().trim();
     
+    // Keyword search across multiple fields
+    if (req.query.search) {
+      const q = req.query.search.trim();
+      if (q) {
+        const regex = { $regex: q, $options: 'i' };
+        filter.$or = [
+          { studentName: regex },
+          { studentId: regex },
+          { studentEmail: regex },
+          { organization: regex },
+          { position: regex },
+          { programme: regex },
+          { supervisorName: regex },
+        ];
+      }
+    }
+    
     // Phase 2 filtering
     if (req.query.phase2 === 'true') {
       // Show submissions that have Phase 2 data (not "Not Started")
@@ -174,10 +192,18 @@ router.get('/submissions', async (req, res) => {
         status: s.status,
         teacherApproval: s.teacherApproval,
         teacherMessage: s.teacherMessage,
+        reviewedBy: s.reviewedBy,
+        reviewedByEmail: s.reviewedByEmail,
+        reviewedByUserId: s.reviewedByUserId,
+        reviewedAt: s.reviewedAt,
         phase2Status: s.phase2Status,
         phase2SubmittedAt: s.phase2SubmittedAt,
         phase2UploadedFile: s.phase2UploadedFile,
         phase2Message: s.phase2Message,
+        phase2ReviewedBy: s.phase2ReviewedBy,
+        phase2ReviewedByEmail: s.phase2ReviewedByEmail,
+        phase2ReviewedByUserId: s.phase2ReviewedByUserId,
+        phase2ReviewedAt: s.phase2ReviewedAt,
         academicYear: s.academicYear, 
         isCurrent: s.isCurrent,
         submittedAt: s.submittedAt,
@@ -228,6 +254,29 @@ router.post('/submit-internship-form', upload.single('file'), async (req, res) =
       validationChecklist: [],
       ...(storedFileRef && { uploadedFile: storedFileRef }),
     });
+    
+    // Log submission info for debugging
+    console.log(`[submissions] New ${record.isResubmission ? 'RESUBMISSION' : 'submission'} created:`, {
+      id: record._id,
+      studentName: record.studentName,
+      studentId: record.studentId,
+      organization: record.organization,
+      isResubmission: record.isResubmission,
+    });
+    
+    // Send notification emails to all PO/admin users (non-blocking)
+    notifyAllPOsOfSubmission({
+      studentName: record.studentName,
+      studentId: record.studentId,
+      organization: record.organization,
+      position: record.position,
+      isResubmission: record.isResubmission,
+    }, User).then(result => {
+      console.log(`[submissions] PO notification result for ${record.isResubmission ? 'resubmission' : 'submission'}:`, result);
+    }).catch(err => {
+      console.error('[submissions] Failed to send PO notifications:', err.message);
+    });
+
     res.json({ success: true, message: 'Form submitted successfully', submissionId: record._id });
     invalidateYearsCache(); // new submission may introduce a new academic year
   } catch (err) {
@@ -238,37 +287,56 @@ router.post('/submit-internship-form', upload.single('file'), async (req, res) =
 
 router.post('/submission/:id/approval', async (req, res) => {
   try {
-    const { approval, message } = req.body;
+    const { approval, message, reviewerName, reviewerEmail, reviewerUserId } = req.body;
     const validValues = ['approved', 'rejected', 'pending'];
     if (approval && !validValues.includes(approval)) {
       return res.status(400).json({ error: 'Invalid approval value' });
     }
     const statusMap = { approved: 'Approved', rejected: 'Rejected', pending: 'Pending' };
+    
+    // Build update object with reviewer tracking
+    const updateData = {
+      teacherApproval: approval === 'pending' ? null : approval,
+      teacherMessage: message || '',
+      status: statusMap[approval] || 'Pending',
+    };
+    
+    // Only save reviewer info when approving or rejecting (not when resetting to pending)
+    if (approval === 'approved' || approval === 'rejected') {
+      updateData.reviewedBy = reviewerName || '';
+      updateData.reviewedByEmail = reviewerEmail || '';
+      updateData.reviewedByUserId = reviewerUserId || '';
+      updateData.reviewedAt = new Date();
+    } else if (approval === 'pending') {
+      // Clear reviewer info when resetting to pending
+      updateData.reviewedBy = '';
+      updateData.reviewedByEmail = '';
+      updateData.reviewedByUserId = '';
+      updateData.reviewedAt = null;
+    }
+    
     const updated = await Submission.findByIdAndUpdate(
       req.params.id,
-      { teacherApproval: approval === 'pending' ? null : approval,
-        teacherMessage: message || '', status: statusMap[approval] || 'Pending' },
+      updateData,
       { new: true }
     ).lean();
 
     if (!updated) return res.status(404).json({ error: 'Submission not found' });
 
-    // Send notification email to student if a message was added
-    if (updated.studentEmail && message) {
-      try {
-        const subject = `Feedback on your internship submission for ${updated.organization}`;
-        const text = `Dear ${updated.studentName || 'Student'},\n\n`
-          + `Your Programme Officer has left feedback on your internship submission for "${updated.organization}".\n\n`
-          + `Status: ${statusMap[approval] || 'Pending'}\n`
-          + `Message: ${message}\n\n`
-          + `You can view your submission details by logging into the portal.\n\n`
-          + `Regards,\nThe Internship System`;
-        
-        await sendEmail({ to: updated.studentEmail, subject, text });
-      } catch (emailErr) {
-        // Log the error but don't fail the request, as the approval was saved.
-        console.error(`[submissions] Failed to send approval email to ${updated.studentEmail}:`, emailErr.message);
-      }
+    // Send notification email to student for approval/rejection (non-blocking)
+    // Use the stored reviewer name from the database
+    if (updated.studentEmail && (approval === 'approved' || approval === 'rejected')) {
+      sendPhase1ReviewNotification({
+        studentEmail: updated.studentEmail,
+        studentName: updated.studentName,
+        studentId: updated.studentId,
+        organization: updated.organization,
+        status: statusMap[approval],
+        feedback: message || '',
+        reviewerName: updated.reviewedBy || '',
+      }).catch(err => {
+        console.error(`[submissions] Failed to send review notification to ${updated.studentEmail}:`, err.message);
+      });
     }
 
     res.json({ success: true, submission: { ...updated, id: updated._id } });
@@ -315,7 +383,7 @@ router.post('/submission-phase2', upload.single('file'), async (req, res) => {
 // ─── Phase 2: Admin/PO Review Phase 2 Agreement ─────────────────────────────
 router.post('/submission/:id/phase2-approval', async (req, res) => {
   try {
-    const { approval, message } = req.body;
+    const { approval, message, reviewerName, reviewerEmail, reviewerUserId } = req.body;
     const validValues = ['approved', 'rejected'];
     if (!approval || !validValues.includes(approval)) {
       return res.status(400).json({ error: 'Invalid approval value (must be "approved" or "rejected")' });
@@ -327,6 +395,10 @@ router.post('/submission/:id/phase2-approval', async (req, res) => {
       {
         phase2Status: statusMap[approval],
         phase2Message: message || '',
+        phase2ReviewedBy: reviewerName || '',
+        phase2ReviewedByEmail: reviewerEmail || '',
+        phase2ReviewedByUserId: reviewerUserId || '',
+        phase2ReviewedAt: new Date(),
       },
       { new: true }
     ).lean();

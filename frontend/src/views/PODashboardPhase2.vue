@@ -26,6 +26,17 @@
 
         <div class="filter-row">
             <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap">
+                <!-- Search box -->
+                <div style="display: flex; align-items: center; gap: 6px">
+                    <span style="font-size: 12px; font-weight: 500">🔍</span>
+                    <input
+                        v-model="searchKeyword"
+                        class="filter-input"
+                        placeholder="Search name, ID, org…"
+                        @input="onSearchInput"
+                    />
+                </div>
+
                 <!-- Status filter -->
                 <div style="display: flex; align-items: center; gap: 6px">
                     <span style="font-size: 12px; font-weight: 500">Status:</span>
@@ -64,7 +75,7 @@
                 <div style="width: 180px;">Student Name</div>
                 <div style="width: 100px;">Year</div>
                 <div style="flex: 1;">Organization / Position</div>
-                <div style="width: 120px;">Phase 2 Status</div>
+                <div style="width: 180px;">Phase 2 Status</div>
                 <div style="width: 120px;">Submitted</div>
                 <div :style="{ width: isAdmin ? '170px' : '100px' }">Actions</div>
             </div>
@@ -86,10 +97,13 @@
                     <div>{{ s.organization }}</div>
                     <div style="font-size: 11px; color: var(--color-foreground-secondary)">{{ s.position }}</div>
                 </div>
-                <div style="width: 120px;">
+                <div style="width: 180px;">
                     <span class="status-badge" :class="'status-' + (s.phase2Status || 'not-started').toLowerCase().replace(' ', '-')">
                         {{ s.phase2Status || 'Not Started' }}
                     </span>
+                    <div v-if="s.phase2Status === 'Rejected' && s.phase2ReviewedByEmail" class="rejected-by">
+                        by {{ s.phase2ReviewedByEmail }}
+                    </div>
                 </div>
                 <div style="width: 120px; font-size: 12px; color: var(--color-foreground-secondary)">
                     {{ s.phase2SubmittedAt ? new Date(s.phase2SubmittedAt).toLocaleDateString() : '—' }}
@@ -121,6 +135,8 @@ export default {
             authStore,
             activeTab: 'phase2',
             selectedStatus: '',
+            searchKeyword: '',
+            searchTimer: null,
             submissions: [],
             currentPage: 1,
             totalPages: 1,
@@ -149,6 +165,11 @@ export default {
         await Promise.all([this.fetchYears(), this.fetchSubmissions(1)]);
     },
     methods: {
+        onSearchInput() {
+            clearTimeout(this.searchTimer);
+            this.searchTimer = setTimeout(() => this.fetchSubmissions(1), 350);
+        },
+
         async fetchYears() {
             try {
                 const res  = await fetch(createApiUrl('/api/submissions/years'));
@@ -167,6 +188,7 @@ export default {
                     ...(this.selectedStatus  ? { phase2Status: this.selectedStatus  } : {}),
                     ...(this.selectedYear    ? { year: this.selectedYear    } : {}),
                     ...(this.selectedCurrent ? { isCurrent: this.selectedCurrent } : {}),
+                    ...(this.searchKeyword.trim() ? { search: this.searchKeyword.trim() } : {}),
                 });
                 const res  = await fetch(createApiUrl(`/api/submissions?${params}`));
                 const body = await res.json();
@@ -292,6 +314,30 @@ export default {
 
 .filter-select:hover {
     border-color: var(--color-primary);
+}
+
+.filter-input {
+    height: 36px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: 0 10px;
+    font-size: 13px;
+    background: white;
+    width: 200px;
+    outline: none;
+    transition: border-color 0.2s;
+}
+.filter-input:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
+}
+
+.rejected-by {
+    font-size: 10px;
+    color: #721c24;
+    margin-top: 2px;
+    word-break: break-all;
+    line-height: 1.3;
 }
 
 .table-container {

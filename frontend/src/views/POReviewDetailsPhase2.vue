@@ -199,7 +199,13 @@ export default {
         const resp = await fetch(createApiUrl(`/api/submission/${id}/phase2-approval`), {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ approval: this.poDecision, message: this.poMessage }),
+          body: JSON.stringify({
+            approval: this.poDecision,
+            message: this.poMessage,
+            reviewerName: authStore.name || '',
+            reviewerEmail: authStore.email || '',
+            reviewerUserId: authStore.userId || '',
+          }),
         });
         const data = await resp.json();
         if (data && data.success) {

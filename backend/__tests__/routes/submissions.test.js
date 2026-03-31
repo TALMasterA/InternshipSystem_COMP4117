@@ -23,8 +23,18 @@ jest.mock('../../utils/azure-blob.js', () => ({
   resolveStorageConnectionString: jest.fn(() => process.env.AZURE_STORAGE_CONNECTION_STRING || process.env.CUSTOMCONNSTR_AZURE_STORAGE_CONNECTION_STRING || process.env.SQLAZURECONNSTR_AZURE_STORAGE_CONNECTION_STRING || ''),
 }));
 
+// Mock email module
+jest.mock('../../utils/email.js', () => ({
+  notifyAllPOsOfSubmission: jest.fn(async () => ({ sent: 1, failed: 0, errors: [] })),
+  sendPhase1ReviewNotification: jest.fn(async () => ({ success: true })),
+  sendEnrollmentEmail: jest.fn(async () => ({ success: true })),
+  getEmailConfig: jest.fn(() => ({ configured: true, provider: 'mock' })),
+}));
+
 const Submission = require('../../models/Submission.js');
+const User = require('../../models/User.js');
 const { createBlob } = require('../../utils/azure-blob.js');
+const { notifyAllPOsOfSubmission, sendPhase1ReviewNotification } = require('../../utils/email.js');
 const { connectTestDB, closeTestDB, clearTestDB } = require('../setup.js');
 const createTestApp = require('../app.js');
 
@@ -185,6 +195,37 @@ describe('GET /api/submissions', () => {
     expect(item.teacherMessage).toBe('Please resubmit with more details');
   });
 
+  test('should include reviewer tracking fields in list response', async () => {
+    // Create a submission and then approve it to set reviewer info
+    const sub = await createSampleSubmission({
+      studentEmail: 'tracked@test.com',
+    });
+
+    // Approve the submission with reviewer info
+    const approvalRes = await request(app)
+      .post(`/api/submission/${sub._id}/approval`)
+      .send({
+        approval: 'approved',
+        message: 'Good job!',
+        reviewerName: 'Dr. Reviewer',
+        reviewerEmail: 'reviewer@hkbu.edu.hk',
+        reviewerUserId: '55556666',
+      });
+    
+    // Verify the approval response includes reviewer info
+    expect(approvalRes.status).toBe(200);
+    expect(approvalRes.body.submission.reviewedBy).toBe('Dr. Reviewer');
+
+    const res = await request(app).get('/api/submissions?email=tracked@test.com');
+    expect(res.status).toBe(200);
+    expect(res.body.total).toBe(1);
+    const item = res.body.data[0];
+    expect(item.reviewedBy).toBe('Dr. Reviewer');
+    expect(item.reviewedByEmail).toBe('reviewer@hkbu.edu.hk');
+    expect(item.reviewedByUserId).toBe('55556666');
+    expect(item.reviewedAt).toBeTruthy();
+  });
+
   test('should include student dashboard summary fields with correct values', async () => {
     await createSampleSubmission({
       studentEmail: 'summary@test.com',
@@ -205,6 +246,59 @@ describe('GET /api/submissions', () => {
     expect(item.supervisorEmail).toBe('summary@supervisor.com');
     expect(item.startDate).toBe('2025-06-01');
     expect(item.endDate).toBe('2025-12-01');
+  });
+
+  test('should search by student name keyword', async () => {
+    await createSampleSubmission({
+      studentName: 'Alice Wang',
+      studentId: 'A001',
+      studentEmail: 'alice@test.com',
+      organization: 'Tech Corp',
+    });
+    await createSampleSubmission({
+      studentName: 'Bob Lee',
+      studentId: 'B001',
+      studentEmail: 'bob@test.com',
+      organization: 'Finance Inc',
+    });
+
+    const res = await request(app).get('/api/submissions?search=Alice');
+    expect(res.status).toBe(200);
+    expect(res.body.data.length).toBe(1);
+    expect(res.body.data[0].student).toBe('Alice Wang');
+  });
+
+  test('should search by student ID keyword', async () => {
+    await createSampleSubmission({ studentName: 'Carol', studentId: '99887766' });
+
+    const res = await request(app).get('/api/submissions?search=99887766');
+    expect(res.status).toBe(200);
+    expect(res.body.data.some(s => s.studentId === '99887766')).toBe(true);
+  });
+
+  test('should search by organization keyword', async () => {
+    await createSampleSubmission({ studentName: 'Dave', organization: 'UniqueCompanyXYZ' });
+
+    const res = await request(app).get('/api/submissions?search=UniqueCompanyXYZ');
+    expect(res.status).toBe(200);
+    expect(res.body.data.some(s => s.organization === 'UniqueCompanyXYZ')).toBe(true);
+  });
+
+  test('should return empty results for non-matching search', async () => {
+    const res = await request(app).get('/api/submissions?search=ZZZNonExistent999');
+    expect(res.status).toBe(200);
+    expect(res.body.data.length).toBe(0);
+    expect(res.body.total).toBe(0);
+  });
+
+  test('should combine search with status filter', async () => {
+    await createSampleSubmission({ studentName: 'Eve Filter', status: 'Approved', organization: 'FilterOrg' });
+    await createSampleSubmission({ studentName: 'Eve Filter2', status: 'Rejected', organization: 'FilterOrg' });
+
+    const res = await request(app).get('/api/submissions?search=FilterOrg&status=Approved');
+    expect(res.status).toBe(200);
+    expect(res.body.data.length).toBe(1);
+    expect(res.body.data[0].status).toBe('Approved');
   });
 });
 
@@ -374,6 +468,68 @@ describe('POST /api/submit-internship-form', () => {
 
     fs.unlinkSync(testFilePath);
   });
+
+  test('should send email notification to POs when submitting new form', async () => {
+    const formData = {
+      fullName: 'Email Test Student',
+      studentId: 'SEMAIL1',
+      studentEmail: 'emailtest@student.com',
+      organizationName: 'Email Test Org',
+      positionTitle: 'Email Test Position',
+      isResubmission: false,
+    };
+
+    const res = await request(app)
+      .post('/api/submit-internship-form')
+      .field('data', JSON.stringify(formData));
+
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    
+    // Verify notifyAllPOsOfSubmission was called
+    expect(notifyAllPOsOfSubmission).toHaveBeenCalledTimes(1);
+    expect(notifyAllPOsOfSubmission).toHaveBeenCalledWith(
+      expect.objectContaining({
+        studentName: 'Email Test Student',
+        studentId: 'SEMAIL1',
+        organization: 'Email Test Org',
+        position: 'Email Test Position',
+        isResubmission: false,
+      }),
+      expect.anything() // User model
+    );
+  });
+
+  test('should send email notification with isResubmission=true when resubmitting form', async () => {
+    const formData = {
+      fullName: 'Resubmit Student',
+      studentId: 'SRESUB1',
+      studentEmail: 'resubmit@student.com',
+      organizationName: 'Resubmit Org',
+      positionTitle: 'Resubmit Position',
+      isResubmission: true,
+      previousSubmissionId: '507f1f77bcf86cd799439011',
+    };
+
+    const res = await request(app)
+      .post('/api/submit-internship-form')
+      .field('data', JSON.stringify(formData));
+
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    
+    // Verify notifyAllPOsOfSubmission was called with isResubmission=true
+    expect(notifyAllPOsOfSubmission).toHaveBeenCalledWith(
+      expect.objectContaining({
+        studentName: 'Resubmit Student',
+        studentId: 'SRESUB1',
+        organization: 'Resubmit Org',
+        position: 'Resubmit Position',
+        isResubmission: true,
+      }),
+      expect.anything() // User model
+    );
+  });
 });
 
 // ─── POST /api/submission/:id/approval ────────────────────────────────────────
@@ -430,6 +586,94 @@ describe('POST /api/submission/:id/approval', () => {
       .send({ approval: 'approved' });
 
     expect(res.status).toBe(404);
+  });
+
+  test('should store reviewer information when approving', async () => {
+    const sub = await createSampleSubmission();
+
+    const res = await request(app)
+      .post(`/api/submission/${sub._id}/approval`)
+      .send({ 
+        approval: 'approved', 
+        message: 'Well done!',
+        reviewerName: 'Dr. Jane Smith',
+        reviewerEmail: 'jane.smith@hkbu.edu.hk',
+        reviewerUserId: '12345678',
+      });
+
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    expect(res.body.submission.reviewedBy).toBe('Dr. Jane Smith');
+    expect(res.body.submission.reviewedByEmail).toBe('jane.smith@hkbu.edu.hk');
+    expect(res.body.submission.reviewedByUserId).toBe('12345678');
+    expect(res.body.submission.reviewedAt).toBeTruthy();
+  });
+
+  test('should store reviewer information when rejecting', async () => {
+    const sub = await createSampleSubmission();
+
+    const res = await request(app)
+      .post(`/api/submission/${sub._id}/approval`)
+      .send({ 
+        approval: 'rejected', 
+        message: 'Missing supervisor details',
+        reviewerName: 'Prof. Wang',
+        reviewerEmail: 'prof.wang@hkbu.edu.hk',
+        reviewerUserId: '87654321',
+      });
+
+    expect(res.status).toBe(200);
+    expect(res.body.submission.reviewedBy).toBe('Prof. Wang');
+    expect(res.body.submission.reviewedByEmail).toBe('prof.wang@hkbu.edu.hk');
+    expect(res.body.submission.reviewedByUserId).toBe('87654321');
+    expect(res.body.submission.reviewedAt).toBeTruthy();
+  });
+
+  test('should clear reviewer information when resetting to pending', async () => {
+    // First approve the submission with reviewer info
+    const sub = await createSampleSubmission();
+    await request(app)
+      .post(`/api/submission/${sub._id}/approval`)
+      .send({ 
+        approval: 'approved', 
+        message: 'Approved',
+        reviewerName: 'Dr. Smith',
+        reviewerEmail: 'smith@hkbu.edu.hk',
+        reviewerUserId: '11112222',
+      });
+
+    // Then reset to pending
+    const res = await request(app)
+      .post(`/api/submission/${sub._id}/approval`)
+      .send({ approval: 'pending', message: '' });
+
+    expect(res.status).toBe(200);
+    expect(res.body.submission.status).toBe('Pending');
+    expect(res.body.submission.reviewedBy).toBe('');
+    expect(res.body.submission.reviewedByEmail).toBe('');
+    expect(res.body.submission.reviewedByUserId).toBe('');
+    expect(res.body.submission.reviewedAt).toBeNull();
+  });
+
+  test('should persist reviewer info in database after approval', async () => {
+    const sub = await createSampleSubmission();
+
+    await request(app)
+      .post(`/api/submission/${sub._id}/approval`)
+      .send({ 
+        approval: 'approved', 
+        message: 'Great work!',
+        reviewerName: 'Dr. Lee',
+        reviewerEmail: 'lee@hkbu.edu.hk',
+        reviewerUserId: '33334444',
+      });
+
+    // Fetch the submission directly from database
+    const updated = await Submission.findById(sub._id).lean();
+    expect(updated.reviewedBy).toBe('Dr. Lee');
+    expect(updated.reviewedByEmail).toBe('lee@hkbu.edu.hk');
+    expect(updated.reviewedByUserId).toBe('33334444');
+    expect(updated.reviewedAt).toBeInstanceOf(Date);
   });
 });
 

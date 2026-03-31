@@ -21,6 +21,17 @@
     <div class="filter-row">
       <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap">
 
+        <!-- Search box -->
+        <div style="display: flex; align-items: center; gap: 6px">
+          <span style="font-size: 12px; font-weight: 500">🔍</span>
+          <input
+            v-model="searchKeyword"
+            class="filter-input"
+            placeholder="Search name, ID, org…"
+            @input="onSearchInput"
+          />
+        </div>
+
         <!-- Status filter -->
         <div style="display: flex; align-items: center; gap: 6px">
           <span style="font-size: 12px; font-weight: 500">Status:</span>
@@ -76,7 +87,7 @@
         <div style="width: 180px">Student</div>
         <div style="width: 100px">Year</div>
         <div style="flex: 1">Organization / Position</div>
-        <div style="width: 100px">Status</div>
+        <div style="width: 180px">Status</div>
         <div :style="{ width: isAdmin ? '250px' : '180px', textAlign: 'right' }">Actions</div>
       </div>
 
@@ -98,8 +109,11 @@
           <div>{{ s.organization }}</div>
           <div style="font-size: 11px; color: var(--color-foreground-secondary)">{{ s.position }}</div>
         </div>
-        <div style="width: 100px">
+        <div style="width: 180px">
           <span class="status-badge" :class="'status-' + (s.status || '').toLowerCase()">{{ s.status }}</span>
+          <div v-if="s.status === 'Rejected' && s.reviewedByEmail" class="rejected-by">
+            by {{ s.reviewedByEmail }}
+          </div>
         </div>
         <div :style="{ width: isAdmin ? '250px' : '180px', display: 'flex', gap: '6px', justifyContent: 'flex-end' }">
           <button class="btn-review" @click="goToReviewDetails(s._id || s.id)">Review</button>
@@ -140,6 +154,8 @@ export default {
       selectedStatus:  "",
       selectedYear:    "",
       selectedCurrent: "",
+      searchKeyword:   "",
+      searchTimer:     null,
       downloadingPDF:  false,
       downloadingCSV:  false,
       downloadingZIP:  false,
@@ -166,6 +182,11 @@ export default {
     await Promise.all([this.fetchYears(), this.fetchSubmissions(1)]);
   },
   methods: {
+    onSearchInput() {
+      clearTimeout(this.searchTimer);
+      this.searchTimer = setTimeout(() => this.fetchSubmissions(1), 350);
+    },
+
     async fetchYears() {
       try {
         const res  = await fetch(createApiUrl('/api/submissions/years'));
@@ -183,6 +204,7 @@ export default {
           ...(this.selectedStatus  ? { status:    this.selectedStatus  } : {}),
           ...(this.selectedYear    ? { year:      this.selectedYear    } : {}),
           ...(this.selectedCurrent ? { isCurrent: this.selectedCurrent } : {}),
+          ...(this.searchKeyword.trim() ? { search: this.searchKeyword.trim() } : {}),
         });
         const res  = await fetch(createApiUrl(`/api/submissions?${params}`));
         const body = await res.json();
@@ -341,6 +363,30 @@ export default {
   padding: 0 8px;
   font-size: 13px;
   background: white;
+}
+
+.filter-input {
+  height: 34px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 0 10px;
+  font-size: 13px;
+  background: white;
+  width: 200px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.filter-input:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
+}
+
+.rejected-by {
+  font-size: 10px;
+  color: #721c24;
+  margin-top: 2px;
+  word-break: break-all;
+  line-height: 1.3;
 }
 
 .btn-export {

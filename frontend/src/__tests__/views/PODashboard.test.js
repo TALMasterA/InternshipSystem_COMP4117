@@ -226,4 +226,82 @@ describe('PODashboard Component', () => {
     expect(window.alert).toHaveBeenCalledWith('Only admin can delete submissions.');
     expect(globalThis.fetch).toHaveBeenCalledTimes(2);
   });
+
+  // ─── Search ───────────────────────────────────────────────────────────────
+
+  it('should render search input', async () => {
+    globalThis.fetch = vi.fn()
+      .mockResolvedValueOnce({ ok: true, json: async () => [] })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ data: [], total: 0, page: 1, limit: 20, pages: 0 }) });
+
+    const wrapper = mount(PODashboard, { global: { plugins: [router] } });
+
+    const searchInput = wrapper.find('.filter-input');
+    expect(searchInput.exists()).toBe(true);
+    expect(searchInput.attributes('placeholder')).toContain('Search');
+  });
+
+  it('should pass search keyword to fetch', async () => {
+    globalThis.fetch = vi.fn()
+      .mockResolvedValueOnce({ ok: true, json: async () => [] })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ data: [], total: 0, page: 1, limit: 20, pages: 0 }) })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ data: [], total: 0, page: 1, limit: 20, pages: 0 }) });
+
+    const wrapper = mount(PODashboard, { global: { plugins: [router] } });
+
+    await vi.waitFor(() => {
+      expect(wrapper.vm.loading).toBe(false);
+    });
+
+    wrapper.vm.searchKeyword = 'Alice';
+    await wrapper.vm.fetchSubmissions(1);
+
+    const lastCall = globalThis.fetch.mock.calls[globalThis.fetch.mock.calls.length - 1][0];
+    expect(lastCall).toContain('search=Alice');
+  });
+
+  // ─── Rejected By Info ─────────────────────────────────────────────────────
+
+  it('should show rejected-by PO email for rejected submissions', async () => {
+    globalThis.fetch = vi.fn()
+      .mockResolvedValueOnce({ ok: true, json: async () => ['2025-2026'] })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          data: [
+            { id: '1', studentName: 'Alice', studentId: 'S001', organization: 'Org', position: 'Pos', status: 'Rejected', academicYear: '2025-2026', reviewedByEmail: 'po@test.com' },
+          ],
+          total: 1, page: 1, limit: 20, pages: 1,
+        }),
+      });
+
+    const wrapper = mount(PODashboard, { global: { plugins: [router] } });
+
+    await vi.waitFor(() => {
+      expect(wrapper.text()).toContain('Rejected');
+      expect(wrapper.text()).toContain('by po@test.com');
+    });
+  });
+
+  it('should not show rejected-by for non-rejected submissions', async () => {
+    globalThis.fetch = vi.fn()
+      .mockResolvedValueOnce({ ok: true, json: async () => ['2025-2026'] })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          data: [
+            { id: '1', studentName: 'Bob', studentId: 'S002', organization: 'Org', position: 'Pos', status: 'Approved', academicYear: '2025-2026', reviewedByEmail: 'po@test.com' },
+          ],
+          total: 1, page: 1, limit: 20, pages: 1,
+        }),
+      });
+
+    const wrapper = mount(PODashboard, { global: { plugins: [router] } });
+
+    await vi.waitFor(() => {
+      expect(wrapper.text()).toContain('Approved');
+    });
+
+    expect(wrapper.find('.rejected-by').exists()).toBe(false);
+  });
 });

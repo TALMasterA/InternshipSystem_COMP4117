@@ -62,7 +62,6 @@ backend/uploads/tmp/*
 # OS / Editor
 .DS_Store
 Thumbs.db
-.vscode/
 !.vscode/extensions.json
 !.vscode/settings.json
 !.vscode/launch.json

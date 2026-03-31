@@ -181,6 +181,7 @@
 <script>
 import { createApiUrl } from "@/config/api.js";
 import { formatProgramme } from "@/utils/programme.js";
+import { authStore } from "@/store/auth.js";
 
 export default {
   name: "POReviewDetails",
@@ -239,16 +240,28 @@ export default {
       this.saving = true;
       try {
         const id = this.submission.id || this.$route.params.id;
+        const reviewerName = authStore.name || 'Programme Officer';
+        const reviewerEmail = authStore.email || '';
+        const reviewerUserId = authStore.userId || '';
         const resp = await fetch(createApiUrl(`/api/submission/${id}/approval`), {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ approval: this.poDecision, message: this.poMessage }),
+          body: JSON.stringify({ 
+            approval: this.poDecision, 
+            message: this.poMessage, 
+            reviewerName,
+            reviewerEmail,
+            reviewerUserId,
+          }),
         });
         const data = await resp.json();
         if (data && data.success) {
           this.submission.status = data.submission.status;
           this.submission.teacherApproval = this.poDecision;
           this.submission.teacherMessage  = this.poMessage;
+          // Update reviewer info in local state
+          this.submission.reviewedBy = data.submission.reviewedBy;
+          this.submission.reviewedAt = data.submission.reviewedAt;
           this.saveSuccess = true;
           setTimeout(() => { this.saveSuccess = false; }, 3000);
         } else {

@@ -120,8 +120,22 @@ backend/
 | GET | `/api/admin/stats` | Dashboard stats (totals, years) |
 | POST | `/api/admin/import-students` | Import students from Excel (.xlsx) — field: `file` |
 | POST | `/api/admin/send-email` | Send email to a student — body: `{ to, subject, body }` |
+| GET | `/api/admin/email-config` | Check email configuration status |
 
-> **Note:** Requires SMTP env vars for email: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`
+> **Note:** Requires email service configuration. Options:
+> - **Azure Communication Services** (preferred): `AZURE_COMMUNICATION_CONNECTION_STRING`, `AZURE_EMAIL_SENDER`
+> - **SMTP**: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`
+
+## Automatic Email Notifications
+
+The system sends automatic emails in the following scenarios:
+
+| Trigger | Recipients | Description |
+|---------|------------|-------------|
+| User created via Admin Panel | New user | Enrollment welcome email with login instructions |
+| Phase 1 form submitted/resubmitted | All PO/admin users | Notification to review the new submission |
+| Phase 1 approved by PO | Student | Congratulations email with instructions to proceed to Phase 2 |
+| Phase 1 rejected by PO | Student | Notification with feedback and instructions to resubmit |
 
 ### Contracts (Phase 2)
 | Method | Path | Description |

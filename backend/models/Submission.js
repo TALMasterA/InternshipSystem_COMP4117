@@ -36,6 +36,12 @@ const submissionSchema = new mongoose.Schema(
     teacherMessage:     { type: String, default: '' },
     uploadedFile:       { type: String, default: '' },
     
+    // Reviewer tracking (who approved/rejected Phase 1)
+    reviewedBy:         { type: String, default: '' },      // Reviewer's name
+    reviewedByEmail:    { type: String, default: '' },      // Reviewer's email
+    reviewedByUserId:   { type: String, default: '' },      // Reviewer's 8-digit user ID
+    reviewedAt:         { type: Date, default: null },      // When the review was done
+    
     // Resubmission tracking
     isResubmission:     { type: Boolean, default: false },
     previousSubmissionId: { type: mongoose.Schema.Types.ObjectId, ref: 'Submission', default: null },
@@ -46,6 +52,12 @@ const submissionSchema = new mongoose.Schema(
     phase2UploadedFile: { type: String, default: '' },     // PDF filename
     phase2SubmittedAt:  { type: Date, default: null },
     phase2Message:      { type: String, default: '' },     // PO/Admin feedback
+    
+    // Reviewer tracking (who approved/rejected Phase 2)
+    phase2ReviewedBy:       { type: String, default: '' },
+    phase2ReviewedByEmail:  { type: String, default: '' },
+    phase2ReviewedByUserId: { type: String, default: '' },
+    phase2ReviewedAt:       { type: Date, default: null },
   },
   { timestamps: { createdAt: 'submittedAt', updatedAt: 'updatedAt' } }
 );
