@@ -66,58 +66,89 @@ function statusTheme(status) {
   return { bg: '#FEF3C7', text: '#92400E', label: status || 'Pending' };
 }
 
+function drawDividerLine(doc, y, opacity = 1) {
+  const left = doc.page.margins.left;
+  const width = doc.page.width - doc.page.margins.left - doc.page.margins.right;
+  doc.moveTo(left, y).lineTo(left + width, y).lineWidth(0.5).strokeColor('#D1D5DB').stroke();
+}
+
+function drawPageFooter(doc, pageNum, totalPages) {
+  const left = doc.page.margins.left;
+  const right = doc.page.width - doc.page.margins.right;
+  const bottom = doc.page.height - 30;
+
+  doc.moveTo(left, bottom - 12).lineTo(left + right - left, bottom - 12).lineWidth(0.5).strokeColor('#D1D5DB').stroke();
+  
+  doc.fillColor('#6B7280')
+    .fontSize(8)
+    .font('Helvetica')
+    .text(`Page ${pageNum} of ${totalPages}`, left, bottom - 8, { width: right - left, align: 'center' });
+}
+
 function drawStatusPill(doc, x, y, status) {
   const theme = statusTheme(status);
   const label = `Status: ${theme.label}`;
   const width = doc.widthOfString(label) + 18;
-  const height = 18;
+  const height = 22;
 
-  doc.roundedRect(x, y, width, height, 9).fill(theme.bg);
+  doc.roundedRect(x - width / 2, y, width, height, 4).fill(theme.bg);
   doc.fillColor(theme.text)
-    .fontSize(9.5)
+    .fontSize(10)
     .font('Helvetica-Bold')
-    .text(label, x + 9, y + 5, { lineBreak: false });
+    .text(label, x - width / 2 + 9, y + 5, { lineBreak: false });
 }
 
 function drawSectionCard(doc, title, rows) {
   const left = doc.page.margins.left;
   const width = doc.page.width - doc.page.margins.left - doc.page.margins.right;
-  const rowHeight = 18;
-  const cardHeight = 30 + (rows.length * rowHeight);
+  const rowHeight = 20;
+  const cardHeight = 35 + (rows.length * rowHeight);
   const top = doc.y;
 
-  const remaining = doc.page.height - doc.page.margins.bottom - top;
+  const remaining = doc.page.height - doc.page.margins.bottom - 40 - top;
   if (remaining < cardHeight + 8) {
     doc.addPage();
   }
 
   const startY = doc.y;
-  doc.roundedRect(left, startY, width, cardHeight, 6).fill('#F8FAFC');
+  
+  // Card background
+  doc.roundedRect(left, startY, width, cardHeight, 4).fill('#F8FAFC');
+  doc.roundedRect(left, startY, width, cardHeight, 4).lineWidth(0.5).strokeColor('#E5E7EB').stroke();
 
+  // Title background
+  doc.rect(left, startY, width, 25).fill('#EFF6FF');
   doc.fillColor('#1E3A8A')
     .fontSize(11)
     .font('Helvetica-Bold')
-    .text(title, left + 12, startY + 10);
+    .text(title, left + 12, startY + 7);
 
   let y = startY + 28;
   rows.forEach((row, index) => {
     if (index > 0) {
-      doc.moveTo(left + 12, y - 3)
-        .lineTo(left + width - 12, y - 3)
-        .lineWidth(0.5)
-        .strokeColor('#E2E8F0')
+      doc.moveTo(left + 12, y - 5)
+        .lineTo(left + width - 12, y - 5)
+        .lineWidth(0.3)
+        .strokeColor('#F3F4F6')
         .stroke();
     }
 
     doc.fillColor('#475569')
       .fontSize(10)
       .font('Helvetica-Bold')
-      .text(`${row.label}:`, left + 12, y, { width: 150, lineBreak: false });
+      .text(`${row.label}:`, left + 12, y, { width: 140, lineBreak: false });
     doc.fillColor('#0F172A')
       .font('Helvetica')
-      .text(normalizeText(row.value), left + 165, y, { width: width - 178 });
+      .text(normalizeText(row.value), left + 160, y, { width: width - 173 });
     y += rowHeight;
   });
+
+  // Bottom border
+  doc.moveTo(left, startY + cardHeight - 1)
+    .lineTo(left + width, startY + cardHeight - 1)
+    .lineWidth(1)
+    .strokeColor('#3B82F6')
+    .stroke();
 
   doc.y = startY + cardHeight + 8;
 }
@@ -127,27 +158,33 @@ function renderSubmissionPdf(doc, s) {
   const pageRight = doc.page.width - doc.page.margins.right;
   const contentWidth = pageRight - pageLeft;
 
-  doc.rect(pageLeft, 38, contentWidth, 62).fill('#EEF2FF');
-  doc.fillColor('#1E40AF')
-    .fontSize(19)
+  // Enhanced header with accent bar
+  doc.rect(pageLeft, 38, contentWidth, 62).fill('#1E3A8A');
+  doc.rect(pageLeft, 38, 4, 62).fill('#3B82F6');
+  
+  doc.fillColor('#FFFFFF')
+    .fontSize(20)
     .font('Helvetica-Bold')
-    .text('Internship Application', pageLeft + 14, 56);
-  doc.fillColor('#475569')
-    .fontSize(10)
+    .text('Internship Application', pageLeft + 14, 52);
+  doc.fillColor('#93C5FD')
+    .fontSize(9)
     .font('Helvetica')
     .text(`Generated: ${formatDate(new Date())}`, pageLeft + 14, 78);
 
-  drawStatusPill(doc, pageRight - 110, 56, s.status || 'Pending');
+  drawStatusPill(doc, pageRight - 20, 65, s.status || 'Pending');
 
   doc.y = 114;
-  doc.fontSize(14)
+  doc.fontSize(15)
     .font('Helvetica-Bold')
     .fillColor('#0F172A')
     .text(s.studentName || 'Student', { align: 'left' });
   doc.fontSize(10)
     .font('Helvetica')
-    .fillColor('#475569')
+    .fillColor('#6B7280')
     .text(`Submission ID: ${normalizeText(s._id)}`);
+  
+  drawDividerLine(doc, doc.y + 2);
+  doc.moveDown(0.5);
 
   drawSectionCard(doc, 'Student Details', [
     { label: 'Student ID', value: s.studentId },
@@ -178,20 +215,33 @@ function renderSubmissionPdf(doc, s) {
 
   if (s.description) {
     const boxTop = doc.y;
-    const boxHeight = Math.max(60, doc.heightOfString(String(s.description), { width: contentWidth - 24 }) + 24);
-    if (doc.page.height - doc.page.margins.bottom - boxTop < boxHeight + 8) doc.addPage();
+    const descHeight = Math.max(60, doc.heightOfString(String(s.description), { width: contentWidth - 24 }) + 24);
+    if (doc.page.height - doc.page.margins.bottom - 40 - boxTop < descHeight + 8) doc.addPage();
 
     const top = doc.y;
-    doc.roundedRect(pageLeft, top, contentWidth, boxHeight, 6).fill('#F8FAFC');
+    doc.roundedRect(pageLeft, top, contentWidth, descHeight, 4).fill('#F8FAFC');
+    doc.roundedRect(pageLeft, top, contentWidth, descHeight, 4).lineWidth(0.5).strokeColor('#E5E7EB').stroke();
+    
+    // Title background
+    doc.rect(pageLeft, top, contentWidth, 25).fill('#EFF6FF');
     doc.fillColor('#1E3A8A')
       .fontSize(11)
       .font('Helvetica-Bold')
-      .text('Description', pageLeft + 12, top + 10);
+      .text('Internship Description', pageLeft + 12, top + 7);
+    
     doc.fillColor('#0F172A')
       .fontSize(10.5)
       .font('Helvetica')
-      .text(String(s.description), pageLeft + 12, top + 28, { width: contentWidth - 24, lineGap: 1.5 });
-    doc.y = top + boxHeight + 8;
+      .text(String(s.description), pageLeft + 12, top + 32, { width: contentWidth - 24, lineGap: 2 });
+    
+    // Bottom border
+    doc.moveTo(pageLeft, top + descHeight - 1)
+      .lineTo(pageLeft + contentWidth, top + descHeight - 1)
+      .lineWidth(1)
+      .strokeColor('#3B82F6')
+      .stroke();
+    
+    doc.y = top + descHeight + 8;
   }
 }
 
