@@ -157,11 +157,13 @@ describe('POST /api/admin/send-email', () => {
     expect(res.status).toBe(400);
   });
 
-  test('should return 503 if SMTP is not configured', async () => {
-    // Ensure SMTP env vars are not set
+  test('should return 503 if no email service is configured', async () => {
+    // Ensure no email env vars are set
     delete process.env.SMTP_HOST;
     delete process.env.SMTP_USER;
     delete process.env.SMTP_PASS;
+    delete process.env.AZURE_COMMUNICATION_CONNECTION_STRING;
+    delete process.env.AZURE_EMAIL_SENDER;
 
     const res = await request(app)
       .post('/api/admin/send-email')
@@ -231,16 +233,18 @@ describe('GET /api/admin/email-config', () => {
     process.env = originalEnv;
   });
 
-  test('should return configured: false when SMTP is not set', async () => {
+  test('should return configured: false when no email service is set', async () => {
     delete process.env.SMTP_HOST;
     delete process.env.SMTP_USER;
     delete process.env.SMTP_PASS;
+    delete process.env.AZURE_COMMUNICATION_CONNECTION_STRING;
+    delete process.env.AZURE_EMAIL_SENDER;
 
     const res = await request(app).get('/api/admin/email-config');
 
     expect(res.status).toBe(200);
     expect(res.body.configured).toBe(false);
-    expect(res.body.message).toContain('SMTP not configured');
+    expect(res.body.message).toMatch(/not configured/i);
   });
 
   test('should return configured: true when SMTP vars are set', async () => {
@@ -253,10 +257,28 @@ describe('GET /api/admin/email-config', () => {
 
     expect(res.status).toBe(200);
     expect(res.body.configured).toBe(true);
+    expect(res.body.provider).toBe('smtp');
     expect(res.body.host).toBe('smtp.test.com');
     expect(res.body.user).toBe('user@test.com');
     expect(res.body.from).toBe('HKBU System <noreply@hkbu.edu.hk>');
-    expect(res.body.message).toContain('Emails will be sent from');
+    expect(res.body.message).toContain('Emails will be sent via');
+  });
+
+  test('should return configured: true when Azure Communication Services vars are set', async () => {
+    delete process.env.SMTP_HOST;
+    delete process.env.SMTP_USER;
+    delete process.env.SMTP_PASS;
+    process.env.AZURE_COMMUNICATION_CONNECTION_STRING = 'endpoint=https://test.communication.azure.com/;accesskey=testkey';
+    process.env.AZURE_EMAIL_SENDER = 'DoNotReply@test.azurecomm.net';
+
+    const res = await request(app).get('/api/admin/email-config');
+
+    expect(res.status).toBe(200);
+    expect(res.body.configured).toBe(true);
+    expect(res.body.provider).toBe('azure-communication-services');
+    expect(res.body.from).toBe('DoNotReply@test.azurecomm.net');
+    expect(res.body.acsEndpoint).toBe('https://test.communication.azure.com/');
+    expect(res.body.message).toContain('azure-communication-services');
   });
 
   test('should not expose password in response', async () => {

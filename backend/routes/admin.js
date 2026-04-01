@@ -2,18 +2,17 @@
  * Admin Routes
  *
  * POST /api/admin/import-students   – import students from Excel (.xlsx)
- * POST /api/admin/send-email        – send notification email to a student (requires SMTP env vars)
+ * POST /api/admin/send-email        – send notification email to a student (Azure Communication Services or SMTP)
  * GET  /api/admin/stats             – quick stats for admin dashboard
- * GET  /api/admin/email-config      – check SMTP email configuration status
+ * GET  /api/admin/email-config      – check email configuration status (ACS or SMTP)
  */
 
 const express    = require('express');
 const multer     = require('multer');
 const XLSX       = require('xlsx');
-const nodemailer = require('nodemailer');
 const Submission = require('../models/Submission.js');
 const User       = require('../models/User.js');
-const { getEmailConfig } = require('../utils/email.js');
+const { getEmailConfig, sendEmail } = require('../utils/email.js');
 
 const router  = express.Router();
 const memUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 10 * 1024 * 1024 } });
@@ -95,30 +94,19 @@ router.post('/admin/import-students', memUpload.single('file'), async (req, res)
 
 // ─── POST /api/admin/send-email ───────────────────────────────────────────────
 // Body: { to, subject, body }
-// Requires env vars: SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_FROM
+// Uses the shared sendEmail() utility which supports Azure Communication Services and SMTP.
 
 router.post('/admin/send-email', async (req, res) => {
   const { to, subject, body } = req.body;
   if (!to || !subject || !body)
     return res.status(400).json({ error: 'to, subject, and body are required' });
 
-  const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_FROM } = process.env;
-  if (!SMTP_HOST || !SMTP_USER || !SMTP_PASS)
-    return res.status(503).json({ error: 'Email not configured. Set SMTP_HOST, SMTP_USER, SMTP_PASS in .env' });
+  const config = getEmailConfig();
+  if (!config.configured)
+    return res.status(503).json({ error: 'Email not configured. Set AZURE_COMMUNICATION_CONNECTION_STRING + AZURE_EMAIL_SENDER, or SMTP_HOST + SMTP_USER + SMTP_PASS in .env' });
 
   try {
-    const transporter = nodemailer.createTransport({
-      host: SMTP_HOST,
-      port: parseInt(SMTP_PORT) || 587,
-      secure: parseInt(SMTP_PORT) === 465,
-      auth: { user: SMTP_USER, pass: SMTP_PASS },
-    });
-    await transporter.sendMail({
-      from: SMTP_FROM || SMTP_USER,
-      to,
-      subject,
-      text: body,
-    });
+    await sendEmail({ to, subject, text: body });
     res.json({ success: true, message: `Email sent to ${to}` });
   } catch (err) {
     console.error('[admin] Email error:', err.message);
@@ -159,19 +147,21 @@ router.get('/admin/stats', async (req, res) => {
 });
 
 // ─── GET /api/admin/email-config ──────────────────────────────────────────────
-// Returns current SMTP configuration status (without exposing password)
+// Returns current email configuration status (without exposing secrets)
 
 router.get('/admin/email-config', (req, res) => {
   const config = getEmailConfig();
   res.json({
     configured: config.configured,
-    host: config.host,
-    port: config.port,
-    user: config.user,
+    provider: config.provider,
+    host: config.host || null,
+    port: config.port || null,
+    user: config.user || null,
     from: config.from,
+    acsEndpoint: config.acsEndpoint || null,
     message: config.configured 
-      ? `Emails will be sent from: ${config.from}` 
-      : 'SMTP not configured. Set SMTP_HOST, SMTP_USER, SMTP_PASS in backend/.env',
+      ? `Emails will be sent via ${config.provider} from: ${config.from}` 
+      : 'Email not configured. Set AZURE_COMMUNICATION_CONNECTION_STRING + AZURE_EMAIL_SENDER, or SMTP_HOST + SMTP_USER + SMTP_PASS in backend/.env',
   });
 });
 
