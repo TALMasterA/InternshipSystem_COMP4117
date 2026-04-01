@@ -260,9 +260,9 @@ describe('PODashboard Component', () => {
     expect(lastCall).toContain('search=Alice');
   });
 
-  // ─── Rejected By Info ─────────────────────────────────────────────────────
+  // ─── Reviewed By Info ──────────────────────────────────────────────────────
 
-  it('should show rejected-by PO email for rejected submissions', async () => {
+  it('should show reviewed-by PO email for rejected submissions', async () => {
     globalThis.fetch = vi.fn()
       .mockResolvedValueOnce({ ok: true, json: async () => ['2025-2026'] })
       .mockResolvedValueOnce({
@@ -283,7 +283,7 @@ describe('PODashboard Component', () => {
     });
   });
 
-  it('should not show rejected-by for non-rejected submissions', async () => {
+  it('should show reviewed-by PO email for approved submissions', async () => {
     globalThis.fetch = vi.fn()
       .mockResolvedValueOnce({ ok: true, json: async () => ['2025-2026'] })
       .mockResolvedValueOnce({
@@ -300,8 +300,29 @@ describe('PODashboard Component', () => {
 
     await vi.waitFor(() => {
       expect(wrapper.text()).toContain('Approved');
+      expect(wrapper.text()).toContain('by po@test.com');
+    });
+  });
+
+  it('should not show reviewed-by for pending submissions', async () => {
+    globalThis.fetch = vi.fn()
+      .mockResolvedValueOnce({ ok: true, json: async () => ['2025-2026'] })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          data: [
+            { id: '1', studentName: 'Carol', studentId: 'S003', organization: 'Org', position: 'Pos', status: 'Pending', academicYear: '2025-2026', reviewedByEmail: '' },
+          ],
+          total: 1, page: 1, limit: 20, pages: 1,
+        }),
+      });
+
+    const wrapper = mount(PODashboard, { global: { plugins: [router] } });
+
+    await vi.waitFor(() => {
+      expect(wrapper.text()).toContain('Pending');
     });
 
-    expect(wrapper.find('.rejected-by').exists()).toBe(false);
+    expect(wrapper.find('.reviewed-by').exists()).toBe(false);
   });
 });

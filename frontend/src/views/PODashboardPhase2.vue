@@ -101,7 +101,7 @@
                     <span class="status-badge" :class="'status-' + (s.phase2Status || 'Submitted').toLowerCase().replace(' ', '-')">
                         {{ s.phase2Status || 'Submitted' }}
                     </span>
-                    <div v-if="s.phase2Status === 'Rejected' && s.phase2ReviewedByEmail" class="rejected-by">
+                    <div v-if="(s.phase2Status === 'Approved' || s.phase2Status === 'Rejected') && s.phase2ReviewedByEmail" class="reviewed-by">
                         by {{ s.phase2ReviewedByEmail }}
                     </div>
                 </div>
@@ -361,9 +361,9 @@ export default {
     box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
 }
 
-.rejected-by {
+.reviewed-by {
     font-size: 10px;
-    color: #721c24;
+    color: var(--color-foreground-secondary, #555);
     margin-top: 2px;
     word-break: break-all;
     line-height: 1.3;

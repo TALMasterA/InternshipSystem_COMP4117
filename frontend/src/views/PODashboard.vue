@@ -111,7 +111,7 @@
         </div>
         <div style="width: 180px">
           <span class="status-badge" :class="'status-' + (s.status || '').toLowerCase()">{{ s.status }}</span>
-          <div v-if="s.status === 'Rejected' && s.reviewedByEmail" class="rejected-by">
+          <div v-if="(s.status === 'Approved' || s.status === 'Rejected') && s.reviewedByEmail" class="reviewed-by">
             by {{ s.reviewedByEmail }}
           </div>
         </div>
@@ -381,9 +381,9 @@ export default {
   box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
 }
 
-.rejected-by {
+.reviewed-by {
   font-size: 10px;
-  color: #721c24;
+  color: var(--color-foreground-secondary, #555);
   margin-top: 2px;
   word-break: break-all;
   line-height: 1.3;
