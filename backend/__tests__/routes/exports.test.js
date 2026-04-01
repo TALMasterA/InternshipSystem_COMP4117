@@ -50,6 +50,11 @@ describe('GET /api/export/applications/pdf', () => {
     expect(res.headers['content-type']).toMatch(/application\/pdf/);
     expect(res.headers['content-disposition']).toMatch(/attachment/);
     expect(res.headers['content-disposition']).toMatch(/internship-applications\.pdf/);
+
+    const raw = Buffer.isBuffer(res.body)
+      ? res.body.toString('latin1')
+      : String(res.text || '');
+    expect(raw.startsWith('%PDF-')).toBe(true);
   });
 
   test('should return PDF even when database is empty', async () => {

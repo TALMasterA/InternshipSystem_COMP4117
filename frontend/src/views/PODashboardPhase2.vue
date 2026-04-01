@@ -26,6 +26,7 @@
 
         <div class="filter-row">
             <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap">
+
                 <!-- Search box -->
                 <div style="display: flex; align-items: center; gap: 6px">
                     <span style="font-size: 12px; font-weight: 500">🔍</span>
@@ -42,9 +43,9 @@
                     <span style="font-size: 12px; font-weight: 500">Status:</span>
                     <select v-model="selectedStatus" class="filter-select" @change="fetchSubmissions(1)">
                         <option value="">All</option>
-                        <option value="submitted">Submitted</option>
-                        <option value="approved">Approved</option>
-                        <option value="rejected">Rejected</option>
+                        <option value="Submitted">Submitted</option>
+                        <option value="Approved">Approved</option>
+                        <option value="Rejected">Rejected</option>
                     </select>
                 </div>
 
@@ -71,13 +72,12 @@
 
         <div class="table-container">
             <!-- Header -->
-            <div class="table-row table-header" style="gap: 16px;">
-                <div style="width: 180px;">Student Name</div>
-                <div style="width: 100px;">Year</div>
-                <div style="flex: 1;">Organization / Position</div>
-                <div style="width: 180px;">Phase 2 Status</div>
-                <div style="width: 120px;">Submitted</div>
-                <div :style="{ width: isAdmin ? '170px' : '100px' }">Actions</div>
+            <div class="table-row table-header">
+                <div style="width: 180px">Student</div>
+                <div style="width: 100px">Year</div>
+                <div style="flex: 1">Organization / Position</div>
+                <div style="width: 180px">Status</div>
+                <div :style="{ width: isAdmin ? '250px' : '180px', textAlign: 'right' }">Actions</div>
             </div>
 
             <div v-if="loading" style="padding: 32px; text-align: center; color: var(--color-foreground-secondary)">Loading…</div>
@@ -87,37 +87,45 @@
             </div>
 
             <!-- Rows -->
-            <div v-for="s in submissions" :key="s._id || s.id" class="table-row table-body-row" style="gap: 16px;">
-                <div style="width: 180px;">
+            <div v-for="s in submissions" :key="s._id || s.id" class="table-row table-body-row">
+                <div style="width: 180px">
                     <div style="font-weight: 500">{{ s.studentName }}</div>
                     <div style="font-size: 11px; color: var(--color-foreground-secondary)">{{ s.studentId }}</div>
                 </div>
                 <div style="width: 100px; font-size: 12px; color: var(--color-foreground-secondary)">{{ s.academicYear || '—' }}</div>
-                <div style="flex: 1;">
+                <div style="flex: 1">
                     <div>{{ s.organization }}</div>
                     <div style="font-size: 11px; color: var(--color-foreground-secondary)">{{ s.position }}</div>
                 </div>
-                <div style="width: 180px;">
-                    <span class="status-badge" :class="'status-' + (s.phase2Status || 'not-started').toLowerCase().replace(' ', '-')">
-                        {{ s.phase2Status || 'Not Started' }}
+                <div style="width: 180px">
+                    <span class="status-badge" :class="'status-' + (s.phase2Status || 'Submitted').toLowerCase().replace(' ', '-')">
+                        {{ s.phase2Status || 'Submitted' }}
                     </span>
                     <div v-if="s.phase2Status === 'Rejected' && s.phase2ReviewedByEmail" class="rejected-by">
                         by {{ s.phase2ReviewedByEmail }}
                     </div>
                 </div>
-                <div style="width: 120px; font-size: 12px; color: var(--color-foreground-secondary)">
-                    {{ s.phase2SubmittedAt ? new Date(s.phase2SubmittedAt).toLocaleDateString() : '—' }}
-                </div>
-                                <div class="actions-cell" :style="{ width: isAdmin ? '170px' : '100px' }">
+                <div :style="{ width: isAdmin ? '250px' : '180px', display: 'flex', gap: '6px', justifyContent: 'flex-end' }">
                     <button class="btn-review" @click="goToReviewDetails(s._id || s.id)">Review</button>
-                                        <button
-                                            v-if="isAdmin"
-                                            class="btn-review"
-                                            @click="deleteSubmission(s._id || s.id)"
-                                            style="margin-left: 6px; background-color: #dc3545"
-                                        >Delete</button>
+                    <button class="btn-dl-pdf" @click="downloadOnePDF(s._id || s.id, s.studentName)" title="Download PDF">📄</button>
+                    <button
+                        v-if="isAdmin"
+                        class="btn-dl-pdf"
+                        @click="deleteSubmission(s._id || s.id)"
+                        title="Delete submission"
+                    >🗑</button>
                 </div>
             </div>
+        </div>
+
+        <!-- Pagination -->
+        <div v-if="totalPages > 1" style="display: flex; align-items: center; gap: 8px; justify-content: center; font-size: 13px">
+            <button class="btn-page" :disabled="currentPage <= 1" @click="fetchSubmissions(currentPage - 1)">← Prev</button>
+            <template v-for="p in pageRange" :key="p">
+                <button class="btn-page" :class="{ 'btn-page-active': p === currentPage }" @click="fetchSubmissions(p)">{{ p }}</button>
+            </template>
+            <button class="btn-page" :disabled="currentPage >= totalPages" @click="fetchSubmissions(currentPage + 1)">Next →</button>
+            <span style="color: var(--color-foreground-secondary)">Page {{ currentPage }} / {{ totalPages }} ({{ totalCount }} total)</span>
         </div>
     </div>
 </template>
@@ -150,6 +158,13 @@ export default {
     computed: {
         isAdmin() {
             return authStore.role === 'admin';
+        },
+        pageRange() {
+            const range = [];
+            const start = Math.max(1, this.currentPage - 2);
+            const end   = Math.min(this.totalPages, this.currentPage + 2);
+            for (let i = start; i <= end; i++) range.push(i);
+            return range;
         },
         filteredSubmissions() {
             if (!this.selectedStatus) {
@@ -217,6 +232,20 @@ export default {
 
         downloadFile(url) {
             window.open(createApiUrl(url), '_blank');
+        },
+
+        async downloadOnePDF(id, name) {
+            try {
+                const safe = (name || id).replace(/[^a-z0-9]/gi, '_');
+                const res = await fetch(createApiUrl(`/api/submission/${id}/download/pdf`));
+                if (!res.ok) throw new Error('Download failed');
+                const blob = await res.blob();
+                const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `${safe}.pdf` });
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(a.href);
+            } catch (e) { alert('PDF download failed: ' + e.message); }
         },
 
         logout() {
@@ -461,5 +490,46 @@ export default {
     height: 20px;
     background-color: var(--color-primary);
     border-radius: 4px;
+}
+
+.btn-dl-pdf {
+    height: 30px;
+    width: 30px;
+    background: white;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-dl-pdf:hover {
+    background: var(--color-background-secondary);
+}
+
+.btn-page {
+    padding: 4px 10px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: white;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.btn-page:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.btn-page-active {
+    background: var(--color-primary);
+    color: white;
+    border-color: var(--color-primary);
+}
+
+.btn-page:hover:not(:disabled):not(.btn-page-active) {
+    background: var(--color-background-secondary);
 }
 </style>

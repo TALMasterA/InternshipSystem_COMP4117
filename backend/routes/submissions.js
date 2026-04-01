@@ -47,31 +47,151 @@ function currentAcademicYear() {
   return now.getMonth() >= 8 ? `${y}-${y + 1}` : `${y - 1}-${y}`;
 }
 
-function buildPdfBody(doc, s) {
-  const line = (label, value) =>
-    doc.fontSize(11).font('Helvetica-Bold').text(`${label}: `, { continued: true })
-       .font('Helvetica').text(String(value || '—'));
+function formatDate(dateValue) {
+  if (!dateValue) return '—';
+  const date = new Date(dateValue);
+  if (Number.isNaN(date.getTime())) return String(dateValue);
+  return date.toLocaleDateString();
+}
 
-  line('Student ID',       s.studentId);
-  line('Email',            s.studentEmail);
-  line('Programme',        s.programme);
-  doc.moveDown(0.3);
-  line('Organization',     s.organization);
-  line('Position',         s.position);
-  line('Duration',         s.duration);
-  line('Hours / Week',     s.hoursPerWeek);
-  doc.moveDown(0.3);
-  line('Supervisor',       s.supervisorName);
-  line('Supervisor Email', s.supervisorEmail);
-  line('Supervisor Phone', s.supervisorPhone);
-  doc.moveDown(0.3);
-  line('Academic Year',    s.academicYear);
-  line('Student Type',     s.isCurrent ? 'Current' : 'Past');
-  line('Status',           s.status);
-  if (s.teacherMessage) line('PO Feedback', s.teacherMessage);
+function normalizeText(value) {
+  if (value === undefined || value === null || value === '') return '—';
+  return String(value);
+}
+
+function statusTheme(status) {
+  const normalized = String(status || '').toLowerCase();
+  if (normalized === 'approved') return { bg: '#DCFCE7', text: '#166534', label: 'Approved' };
+  if (normalized === 'rejected') return { bg: '#FEE2E2', text: '#991B1B', label: 'Rejected' };
+  return { bg: '#FEF3C7', text: '#92400E', label: status || 'Pending' };
+}
+
+function drawStatusPill(doc, x, y, status) {
+  const theme = statusTheme(status);
+  const label = `Status: ${theme.label}`;
+  const width = doc.widthOfString(label) + 18;
+  const height = 18;
+
+  doc.roundedRect(x, y, width, height, 9).fill(theme.bg);
+  doc.fillColor(theme.text)
+    .fontSize(9.5)
+    .font('Helvetica-Bold')
+    .text(label, x + 9, y + 5, { lineBreak: false });
+}
+
+function drawSectionCard(doc, title, rows) {
+  const left = doc.page.margins.left;
+  const width = doc.page.width - doc.page.margins.left - doc.page.margins.right;
+  const rowHeight = 18;
+  const cardHeight = 30 + (rows.length * rowHeight);
+  const top = doc.y;
+
+  const remaining = doc.page.height - doc.page.margins.bottom - top;
+  if (remaining < cardHeight + 8) {
+    doc.addPage();
+  }
+
+  const startY = doc.y;
+  doc.roundedRect(left, startY, width, cardHeight, 6).fill('#F8FAFC');
+
+  doc.fillColor('#1E3A8A')
+    .fontSize(11)
+    .font('Helvetica-Bold')
+    .text(title, left + 12, startY + 10);
+
+  let y = startY + 28;
+  rows.forEach((row, index) => {
+    if (index > 0) {
+      doc.moveTo(left + 12, y - 3)
+        .lineTo(left + width - 12, y - 3)
+        .lineWidth(0.5)
+        .strokeColor('#E2E8F0')
+        .stroke();
+    }
+
+    doc.fillColor('#475569')
+      .fontSize(10)
+      .font('Helvetica-Bold')
+      .text(`${row.label}:`, left + 12, y, { width: 150, lineBreak: false });
+    doc.fillColor('#0F172A')
+      .font('Helvetica')
+      .text(normalizeText(row.value), left + 165, y, { width: width - 178 });
+    y += rowHeight;
+  });
+
+  doc.y = startY + cardHeight + 8;
+}
+
+function renderSubmissionPdf(doc, s) {
+  const pageLeft = doc.page.margins.left;
+  const pageRight = doc.page.width - doc.page.margins.right;
+  const contentWidth = pageRight - pageLeft;
+
+  doc.rect(pageLeft, 38, contentWidth, 62).fill('#EEF2FF');
+  doc.fillColor('#1E40AF')
+    .fontSize(19)
+    .font('Helvetica-Bold')
+    .text('Internship Application', pageLeft + 14, 56);
+  doc.fillColor('#475569')
+    .fontSize(10)
+    .font('Helvetica')
+    .text(`Generated: ${formatDate(new Date())}`, pageLeft + 14, 78);
+
+  drawStatusPill(doc, pageRight - 110, 56, s.status || 'Pending');
+
+  doc.y = 114;
+  doc.fontSize(14)
+    .font('Helvetica-Bold')
+    .fillColor('#0F172A')
+    .text(s.studentName || 'Student', { align: 'left' });
+  doc.fontSize(10)
+    .font('Helvetica')
+    .fillColor('#475569')
+    .text(`Submission ID: ${normalizeText(s._id)}`);
+
+  drawSectionCard(doc, 'Student Details', [
+    { label: 'Student ID', value: s.studentId },
+    { label: 'Email', value: s.studentEmail },
+    { label: 'Programme', value: s.programme },
+    { label: 'Academic Year', value: s.academicYear },
+    { label: 'Student Type', value: s.isCurrent ? 'Current' : 'Past' },
+  ]);
+
+  drawSectionCard(doc, 'Internship Details', [
+    { label: 'Organization', value: s.organization },
+    { label: 'Position', value: s.position },
+    { label: 'Duration', value: s.duration },
+    { label: 'Hours / Week', value: s.hoursPerWeek },
+  ]);
+
+  drawSectionCard(doc, 'Supervisor Details', [
+    { label: 'Supervisor', value: s.supervisorName },
+    { label: 'Supervisor Email', value: s.supervisorEmail },
+    { label: 'Supervisor Phone', value: s.supervisorPhone },
+  ]);
+
+  if (s.teacherMessage) {
+    drawSectionCard(doc, 'PO Feedback', [
+      { label: 'Comment', value: s.teacherMessage },
+    ]);
+  }
+
   if (s.description) {
-    doc.moveDown(0.3).fontSize(11).font('Helvetica-Bold').text('Description:');
-    doc.fontSize(10).font('Helvetica').text(s.description, { width: 480 });
+    const boxTop = doc.y;
+    const boxHeight = Math.max(60, doc.heightOfString(String(s.description), { width: contentWidth - 24 }) + 24);
+    if (doc.page.height - doc.page.margins.bottom - boxTop < boxHeight + 8) doc.addPage();
+
+    const top = doc.y;
+    doc.roundedRect(pageLeft, top, contentWidth, boxHeight, 6).fill('#F8FAFC');
+    doc.fillColor('#1E3A8A')
+      .fontSize(11)
+      .font('Helvetica-Bold')
+      .text('Description', pageLeft + 12, top + 10);
+    doc.fillColor('#0F172A')
+      .fontSize(10.5)
+      .font('Helvetica')
+      .text(String(s.description), pageLeft + 12, top + 28, { width: contentWidth - 24, lineGap: 1.5 });
+    doc.y = top + boxHeight + 8;
   }
 }
 
@@ -539,9 +659,7 @@ router.get('/submission/:id/download/pdf', async (req, res) => {
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Disposition', `attachment; filename="submission_${s.studentId}.pdf"`);
     doc.pipe(res);
-    doc.fontSize(18).font('Helvetica-Bold').text('Internship Application', { align: 'center' }).moveDown();
-    doc.fontSize(11).font('Helvetica').text(`Generated: ${new Date().toLocaleDateString()}`, { align: 'center' }).moveDown();
-    buildPdfBody(doc, s);
+    renderSubmissionPdf(doc, s);
     doc.end();
   } catch (err) { res.status(500).json({ error: 'Failed to generate PDF' }); }
 });
@@ -603,9 +721,7 @@ router.get('/export/submissions/zip', async (req, res) => {
         doc.on('error', reject);
         doc.on('end', () => resolve(Buffer.concat(chunks)));
 
-        doc.fontSize(18).font('Helvetica-Bold').text('Internship Application', { align: 'center' }).moveDown();
-        doc.fontSize(11).font('Helvetica').text(`Generated: ${new Date().toLocaleDateString()}`, { align: 'center' }).moveDown();
-        buildPdfBody(doc, s);
+        renderSubmissionPdf(doc, s);
         doc.end();
       });
 

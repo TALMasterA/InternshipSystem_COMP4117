@@ -234,8 +234,17 @@ export default {
         }
       }
       
-      // Sort by date descending (newest first)
-      return flatHistory.sort((a, b) => new Date(b.date) - new Date(a.date));
+      // Sort by status (rejected first, approved second, pending last), then by date descending
+      return flatHistory.sort((a, b) => {
+        const statusOrder = { 'Rejected': 0, 'Approved': 1, 'Pending': 2 };
+        const statusA = statusOrder[a.status] ?? 3;
+        const statusB = statusOrder[b.status] ?? 3;
+        
+        if (statusA !== statusB) {
+          return statusA - statusB; // Sort by status priority
+        }
+        return new Date(b.date) - new Date(a.date); // Then by date descending (newest first)
+      });
     },
     summaryRows() {
       if (!this.submission) return [];

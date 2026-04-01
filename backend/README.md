@@ -97,7 +97,7 @@ backend/
 | POST | `/api/submission/:id/phase2-approval` | — | PO/Admin approves or rejects Phase 2 |
 | DELETE | `/api/submission/:id` | — | Admin deletes a submission (Phase 1 or Phase 2 record) |
 | GET | `/api/submission/:id/download/csv` | — | Individual CSV download |
-| GET | `/api/submission/:id/download/pdf` | — | Individual PDF download |
+| GET | `/api/submission/:id/download/pdf` | — | Individual PDF download (structured printable layout) |
 | GET | `/api/submission/:id/download/supporting-file` | — | Download/open student uploaded Phase 1 document |
 | GET | `/api/submission/:id/download/phase2-pdf` | — | Download/open student uploaded Phase 2 agreement |
 
@@ -106,7 +106,7 @@ backend/
 |--------|------|--------------|-------------|
 | GET | `/api/export/submissions/zip` | `year`, `status` | ZIP archive of individual PDFs |
 | GET | `/api/export/applications/csv` | — | Bulk CSV export |
-| GET | `/api/export/applications/pdf` | — | Bulk PDF export |
+| GET | `/api/export/applications/pdf` | — | Bulk PDF export (summary + card-style details) |
 
 ### Uploads (Azure Blob helper routes)
 | Method | Path | Description |
