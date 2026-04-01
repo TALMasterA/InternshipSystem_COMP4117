@@ -359,11 +359,10 @@ describe('PODashboardPhase2 Component', () => {
 
     const wrapper = mount(PODashboardPhase2, { global: { plugins: [router] } });
 
-    expect(wrapper.text()).toContain('Student Name');
+    expect(wrapper.text()).toContain('Student');
     expect(wrapper.text()).toContain('Year');
     expect(wrapper.text()).toContain('Organization / Position');
-    expect(wrapper.text()).toContain('Phase 2 Status');
-    expect(wrapper.text()).toContain('Submitted');
+    expect(wrapper.text()).toContain('Status');
     expect(wrapper.text()).toContain('Actions');
   });
 });

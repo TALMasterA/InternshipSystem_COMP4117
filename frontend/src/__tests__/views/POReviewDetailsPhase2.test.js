@@ -116,7 +116,7 @@ describe('POReviewDetailsPhase2 Component', () => {
     await wrapper.find('.btn-save').trigger('click');
 
     await vi.waitFor(() => {
-      expect(wrapper.text()).toContain('Decision saved successfully!');
+      expect(wrapper.text()).toContain('Decision saved successfully.');
     });
 
     expect(globalThis.fetch).toHaveBeenCalledWith(
