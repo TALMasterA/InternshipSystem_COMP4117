@@ -97,41 +97,25 @@
           </button>
         </div>
 
-        <div style="font-size: 13px; font-weight: 500; margin-bottom: 6px">Feedback (optional for approval, required for rejection)</div>
+        <div style="font-size: 13px; font-weight: 500; margin-bottom: 6px">
+          Feedback / Message <span v-if="poDecision === 'rejected'" style="color: var(--color-error)">*</span>
+        </div>
         <textarea
           v-model="poMessage"
-          rows="6"
-          placeholder="Add any notes or feedback…"
-          style="
-            width: 100%;
-            padding: 12px;
-            border: 1px solid var(--color-border);
-            border-radius: var(--radius-md);
-            font-family: inherit;
-            font-size: 13px;
-            color: var(--color-foreground);
-            background-color: var(--color-background);
-            resize: vertical;
-          "
+          placeholder="Enter feedback for the student (required when rejecting)"
+          style="width: 100%; height: 80px; border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 8px; resize: none; font-size: 13px; box-sizing: border-box"
         ></textarea>
 
-        <!-- Error / Success Messages -->
-        <div v-if="saveError" style="color: #d32f2f; font-size: 12px; margin-top: 8px; padding: 8px; background-color: #ffebee; border-radius: 4px">
-          ⚠ {{ saveError }}
-        </div>
-        <div v-if="saveSuccess" style="color: #388e3c; font-size: 12px; margin-top: 8px; padding: 8px; background-color: #e8f5e9; border-radius: 4px">
-          ✓ Decision saved successfully!
-        </div>
+        <div v-if="saveError" style="color: var(--color-error); font-size: 12px; margin-top: 4px">{{ saveError }}</div>
+        <div v-if="saveSuccess" style="color: var(--color-success); font-size: 12px; margin-top: 4px">Decision saved successfully.</div>
 
-        <!-- Save Button -->
-        <button
-          class="btn-save"
-          @click="saveDecision"
-          :disabled="saving"
-          style="margin-top: 16px"
-        >
-          {{ saving ? "Saving…" : "Save Decision" }}
-        </button>
+        <div class="action-row" style="margin-top: var(--spacing-md)">
+          <button class="btn-reset" @click="exportCSV">📊 Export CSV</button>
+          <button class="btn-reset" @click="exportPDF">📄 Export PDF</button>
+          <button class="btn-save" @click="saveDecision" :disabled="saving">
+            {{ saving ? 'Saving…' : 'Save Decision' }}
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -231,6 +215,52 @@ export default {
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
+    },
+    exportCSV() {
+      const s = this.submission;
+      const rows = [
+        ["Student Name",    s.studentName   || ""],
+        ["Student ID",      s.studentId     || ""],
+        ["Organization",    s.organization  || ""],
+        ["Position",        s.position      || ""],
+        ["Phase 1 Status",  s.status        || "Pending"],
+        ["Phase 2 Status",  s.phase2Status  || "Submitted"],
+        ["PO Decision",     this.poDecision || "pending"],
+        ["PO Feedback",     this.poMessage  || ""],
+      ];
+      const csv = rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url  = URL.createObjectURL(blob);
+      const a    = document.createElement("a");
+      a.href = url;
+      a.setAttribute("download", `submission_${s.studentId || "unknown"}.csv`);
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    },
+    exportPDF() {
+      const s = this.submission;
+      const esc = (str) => String(str || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+      const html = `<html><head><meta charset="utf-8"/><title>Phase 2 Agreement - ${esc(s.studentName)}</title>
+        <style>body{font-family:Arial,sans-serif;padding:24px;color:#111}h1{font-size:20px}h2{font-size:14px;margin:16px 0 4px;color:#555;border-bottom:1px solid #ddd;padding-bottom:4px}.row{display:flex;gap:32px;margin-bottom:8px}.field{flex:1}.label{font-size:11px;color:#666;font-weight:600;text-transform:uppercase}.value{font-size:13px;margin-top:2px}.desc{background:#f5f5f5;padding:10px;border-radius:4px;font-size:13px;white-space:pre-wrap}</style>
+        </head><body>
+        <h1>Phase 2 Agreement Review</h1>
+        <h2>Student & Phase 1 Details</h2>
+        <div class="row"><div class="field"><div class="label">Name</div><div class="value">${esc(s.studentName)}</div></div><div class="field"><div class="label">Student ID</div><div class="value">${esc(s.studentId)}</div></div></div>
+        <div class="row"><div class="field"><div class="label">Organization</div><div class="value">${esc(s.organization)}</div></div><div class="field"><div class="label">Position</div><div class="value">${esc(s.position)}</div></div></div>
+        <div class="row"><div class="field"><div class="label">Phase 1 Status</div><div class="value">${esc(s.status)}</div></div><div class="field"><div class="label">Phase 1 Submitted</div><div class="value">${esc(this.formatDate(s.submittedAt))}</div></div></div>
+        <h2>Phase 2 Status</h2>
+        <div class="row"><div class="field"><div class="label">Status</div><div class="value">${esc(s.phase2Status)}</div></div><div class="field"><div class="label">Submitted</div><div class="value">${esc(this.formatDate(s.phase2SubmittedAt))}</div></div></div>
+        <h2>PO Decision</h2>
+        <div class="row"><div class="field"><div class="label">Decision</div><div class="value">${esc(this.poDecision)}</div></div></div>
+        <div class="desc">${esc(this.poMessage)}</div>
+        </body></html>`;
+      const win = window.open("", "_blank");
+      if (!win) { alert("Please allow popups to export PDF"); return; }
+      win.document.write(html);
+      win.document.close();
+      setTimeout(() => { win.focus(); win.print(); }, 500);
     },
   },
 };
@@ -392,5 +422,27 @@ export default {
 .flex-column {
   display: flex;
   flex-direction: column;
+}
+
+.btn-reset {
+  height: 40px;
+  padding: 0 16px;
+  background-color: var(--color-background);
+  border: 1px solid var(--color-border);
+  color: var(--color-foreground);
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.btn-reset:hover {
+  background-color: var(--color-background-secondary);
+}
+
+.action-row {
+  display: flex;
+  gap: var(--spacing-md);
+  justify-content: flex-start;
+  margin-top: var(--spacing-md);
 }
 </style>
