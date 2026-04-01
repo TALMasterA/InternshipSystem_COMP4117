@@ -27,14 +27,17 @@ jest.mock('../../utils/azure-blob.js', () => ({
 jest.mock('../../utils/email.js', () => ({
   notifyAllPOsOfSubmission: jest.fn(async () => ({ sent: 1, failed: 0, errors: [] })),
   sendPhase1ReviewNotification: jest.fn(async () => ({ success: true })),
+  notifyAllPOsOfPhase2Submission: jest.fn(async () => ({ sent: 1, failed: 0, errors: [] })),
+  sendPhase2ReviewNotification: jest.fn(async () => ({ success: true })),
   sendEnrollmentEmail: jest.fn(async () => ({ success: true })),
+  sendEmail: jest.fn(async () => {}),
   getEmailConfig: jest.fn(() => ({ configured: true, provider: 'mock' })),
 }));
 
 const Submission = require('../../models/Submission.js');
 const User = require('../../models/User.js');
 const { createBlob } = require('../../utils/azure-blob.js');
-const { notifyAllPOsOfSubmission, sendPhase1ReviewNotification } = require('../../utils/email.js');
+const { notifyAllPOsOfSubmission, sendPhase1ReviewNotification, notifyAllPOsOfPhase2Submission, sendPhase2ReviewNotification } = require('../../utils/email.js');
 const { connectTestDB, closeTestDB, clearTestDB } = require('../setup.js');
 const createTestApp = require('../app.js');
 
@@ -837,4 +840,102 @@ describe('GET /api/export/submissions/zip', () => {
 
     expect(res.status).toBe(200);
   }, 60000);
+});
+
+// ─── Phase 2 email notifications ─────────────────────────────────────────────
+
+describe('Phase 2 submission email notifications', () => {
+  test('should notify POs when Phase 2 contract is submitted', async () => {
+    const sub = await createSampleSubmission({ status: 'Approved' });
+    const testFilePath = path.join(__dirname, 'test-phase2-notify.pdf');
+    fs.writeFileSync(testFilePath, '%PDF-1.4 fake contract');
+
+    const res = await request(app)
+      .post('/api/submission-phase2')
+      .field('submissionId', sub._id.toString())
+      .attach('file', testFilePath, { contentType: 'application/pdf' });
+
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+
+    // Allow async notification to fire
+    await new Promise(r => setTimeout(r, 100));
+    expect(notifyAllPOsOfPhase2Submission).toHaveBeenCalledWith(
+      expect.objectContaining({
+        studentName: sub.studentName,
+        studentId: sub.studentId,
+        organization: sub.organization,
+      }),
+      expect.anything()
+    );
+
+    fs.unlinkSync(testFilePath);
+  });
+});
+
+describe('Phase 2 review email notifications', () => {
+  test('should notify student when Phase 2 contract is approved', async () => {
+    const sub = await createSampleSubmission({
+      status: 'Approved',
+      phase2Status: 'Submitted',
+      phase2UploadedFile: 'azure:test-blob.pdf',
+    });
+
+    const res = await request(app)
+      .post(`/api/submission/${sub._id}/phase2-approval`)
+      .send({ approval: 'approved', message: 'Good contract', reviewerName: 'Dr. Test' });
+
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+
+    await new Promise(r => setTimeout(r, 100));
+    expect(sendPhase2ReviewNotification).toHaveBeenCalledWith(
+      expect.objectContaining({
+        studentEmail: sub.studentEmail,
+        status: 'Approved',
+        feedback: 'Good contract',
+      })
+    );
+  });
+
+  test('should notify student when Phase 2 contract is rejected', async () => {
+    const sub = await createSampleSubmission({
+      status: 'Approved',
+      phase2Status: 'Submitted',
+      phase2UploadedFile: 'azure:test-blob.pdf',
+    });
+
+    const res = await request(app)
+      .post(`/api/submission/${sub._id}/phase2-approval`)
+      .send({ approval: 'rejected', message: 'Please fix formatting', reviewerName: 'Dr. Test' });
+
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+
+    await new Promise(r => setTimeout(r, 100));
+    expect(sendPhase2ReviewNotification).toHaveBeenCalledWith(
+      expect.objectContaining({
+        studentEmail: sub.studentEmail,
+        status: 'Rejected',
+        feedback: 'Please fix formatting',
+      })
+    );
+  });
+
+  test('should still send notification even without feedback message', async () => {
+    const sub = await createSampleSubmission({
+      status: 'Approved',
+      phase2Status: 'Submitted',
+      phase2UploadedFile: 'azure:test-blob.pdf',
+    });
+
+    const res = await request(app)
+      .post(`/api/submission/${sub._id}/phase2-approval`)
+      .send({ approval: 'approved' });
+
+    expect(res.status).toBe(200);
+
+    await new Promise(r => setTimeout(r, 100));
+    expect(sendPhase2ReviewNotification).toHaveBeenCalled();
+  });
 });

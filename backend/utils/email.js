@@ -432,6 +432,160 @@ ${emailDate}`;
   }
 }
 
+/**
+ * Sends a notification email to a single PO/admin when a student submits Phase 2 contract.
+ * @param {object} options
+ * @param {string} options.poEmail Recipient PO/teacher email address.
+ * @param {string} options.poName PO/teacher name (optional).
+ * @param {string} options.studentName Student's name.
+ * @param {string} options.studentId Student's ID.
+ * @param {string} options.organization Organization name.
+ * @returns {Promise<{success: boolean, error?: string, sentFrom?: string, provider?: string}>}
+ */
+async function sendPhase2SubmissionNotification({ poEmail, poName, studentName, studentId, organization }) {
+  const config = getEmailConfig();
+  if (!config.configured) {
+    console.warn('[email] No email service configured — skipping Phase 2 submission notification to', poEmail);
+    return { success: false, error: 'Email service not configured' };
+  }
+
+  const displayPoName = poName || 'Programme Officer';
+  const emailDate = formatEmailDate(new Date());
+
+  const subject = `Phase 2 Contract Submission - ${studentName} (${studentId})`;
+  const text = `Dear ${displayPoName},
+
+A student has submitted their Phase 2 Internship Contract/Agreement and requires your review.
+
+Student Details:
+- Name: ${studentName}
+- Student ID: ${studentId}
+- Organization: ${organization}
+
+Please log in to the Internship System to review and approve/reject this contract.
+
+Best regards,
+HKBU Health and Social Well-Being
+${emailDate}`;
+
+  try {
+    await sendEmail({ to: poEmail, subject, text });
+    console.log(`[email] Phase 2 submission notification sent to ${poEmail} via ${config.provider}`);
+    return { success: true, sentFrom: config.from, provider: config.provider };
+  } catch (err) {
+    console.error(`[email] Failed to send Phase 2 notification to ${poEmail}:`, err.message);
+    return { success: false, error: err.message };
+  }
+}
+
+/**
+ * Sends Phase 2 submission notifications to all PO/admin users.
+ * Adds a stagger delay between sends to avoid Azure rate-limiting.
+ * @param {object} submissionData
+ * @param {string} submissionData.studentName
+ * @param {string} submissionData.studentId
+ * @param {string} submissionData.organization
+ * @param {mongoose.Model} UserModel - The User model to query PO/admin users.
+ * @returns {Promise<{sent: number, failed: number, errors: string[]}>}
+ */
+async function notifyAllPOsOfPhase2Submission(submissionData, UserModel) {
+  const { studentName, studentId, organization } = submissionData;
+  const STAGGER_DELAY_MS = 12000;
+
+  try {
+    const poUsers = await UserModel.find({ role: { $in: ['po', 'admin'] } }).select('email name').lean();
+    if (poUsers.length === 0) {
+      console.warn('[email] No PO/admin users found to notify about Phase 2 submission');
+      return { sent: 0, failed: 0, errors: ['No PO/admin users found'] };
+    }
+
+    const results = { sent: 0, failed: 0, errors: [] };
+    for (let i = 0; i < poUsers.length; i++) {
+      const po = poUsers[i];
+      if (i > 0) await module.exports.delay(STAGGER_DELAY_MS);
+      const result = await sendPhase2SubmissionNotification({
+        poEmail: po.email, poName: po.name, studentName, studentId, organization,
+      });
+      if (result.success) results.sent++;
+      else { results.failed++; results.errors.push(`${po.email}: ${result.error}`); }
+    }
+    console.log(`[email] Phase 2 submission notifications: ${results.sent} sent, ${results.failed} failed`);
+    return results;
+  } catch (err) {
+    console.error('[email] Error notifying POs of Phase 2 submission:', err.message);
+    return { sent: 0, failed: 0, errors: [err.message] };
+  }
+}
+
+/**
+ * Sends a notification email to a student after PO reviews their Phase 2 contract.
+ * @param {object} options
+ * @param {string} options.studentEmail Student's email address.
+ * @param {string} options.studentName Student's name.
+ * @param {string} options.studentId Student's ID.
+ * @param {string} options.organization Organization name.
+ * @param {string} options.status 'Approved' or 'Rejected'.
+ * @param {string} options.feedback PO's feedback message.
+ * @param {string} options.reviewerName Name of the PO who reviewed.
+ * @returns {Promise<{success: boolean, error?: string, sentFrom?: string, provider?: string}>}
+ */
+async function sendPhase2ReviewNotification({ studentEmail, studentName, studentId, organization, status, feedback, reviewerName }) {
+  const config = getEmailConfig();
+  if (!config.configured) {
+    console.warn('[email] No email service configured — skipping Phase 2 review notification to', studentEmail);
+    return { success: false, error: 'Email service not configured' };
+  }
+
+  const displayName = studentName || 'Student';
+  const emailDate = formatEmailDate(new Date());
+  const isApproved = status === 'Approved';
+  const reviewerInfo = reviewerName ? ` by ${reviewerName}` : '';
+
+  let subject, text;
+
+  if (isApproved) {
+    subject = `Phase 2 Contract Approved - ${organization}`;
+    text = `Dear ${displayName} (${studentId}),
+
+Congratulations! Your Phase 2 Internship Contract/Agreement for "${organization}" has been approved${reviewerInfo}.
+
+Your internship application process is now complete. Please follow any further instructions from the Programme Office.${feedback ? `\n\nFeedback from ${reviewerName || 'Programme Officer'}:\n${feedback}` : ''}
+
+If you have any questions, please contact the Programme Office.
+
+Best regards,
+HKBU Health and Social Well-Being
+${emailDate}`;
+  } else {
+    subject = `Phase 2 Contract Requires Revision - ${organization}`;
+    text = `Dear ${displayName} (${studentId}),
+
+Your Phase 2 Internship Contract/Agreement for "${organization}" requires revision.
+
+Reviewed by: ${reviewerName || 'Programme Officer'}
+
+Feedback:
+${feedback || 'Please contact the Programme Office for details.'}
+
+Please review the feedback carefully and resubmit your Phase 2 contract as soon as possible through the Internship System.
+
+If you have any questions, please contact the Programme Office.
+
+Best regards,
+HKBU Health and Social Well-Being
+${emailDate}`;
+  }
+
+  try {
+    await sendEmail({ to: studentEmail, subject, text });
+    console.log(`[email] Phase 2 review notification (${status}) sent to ${studentEmail} via ${config.provider}`);
+    return { success: true, sentFrom: config.from, provider: config.provider };
+  } catch (err) {
+    console.error(`[email] Failed to send Phase 2 review notification to ${studentEmail}:`, err.message);
+    return { success: false, error: err.message };
+  }
+}
+
 module.exports = { 
   sendEmail, 
   sendEmailViaAzure,
@@ -440,6 +594,9 @@ module.exports = {
   sendPhase1SubmissionNotification,
   notifyAllPOsOfSubmission,
   sendPhase1ReviewNotification,
+  sendPhase2SubmissionNotification,
+  notifyAllPOsOfPhase2Submission,
+  sendPhase2ReviewNotification,
   formatEmailDate, 
   getEmailConfig,
   delay,

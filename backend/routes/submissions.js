@@ -20,7 +20,7 @@ const JSZip       = require('jszip');
 const { upload }  = require('../middleware/upload.js');
 const Submission  = require('../models/Submission.js');
 const { createBlob, generateBlobSasUri, resolveStorageConnectionString } = require('../utils/azure-blob.js');
-const { sendEmail, notifyAllPOsOfSubmission, sendPhase1ReviewNotification } = require('../utils/email.js');
+const { sendEmail, notifyAllPOsOfSubmission, sendPhase1ReviewNotification, notifyAllPOsOfPhase2Submission, sendPhase2ReviewNotification } = require('../utils/email.js');
 const User = require('../models/User.js');
 
 const router = express.Router();
@@ -373,6 +373,17 @@ router.post('/submission-phase2', upload.single('file'), async (req, res) => {
       return res.status(404).json({ error: 'Submission not found' });
     }
 
+    // Send notification emails to all PO/admin users (non-blocking)
+    notifyAllPOsOfPhase2Submission({
+      studentName: submission.studentName,
+      studentId: submission.studentId,
+      organization: submission.organization,
+    }, User).then(result => {
+      console.log('[submissions] Phase 2 PO notification result:', result);
+    }).catch(err => {
+      console.error('[submissions] Failed to send Phase 2 PO notifications:', err.message);
+    });
+
     res.json({ success: true, message: 'Phase 2 agreement submitted for review' });
   } catch (err) {
     console.error('[phase2] Submit error:', err.message);
@@ -407,21 +418,19 @@ router.post('/submission/:id/phase2-approval', async (req, res) => {
       return res.status(404).json({ error: 'Submission not found' });
     }
 
-    // Send notification email to student
-    if (updated.studentEmail && message) {
-      try {
-        const subject = `Feedback on your Phase 2 submission for ${updated.organization}`;
-        const text = `Dear ${updated.studentName || 'Student'},\n\n`
-          + `Your Programme Officer has left feedback on your Phase 2 submission for "${updated.organization}".\n\n`
-          + `Status: ${statusMap[approval]}\n`
-          + `Message: ${message}\n\n`
-          + `You can view your submission details by logging into the portal.\n\n`
-          + `Regards,\nThe Internship System`;
-        
-        await sendEmail({ to: updated.studentEmail, subject, text });
-      } catch (emailErr) {
-        console.error(`[phase2] Failed to send approval email to ${updated.studentEmail}:`, emailErr.message);
-      }
+    // Send notification email to student for approval/rejection (non-blocking)
+    if (updated.studentEmail && (approval === 'approved' || approval === 'rejected')) {
+      sendPhase2ReviewNotification({
+        studentEmail: updated.studentEmail,
+        studentName: updated.studentName,
+        studentId: updated.studentId,
+        organization: updated.organization,
+        status: statusMap[approval],
+        feedback: message || '',
+        reviewerName: updated.phase2ReviewedBy || '',
+      }).catch(err => {
+        console.error(`[phase2] Failed to send review notification to ${updated.studentEmail}:`, err.message);
+      });
     }
 
     res.json({ success: true, submission: { ...updated, id: updated._id } });
