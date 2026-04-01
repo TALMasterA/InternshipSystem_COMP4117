@@ -745,6 +745,11 @@ describe('GET /api/submission/:id/download/pdf', () => {
     expect(res.status).toBe(200);
     expect(res.headers['content-type']).toMatch(/application\/pdf/);
     expect(res.headers['content-disposition']).toMatch(/attachment/);
+
+    const raw = Buffer.isBuffer(res.body)
+      ? res.body.toString('latin1')
+      : String(res.text || '');
+    expect(raw.startsWith('%PDF-')).toBe(true);
   });
 
   test('should return 404 for non-existent submission', async () => {
