@@ -68,6 +68,12 @@ describe('Login Component', () => {
     expect(wrapper.find('button.login-btn').exists()).toBe(true);
   });
 
+  it('should render the HKBU logo', () => {
+    const logo = wrapper.find('.login-logo');
+    expect(logo.exists()).toBe(true);
+    expect(logo.attributes('src')).toBe('/hkbu-logo-full.webp');
+  });
+
   it('should have email and password inputs', () => {
     const inputs = wrapper.findAll('input');
     expect(inputs[0].attributes('type')).toBe('email');

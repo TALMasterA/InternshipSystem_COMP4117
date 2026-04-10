@@ -63,12 +63,52 @@ describe('AdminPanel Component', () => {
 
     const wrapper = mount(AdminPanel, { global: { plugins: [router] } });
 
-    expect(wrapper.text()).toContain('Admin Panel');
+    expect(wrapper.find('.page-title').text()).toBe('Admin Panel');
+  });
+
+  it('should render HKBU logo in nav bar', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => mockStats,
+    });
+
+    const wrapper = mount(AdminPanel, { global: { plugins: [router] } });
+
+    const logo = wrapper.find('.nav-logo');
+    expect(logo.exists()).toBe(true);
+    expect(logo.attributes('src')).toBe('/hkbu-logo.png');
+  });
+
+  it('should render nav title', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => mockStats,
+    });
+
+    const wrapper = mount(AdminPanel, { global: { plugins: [router] } });
+
+    expect(wrapper.find('.nav-title').text()).toBe('Health & Social Well-Being Internship');
+  });
+
+  it('should render tab navigation with SVG icons', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => mockStats,
+    });
+
+    const wrapper = mount(AdminPanel, { global: { plugins: [router] } });
+
+    const tabs = wrapper.findAll('.tab-item');
+    expect(tabs.length).toBe(3);
+    expect(tabs[0].text()).toContain('Manage Submissions');
+    expect(tabs[1].text()).toContain('Manage Users');
+    expect(tabs[2].text()).toContain('Import & Email');
+    expect(tabs[0].find('svg').exists()).toBe(true);
   });
 
   // ─── Stats Display ────────────────────────────────────────────────────────
 
-  it('should display stats when loaded', async () => {
+  it('should display users stat card when loaded', async () => {
     globalThis.fetch = vi.fn().mockResolvedValue({
       ok: true,
       json: async () => mockStats,
@@ -77,15 +117,26 @@ describe('AdminPanel Component', () => {
     const wrapper = mount(AdminPanel, { global: { plugins: [router] } });
 
     await vi.waitFor(() => {
-      expect(wrapper.text()).toContain('10');
-      expect(wrapper.text()).toContain('Total Submissions');
-      expect(wrapper.text()).toContain('4');
-      expect(wrapper.text()).toContain('Pending');
-      expect(wrapper.text()).toContain('3');
-      expect(wrapper.text()).toContain('Approved');
-      expect(wrapper.text()).toContain('Rejected');
+      const statCards = wrapper.findAll('.stat-card');
+      expect(statCards.length).toBe(1);
       expect(wrapper.text()).toContain('5');
       expect(wrapper.text()).toContain('Users');
+    });
+  });
+
+  it('should not display submission stat cards', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => mockStats,
+    });
+
+    const wrapper = mount(AdminPanel, { global: { plugins: [router] } });
+
+    await vi.waitFor(() => {
+      expect(wrapper.text()).not.toContain('Total Submissions');
+      expect(wrapper.find('.stat-card-pending').exists()).toBe(false);
+      expect(wrapper.find('.stat-card-approved').exists()).toBe(false);
+      expect(wrapper.find('.stat-card-rejected').exists()).toBe(false);
     });
   });
 
@@ -236,7 +287,7 @@ describe('AdminPanel Component', () => {
 
   // ─── Import Section ──────────────────────────────────────────────────────
 
-  it('should render import section', async () => {
+  it('should render import section in Import & Email tab', async () => {
     globalThis.fetch = vi.fn().mockResolvedValue({
       ok: true,
       json: async () => mockStats,
@@ -244,7 +295,24 @@ describe('AdminPanel Component', () => {
 
     const wrapper = mount(AdminPanel, { global: { plugins: [router] } });
 
+    wrapper.vm.activeTab = 'import';
+    await wrapper.vm.$nextTick();
+
     expect(wrapper.text()).toContain('Import Students from Excel');
+  });
+
+  it('should not show import/email in submissions tab', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => mockStats,
+    });
+
+    const wrapper = mount(AdminPanel, { global: { plugins: [router] } });
+
+    // Default tab is submissions
+    expect(wrapper.vm.activeTab).toBe('submissions');
+    expect(wrapper.text()).not.toContain('Import Students from Excel');
+    expect(wrapper.text()).not.toContain('Send Bulk Notification');
   });
 
   it('should handle file selection for import', async () => {
@@ -307,13 +375,16 @@ describe('AdminPanel Component', () => {
 
   // ─── Bulk Email Section ───────────────────────────────────────────────────
 
-  it('should render bulk email section', async () => {
+  it('should render bulk email section in Import & Email tab', async () => {
     globalThis.fetch = vi.fn().mockResolvedValue({
       ok: true,
       json: async () => mockStats,
     });
 
     const wrapper = mount(AdminPanel, { global: { plugins: [router] } });
+
+    wrapper.vm.activeTab = 'import';
+    await wrapper.vm.$nextTick();
 
     expect(wrapper.text()).toContain('Send Bulk Notification');
   });
@@ -364,6 +435,7 @@ describe('AdminPanel Component', () => {
 
     const wrapper = mount(AdminPanel, { global: { plugins: [router] } });
 
+    wrapper.vm.activeTab = 'users';
     wrapper.vm.showCreateUser = true;
     await wrapper.vm.$nextTick();
 
@@ -433,6 +505,42 @@ describe('AdminPanel Component', () => {
 
     expect(wrapper.vm.createUserError).toContain('8 digits');
     expect(globalThis.fetch).toHaveBeenCalledTimes(1);
+  });
+
+  // ─── Phase 2 Fields ──────────────────────────────────────────────────────
+
+  it('should display Phase 2 fields when record is loaded', async () => {
+    globalThis.fetch = vi.fn()
+      .mockResolvedValueOnce({ ok: true, json: async () => mockStats })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          id: '123',
+          studentName: 'Alice',
+          studentId: 'S001',
+          organization: 'Corp',
+          position: 'Intern',
+          status: 'Approved',
+          phase2Status: 'Submitted',
+          phase2UploadedFile: 'contract.pdf',
+          phase2Message: 'Looks good',
+        }),
+      });
+
+    const wrapper = mount(AdminPanel, { global: { plugins: [router] } });
+
+    await vi.waitFor(() => {
+      expect(wrapper.text()).toContain('Edit Submission Record');
+    });
+
+    wrapper.vm.editId = 'S001';
+    await wrapper.vm.loadEditRecord();
+    await wrapper.vm.$nextTick();
+
+    expect(wrapper.text()).toContain('Phase 1');
+    expect(wrapper.text()).toContain('Phase 2');
+    expect(wrapper.text()).toContain('Phase 2 Status');
+    expect(wrapper.text()).toContain('Phase 2 PO Feedback');
   });
 
   // ─── Navigation Links ────────────────────────────────────────────────────

@@ -1,156 +1,198 @@
 <template>
-  <div class="dashboard-container">
-    <!-- Header -->
-    <div class="header-bar">
-      <div class="flex-column">
-        <div style="color: var(--color-foreground); font-size: 20px; font-weight: 600">
-          My Internship Submission
+  <div class="po-page">
+    <!-- Top Navigation Bar -->
+    <nav class="top-nav">
+      <div class="top-nav-inner">
+        <div class="nav-brand">
+          <img :src="logoUrl" alt="HKBU" class="nav-logo" />
+          <span class="nav-title">Health & Social Well-Being Internship</span>
         </div>
-      </div>
-      <div style="color: var(--color-foreground-secondary); font-size: 13px; display: flex; align-items: center; gap: 8px">
-        <span>{{ userHeaderText }}</span>
-        <span
-          style="cursor: pointer; margin-left: 20px; color: var(--color-primary)"
-          @click="logout"
-          >Logout</span
-        >
-      </div>
-    </div>
-
-    <!-- Loading -->
-    <div v-if="loading" style="padding: 40px; text-align: center; color: var(--color-foreground-secondary)">
-      Loading your submission…
-    </div>
-
-    <!-- No Submission -->
-    <div v-else-if="!submission" class="status-card" style="align-items: center; gap: var(--spacing-md)">
-      <div style="font-size: 14px; color: var(--color-foreground-secondary)">You have not submitted an internship application yet.</div>
-      <button class="btn-review" style="width: 180px" @click="$router.push('/submission-form')">Start Application</button>
-    </div>
-
-    <!-- Submission exists -->
-    <template v-else>
-      <!-- Rejection Alert -->
-      <div v-if="submission.status === 'Rejected'" class="rejection-alert">
-        <div style="font-weight: 600; margin-bottom: 4px">⚠ Your application was Rejected</div>
-        <div style="font-size: 13px; margin-bottom: 12px">{{ submission.teacherMessage || 'No reason provided.' }}</div>
-        <button class="btn-resubmit" @click="resubmitApplication">
-          📝 Submit New Application
-        </button>
-        <div style="font-size: 11px; color: var(--color-foreground-secondary); margin-top: 8px">
-          Note: A new submission will be created. Your previous rejected submission will be kept for records.
-        </div>
-      </div>
-
-      <!-- Status Card -->
-      <div class="status-card">
-        <div style="color: var(--color-primary); font-size: 12px; font-weight: 500">Current Status</div>
-        <div style="display: flex; align-items: center; gap: 12px">
-          <div style="color: var(--color-primary); font-size: 16px; font-weight: 600">{{ statusMessage }}</div>
-          <span class="status-badge" :class="statusBadgeClass(submission.status)">{{ normalizedStatus }}</span>
-        </div>
-        <div style="font-size: 12px; color: var(--color-foreground-secondary)">
-          Academic Year: {{ submission.academicYear || '—' }}
-          <span v-if="submission.organization"> &nbsp;|&nbsp; {{ submission.organization }}</span>
-        </div>
-      </div>
-
-      <!-- PO Note -->
-      <div class="teacher-info-card">
-        <div style="display: flex; justify-content: space-between; align-items: center">
-          <div style="font-size: 14px; font-weight: 600; color: var(--color-foreground)">Programme Office Note</div>
-          <div :class="['teacher-status', teacherStatusClass]">{{ teacherStatusText }}</div>
-        </div>
-        <div style="margin-top: 8px; color: var(--color-foreground-secondary); font-size: 13px">
-          <div v-if="submission.teacherMessage">{{ submission.teacherMessage }}</div>
-          <div v-else style="font-style: italic">No message from the Programme Office yet.</div>
-        </div>
-      </div>
-
-      <!-- Submission Details Table -->
-      <div class="teacher-info-card">
-        <div style="font-size: 14px; font-weight: 600; color: var(--color-foreground); margin-bottom: 12px">Submission Summary</div>
-        <table style="width:100%; border-collapse: collapse; font-size: 13px">
-          <tr v-for="row in summaryRows" :key="row.label">
-            <td style="padding: 4px 8px; font-weight: 500; color: var(--color-foreground-secondary); width: 180px">{{ row.label }}</td>
-            <td style="padding: 4px 8px; color: var(--color-foreground)">{{ row.value || '—' }}</td>
-          </tr>
-        </table>
-      </div>
-
-      <!-- Phase 2: Agreement Submission (only if Phase 1 approved) -->
-      <div v-if="submission.status === 'Approved'" class="status-card" style="border-left: 4px solid var(--color-primary); background: #f0f8ff">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px">
-          <div>
-            <div style="color: var(--color-primary); font-size: 12px; font-weight: 500">Phase 2: Signed Agreement</div>
-            <div style="color: var(--color-foreground); font-size: 16px; font-weight: 600; margin-top: 4px">{{ phase2StatusMessage }}</div>
-          </div>
-          <span v-if="submission.phase2Status && submission.phase2Status !== 'Not Started'" class="status-badge" :class="'status-' + submission.phase2Status.toLowerCase().replace(' ', '-')">
-            {{ submission.phase2Status }}
+        <div class="nav-actions">
+          <span class="nav-user-info">
+            <svg class="nav-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            {{ userHeaderText }}
+          </span>
+          <span class="nav-link nav-link-logout" @click="logout">
+            <svg class="nav-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            Logout
           </span>
         </div>
-        <div style="font-size: 13px; color: var(--color-foreground-secondary); margin-bottom: 12px">
-          Upload your signed internship agreement document to complete Phase 2.
-        </div>
-        <button v-if="submission.phase2Status === 'Not Started' || submission.phase2Status === 'Rejected'" class="btn-review" @click="$router.push('/student-phase2-contract')">
-          📄 {{ submission.phase2Status === 'Rejected' ? 'Resubmit Agreement' : 'Submit Agreement' }}
+      </div>
+    </nav>
+
+    <div class="dashboard-container">
+      <!-- Page heading -->
+      <div class="page-heading">
+        <h1 class="page-title">My Internship Submission</h1>
+        <p class="page-subtitle">Track the status of your internship application</p>
+      </div>
+
+      <!-- Loading -->
+      <div v-if="loading" class="loading-card">
+        <svg class="spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10" stroke-dasharray="31.4 31.4" stroke-linecap="round"><animateTransform attributeName="transform" type="rotate" from="0 12 12" to="360 12 12" dur="1s" repeatCount="indefinite"/></circle></svg>
+        Loading your submission…
+      </div>
+
+      <!-- No Submission -->
+      <div v-else-if="!submission" class="section-card empty-state-card">
+        <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <div class="empty-text">You have not submitted an internship application yet.</div>
+        <button class="btn-primary" @click="$router.push('/submission-form')">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Start Application
         </button>
-        <div v-else style="font-size: 13px; color: var(--color-foreground-secondary)">
-          <div v-if="submission.phase2SubmittedAt">Submitted on {{ formatDate(submission.phase2SubmittedAt) }}</div>
-          <div v-if="submission.phase2Message" style="margin-top: 8px; padding: 8px; background: var(--color-background); border-radius: 4px">
-            <strong>Feedback:</strong> {{ submission.phase2Message }}
-          </div>
-        </div>
       </div>
 
-      <!-- Progress Steps -->
-      <div class="flex-column" style="gap: var(--spacing-md)">
-        <div style="color: var(--color-foreground); font-size: 14px; font-weight: 600">Form Progress</div>
-        <div class="flex-column" style="gap: var(--spacing-sm)">
-          <div
-            v-for="(step, index) in steps"
-            :key="index"
-            class="step-item"
-            :class="{ 'step-active': step.active }"
-            @click="handleStepClick(step)"
-          >
-            <div class="check-icon" :class="{ 'icon-completed': step.completed, 'icon-current': step.active && !step.completed }">
-              {{ step.completed ? '✓' : step.number }}
+      <!-- Submission exists -->
+      <template v-else>
+        <!-- Rejection Alert -->
+        <div v-if="submission.status === 'Rejected'" class="rejection-alert">
+          <div class="rejection-header">
+            <svg class="rejection-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            Your application was Rejected
+          </div>
+          <div class="rejection-reason">{{ submission.teacherMessage || 'No reason provided.' }}</div>
+          <button class="btn-resubmit" @click="resubmitApplication">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            Submit New Application
+          </button>
+          <div class="rejection-note">
+            Note: A new submission will be created. Your previous rejected submission will be kept for records.
+          </div>
+        </div>
+
+        <!-- Status Card -->
+        <div class="section-card status-overview">
+          <div class="status-overview-top">
+            <div>
+              <div class="status-label">Current Status</div>
+              <div class="status-message">{{ statusMessage }}</div>
+              <div class="status-meta">
+                Academic Year: {{ submission.academicYear || '—' }}
+                <span v-if="submission.organization"> &nbsp;|&nbsp; {{ submission.organization }}</span>
+              </div>
             </div>
-            <div :style="{ color: 'var(--color-foreground)', fontSize: '13px', fontWeight: step.active ? '600' : '400', cursor: step.active ? 'pointer' : 'default' }">
-              {{ step.title }}
+            <span class="status-badge" :class="statusBadgeClass(submission.status)">{{ normalizedStatus }}</span>
+          </div>
+        </div>
+
+        <!-- PO Note -->
+        <div class="section-card">
+          <div class="section-header">
+            <div class="section-title">
+              <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+              Programme Office Note
+            </div>
+            <span class="teacher-status" :class="teacherStatusClass">{{ teacherStatusText }}</span>
+          </div>
+          <div class="section-body">
+            <div v-if="submission.teacherMessage">{{ submission.teacherMessage }}</div>
+            <div v-else class="muted-text">No message from the Programme Office yet.</div>
+          </div>
+        </div>
+
+        <!-- Submission Details Table -->
+        <div class="section-card">
+          <div class="section-title">
+            <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            Submission Summary
+          </div>
+          <div class="details-table-wrap">
+            <table class="details-table">
+              <tbody>
+                <tr v-for="row in summaryRows" :key="row.label">
+                  <td class="detail-label">{{ row.label }}</td>
+                  <td class="detail-value">{{ row.value || '—' }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Phase 2: Agreement Submission (only if Phase 1 approved) -->
+        <div v-if="submission.status === 'Approved'" class="section-card phase2-card">
+          <div class="phase2-header">
+            <div>
+              <div class="phase2-label">Phase 2: Signed Agreement</div>
+              <div class="phase2-status-msg">{{ phase2StatusMessage }}</div>
+            </div>
+            <span v-if="submission.phase2Status && submission.phase2Status !== 'Not Started'" class="status-badge" :class="'status-' + submission.phase2Status.toLowerCase().replace(' ', '-')">
+              {{ submission.phase2Status }}
+            </span>
+          </div>
+          <div class="phase2-body">
+            Upload your signed internship agreement document to complete Phase 2.
+          </div>
+          <button v-if="submission.phase2Status === 'Not Started' || submission.phase2Status === 'Rejected'" class="btn-primary" @click="$router.push('/student-phase2-contract')">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            {{ submission.phase2Status === 'Rejected' ? 'Resubmit Agreement' : 'Submit Agreement' }}
+          </button>
+          <div v-else class="phase2-info">
+            <div v-if="submission.phase2SubmittedAt">Submitted on {{ formatDate(submission.phase2SubmittedAt) }}</div>
+            <div v-if="submission.phase2Message" class="phase2-feedback">
+              <strong>Feedback:</strong> {{ submission.phase2Message }}
             </div>
           </div>
         </div>
-      </div>
 
-      <!-- Submission History (if multiple submissions) -->
-      <div v-if="allSubmissions.length > 1" class="teacher-info-card">
-        <div style="font-size: 14px; font-weight: 600; color: var(--color-foreground); margin-bottom: 12px">Submission History</div>
-        <table style="width:100%; border-collapse: collapse; font-size: 12px">
-          <thead>
-            <tr style="background: var(--color-background-secondary)">
-              <th style="padding: 8px; text-align: left; border-bottom: 1px solid var(--color-border)">Phase</th>
-              <th style="padding: 8px; text-align: left; border-bottom: 1px solid var(--color-border)">Date</th>
-              <th style="padding: 8px; text-align: left; border-bottom: 1px solid var(--color-border)">Organization</th>
-              <th style="padding: 8px; text-align: left; border-bottom: 1px solid var(--color-border)">Position</th>
-              <th style="padding: 8px; text-align: center; border-bottom: 1px solid var(--color-border)">Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="sub in submissionHistoryFlat" :key="sub.key" :style="{ background: sub.id === (submission._id || submission.id) && sub.phase === 'Phase 1' ? '#e3f2fd' : 'transparent' }">
-              <td style="padding: 8px; border-bottom: 1px solid var(--color-border)">{{ sub.phase }}</td>
-              <td style="padding: 8px; border-bottom: 1px solid var(--color-border)">{{ sub.date }}</td>
-              <td style="padding: 8px; border-bottom: 1px solid var(--color-border)">{{ sub.organization }}</td>
-              <td style="padding: 8px; border-bottom: 1px solid var(--color-border)">{{ sub.position }}</td>
-              <td style="padding: 8px; text-align: center; border-bottom: 1px solid var(--color-border)">
-                <span class="status-badge" :class="statusBadgeClass(sub.status)">{{ sub.status || 'Pending' }}</span>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </template>
+        <!-- Progress Steps -->
+        <div class="section-card">
+          <div class="section-title">
+            <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            Form Progress
+          </div>
+          <div class="steps-list">
+            <div
+              v-for="(step, index) in steps"
+              :key="index"
+              class="step-item"
+              :class="{ 'step-active': step.active }"
+              @click="handleStepClick(step)"
+            >
+              <div class="check-icon" :class="{ 'icon-completed': step.completed, 'icon-current': step.active && !step.completed }">
+                <svg v-if="step.completed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" class="check-svg"><polyline points="20 6 9 17 4 12"/></svg>
+                <span v-else>{{ step.number }}</span>
+              </div>
+              <div class="step-label" :class="{ 'step-label-active': step.active, 'step-label-completed': step.completed }">
+                {{ step.title }}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Submission History (if multiple submissions) -->
+        <div v-if="allSubmissions.length > 1" class="section-card">
+          <div class="section-title">
+            <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            Submission History
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Phase</th>
+                  <th>Date</th>
+                  <th>Organization</th>
+                  <th>Position</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="sub in submissionHistoryFlat" :key="sub.key" :class="{ 'row-current': sub.id === (submission._id || submission.id) && sub.phase === 'Phase 1' }">
+                  <td>{{ sub.phase }}</td>
+                  <td>{{ sub.date }}</td>
+                  <td>{{ sub.organization }}</td>
+                  <td>{{ sub.position }}</td>
+                  <td>
+                    <span class="status-badge" :class="statusBadgeClass(sub.status)">{{ sub.status || 'Pending' }}</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </template>
+    </div>
   </div>
 </template>
 
@@ -163,6 +205,7 @@ export default {
   name: "StudentDashboard",
   data() {
     return {
+      logoUrl: '/hkbu-logo.png',
       authStore,
       loading: true,
       submission: null,   // the student's most recent active submission
@@ -374,145 +417,457 @@ export default {
 </script>
 
 <style scoped>
-.dashboard-container {
-  max-width: 1024px;
-  margin: 0 auto;
+/* ── Page base ────────────────────────────────────────────────────────── */
+.po-page {
   min-height: 100vh;
-  background-color: var(--color-background);
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-lg);
-  padding: var(--spacing-lg);
+  background: #f0f2f5;
 }
 
-.header-bar {
-  width: 100%;
-  height: 60px;
+/* ── Top navigation ───────────────────────────────────────────────────── */
+.top-nav {
+  background: #fff;
   border-bottom: 1px solid var(--color-border);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+.top-nav-inner {
+  max-width: 1280px;
+  margin: 0 auto;
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  align-items: center;
-  padding-bottom: var(--spacing-md);
+  padding: 0 var(--spacing-lg);
+  height: 56px;
 }
-
-.status-card {
-  width: 100%;
-  background-color: var(--color-primary-light);
-  border: 1px solid var(--color-primary);
-  border-radius: var(--radius-lg);
-  padding: var(--spacing-md);
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-md);
-  box-sizing: border-box;
-}
-
-.step-item {
+.nav-brand {
   display: flex;
   align-items: center;
-  gap: var(--spacing-sm);
-  padding: var(--spacing-sm);
-  border-radius: var(--radius-sm);
-  transition: background-color 0.2s ease;
+  gap: 10px;
 }
-
-.step-active {
-  background-color: var(--color-background-secondary);
-  border-radius: var(--radius-md);
+.nav-logo {
+  height: 32px;
+  width: auto;
+  object-fit: contain;
 }
-
-.check-icon {
-  width: 24px;
-  height: 24px;
-  background-color: var(--color-primary);
-  border-radius: 4px;
+.nav-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--color-foreground);
+  letter-spacing: -0.02em;
+}
+.nav-actions {
   display: flex;
-  justify-content: center;
   align-items: center;
-  color: white;
-  font-size: 14px;
-  font-weight: 600;
+  gap: 6px;
+}
+.nav-user-info {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: #555;
+  padding: 6px 12px;
+}
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  color: #555;
+  transition: background 0.15s;
+}
+.nav-link:hover { background: #f5f5f5; }
+.nav-link-logout:hover { background: #fef2f2; color: #dc2626; }
+.nav-link-icon {
+  width: 16px;
+  height: 16px;
   flex-shrink: 0;
 }
 
-.icon-completed {
-  background-color: var(--color-success);
+/* ── Dashboard container ──────────────────────────────────────────────── */
+.dashboard-container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: var(--spacing-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
 
-.icon-current {
-  background-color: var(--color-primary);
+/* ── Page heading ─────────────────────────────────────────────────────── */
+.page-heading { margin-bottom: 4px; }
+.page-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--color-foreground);
+  margin: 0;
+}
+.page-subtitle {
+  font-size: 14px;
+  color: #666;
+  margin: 4px 0 0;
+}
+
+/* ── Loading ──────────────────────────────────────────────────────────── */
+.loading-card {
   display: flex;
+  align-items: center;
   justify-content: center;
+  gap: 12px;
+  padding: 48px;
+  color: #666;
+  font-size: 14px;
+}
+.spinner {
+  width: 24px;
+  height: 24px;
+  color: var(--color-primary);
+}
+
+/* ── Section cards ────────────────────────────────────────────────────── */
+.section-card {
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  padding: 20px 24px;
+}
+
+/* ── Empty state ──────────────────────────────────────────────────────── */
+.empty-state-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 48px 24px;
+}
+.empty-icon {
+  width: 48px;
+  height: 48px;
+  color: #aaa;
+}
+.empty-text {
+  font-size: 15px;
+  color: #666;
+}
+
+/* ── Buttons ──────────────────────────────────────────────────────────── */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  background: var(--color-primary);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.btn-primary:hover { opacity: 0.88; }
+.btn-icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+/* ── Rejection alert ──────────────────────────────────────────────────── */
+.rejection-alert {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-left: 4px solid #dc2626;
+  border-radius: 8px;
+  padding: 20px 24px;
+}
+.rejection-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #991b1b;
+  margin-bottom: 6px;
+}
+.rejection-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+.rejection-reason {
+  font-size: 13px;
+  color: #991b1b;
+  margin-bottom: 14px;
+}
+.btn-resubmit {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #dc2626;
+  color: #fff;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.btn-resubmit:hover { background: #b91c1c; }
+.rejection-note {
+  font-size: 12px;
+  color: #666;
+  margin-top: 10px;
+}
+
+/* ── Status overview ──────────────────────────────────────────────────── */
+.status-overview {
+  border-left: 4px solid var(--color-primary);
+}
+.status-overview-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+.status-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-primary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.status-message {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--color-foreground);
+  margin-top: 4px;
+}
+.status-meta {
+  font-size: 13px;
+  color: #666;
+  margin-top: 4px;
+}
+
+/* ── Section headers / titles ─────────────────────────────────────────── */
+.section-header {
+  display: flex;
+  justify-content: space-between;
   align-items: center;
 }
-
-.teacher-info-card {
-  width: 100%;
-  background-color: var(--color-background-secondary);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  padding: var(--spacing-md);
-  box-sizing: border-box;
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-foreground);
+  margin-bottom: 12px;
 }
+.section-icon {
+  width: 18px;
+  height: 18px;
+  color: var(--color-primary);
+  flex-shrink: 0;
+}
+.section-body {
+  font-size: 13px;
+  color: #555;
+  margin-top: 8px;
+}
+.muted-text {
+  font-style: italic;
+  color: #999;
+}
+
+/* ── Teacher status badge ─────────────────────────────────────────────── */
 .teacher-status {
   font-weight: 600;
-  padding: 6px 10px;
+  padding: 4px 12px;
   border-radius: 16px;
   font-size: 12px;
+  white-space: nowrap;
 }
-.status-approved {
-  background-color: #e6f4ea;
-  color: #137333;
-  border: 1px solid #a7e1b8;
-}
-.status-rejected {
-  background-color: #fff1f0;
-  color: #a8071a;
-  border: 1px solid #f5c2c2;
-}
-.status-pending {
-  background-color: #fff7e6;
-  color: #ad6f00;
-  border: 1px solid #fde3a7;
-}
-.rejection-alert {
-  width: 100%;
-  background-color: #fff1f0;
-  border: 1px solid #f5c2c2;
-  border-left: 4px solid #a8071a;
-  border-radius: var(--radius-md);
-  padding: var(--spacing-md);
-  color: #a8071a;
-  box-sizing: border-box;
-}
+.status-approved { background: #dcfce7; color: #166534; }
+.status-rejected { background: #fef2f2; color: #991b1b; }
+.status-pending  { background: #fef9c3; color: #854d0e; }
+
+/* ── Status badges ────────────────────────────────────────────────────── */
 .status-badge {
-  padding: 3px 10px;
+  padding: 4px 12px;
   border-radius: 12px;
   font-size: 12px;
   font-weight: 600;
+  white-space: nowrap;
 }
-.status-pending  { background: #fff7e6; color: #ad6f00; border: 1px solid #fde3a7; }
-.status-approved { background: #e6f4ea; color: #137333; border: 1px solid #a7e1b8; }
-.status-rejected { background: #fff1f0; color: #a8071a; border: 1px solid #f5c2c2; }
-.btn-review {
-  background-color: var(--color-primary);
-  color: white;
-  border: none;
-  padding: 8px 16px;
-  border-radius: var(--radius-md);
-  cursor: pointer;
-  font-size: 13px;
+.status-pending   { background: #fef9c3; color: #854d0e; }
+.status-approved  { background: #dcfce7; color: #166534; }
+.status-rejected  { background: #fef2f2; color: #991b1b; }
+.status-submitted { background: #dbeafe; color: #1e40af; }
+.status-not-started { background: #f3f4f6; color: #6b7280; }
+
+/* ── Details table ────────────────────────────────────────────────────── */
+.details-table-wrap { overflow-x: auto; }
+.details-table {
+  width: 100%;
+  border-collapse: collapse;
 }
-.btn-review:hover { opacity: 0.85; }
-.btn-resubmit {
-  background-color: #1976d2;
-  color: white;
-  border: none;
-  padding: 10px 20px;
-  border-radius: var(--radius-md);
-  cursor: pointer;
+.details-table tr:not(:last-child) {
+  border-bottom: 1px solid #f3f4f6;
+}
+.detail-label {
+  padding: 8px 12px 8px 0;
   font-size: 13px;
+  font-weight: 500;
+  color: #666;
+  width: 180px;
+  white-space: nowrap;
+}
+.detail-value {
+  padding: 8px 0;
+  font-size: 13px;
+  color: var(--color-foreground);
+}
+
+/* ── Phase 2 card ─────────────────────────────────────────────────────── */
+.phase2-card {
+  border-left: 4px solid var(--color-primary);
+  background: linear-gradient(135deg, #f0f8ff 0%, #fff 100%);
+}
+.phase2-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.phase2-label {
+  font-size: 12px;
   font-weight: 600;
+  color: var(--color-primary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
-.btn-resubmit:hover { background-color: #1565c0; }
+.phase2-status-msg {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--color-foreground);
+  margin-top: 4px;
+}
+.phase2-body {
+  font-size: 13px;
+  color: #666;
+  margin-bottom: 14px;
+}
+.phase2-info {
+  font-size: 13px;
+  color: #666;
+}
+.phase2-feedback {
+  margin-top: 8px;
+  padding: 10px;
+  background: #f9fafb;
+  border-radius: 6px;
+  border: 1px solid #e5e7eb;
+}
+
+/* ── Progress steps ───────────────────────────────────────────────────── */
+.steps-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.step-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  transition: background 0.15s;
+}
+.step-active {
+  background: #eef2ff;
+}
+.check-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  background: #d1d5db;
+  flex-shrink: 0;
+}
+.icon-completed {
+  background: #16a34a;
+}
+.icon-current {
+  background: var(--color-primary);
+}
+.check-svg {
+  width: 14px;
+  height: 14px;
+}
+.step-label {
+  font-size: 13px;
+  color: #555;
+}
+.step-label-active {
+  font-weight: 600;
+  color: var(--color-primary);
+  cursor: pointer;
+}
+.step-label-completed {
+  color: #16a34a;
+}
+
+/* ── Data table (history) ─────────────────────────────────────────────── */
+.table-wrap {
+  overflow-x: auto;
+  margin-top: 4px;
+}
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.data-table th {
+  text-align: left;
+  padding: 10px 12px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #666;
+  border-bottom: 2px solid #e5e7eb;
+}
+.data-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #f3f4f6;
+  color: var(--color-foreground);
+}
+.data-table tbody tr:hover {
+  background: #f9fafb;
+}
+.row-current {
+  background: #eff6ff !important;
+}
+
+/* ── Responsive ───────────────────────────────────────────────────────── */
+@media (max-width: 640px) {
+  .top-nav-inner { padding: 0 12px; }
+  .nav-title { display: none; }
+  .dashboard-container { padding: 16px; }
+  .detail-label { width: 140px; }
+  .status-overview-top { flex-direction: column; }
+  .phase2-header { flex-direction: column; align-items: flex-start; gap: 8px; }
+}
 </style>

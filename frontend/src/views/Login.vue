@@ -1,56 +1,24 @@
 <template>
   <div class="login-container">
     <div class="login-card">
-      <div class="flex-column align-center" style="gap: var(--spacing-sm)">
-        <div
-          style="
-            color: var(--color-foreground);
-            font-size: 24px;
-            font-weight: 600;
-          "
-        >
-          Internship System
-        </div>
-        <div style="color: var(--color-foreground-secondary); font-size: 12px">
-          HSWB3005 Summer Internship
-        </div>
+      <div class="login-header">
+        <img :src="logoUrl" alt="Hong Kong Baptist University" class="login-logo" />
+        <div class="login-title">Internship System</div>
+        <div class="login-subtitle">HSWB3005 Summer Internship</div>
       </div>
 
-      <div class="flex-column" style="gap: var(--spacing-md)">
-        <div class="flex-column" style="gap: 4px">
-          <label
-            style="
-              color: var(--color-foreground);
-              font-size: 13px;
-              font-weight: 500;
-            "
-            >Email Address</label
-          >
+      <div class="form-fields">
+        <div class="field-group">
+          <label class="field-label">Email Address</label>
           <input type="email" class="input-field" v-model="email" />
         </div>
-        <div class="flex-column" style="gap: 4px">
-          <label
-            style="
-              color: var(--color-foreground);
-              font-size: 13px;
-              font-weight: 500;
-            "
-            >Password</label
-          >
+        <div class="field-group">
+          <label class="field-label">Password</label>
           <input type="password" class="input-field" v-model="password" />
         </div>
       </div>
 
-      <div
-        v-if="errorMessage"
-        style="
-          color: red;
-          font-size: 12px;
-          padding: 8px;
-          background-color: #ffe6e6;
-          border-radius: 4px;
-        "
-      >
+      <div v-if="errorMessage" class="error-message">
         {{ errorMessage }}
       </div>
 
@@ -71,6 +39,7 @@ export default {
     return {
       email: '',
       password: '',
+      logoUrl: '/hkbu-logo-full.webp',
       errorMessage: '',
       isLoading: false,
     };
@@ -115,39 +84,97 @@ export default {
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  gap: var(--spacing-xl);
-  background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('/login-bg.webp') center/cover no-repeat;
+  background: linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.55)), url('/login-bg-campus.webp') center/cover no-repeat;
   background-attachment: fixed;
 }
 
 .login-card {
-  width: 400px;
-  background-color: var(--color-background);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  padding: var(--spacing-lg);
+  width: 420px;
+  background-color: #fff;
+  border-radius: 12px;
+  padding: 36px 32px;
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-lg);
+  gap: 24px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+}
+
+/* ── Header ─────────────────────────────────────────────── */
+.login-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.login-logo {
+  height: 64px;
+  width: auto;
+  object-fit: contain;
+}
+.login-title {
+  color: #1a1a1a;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.login-subtitle {
+  color: #666;
+  font-size: 13px;
+}
+
+/* ── Form Fields ────────────────────────────────────────── */
+.form-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.field-label {
+  color: #333;
+  font-size: 13px;
+  font-weight: 500;
 }
 
 .input-field {
   width: 100%;
-  height: 40px;
-  background-color: var(--color-background-secondary);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  padding: 0 12px;
+  height: 42px;
+  background-color: #f8f9fa;
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+  padding: 0 14px;
   box-sizing: border-box;
   font-family: "Inter", sans-serif;
+  font-size: 14px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.input-field:focus {
+  outline: none;
+  border-color: #0066cc;
+  box-shadow: 0 0 0 3px rgba(0,102,204,0.1);
+  background-color: #fff;
 }
 
+/* ── Error ──────────────────────────────────────────────── */
+.error-message {
+  color: #d32f2f;
+  font-size: 13px;
+  padding: 10px 14px;
+  background-color: #ffebee;
+  border-radius: 8px;
+  border-left: 3px solid #d32f2f;
+}
+
+/* ── Button ─────────────────────────────────────────────── */
 .login-btn {
   width: 100%;
   height: 44px;
-  background-color: var(--color-primary);
+  background-color: #0066cc;
   border: none;
-  border-radius: var(--radius-md);
+  border-radius: 8px;
   color: white;
   font-weight: 600;
   cursor: pointer;
@@ -155,10 +182,24 @@ export default {
   justify-content: center;
   align-items: center;
   font-size: 14px;
+  transition: background-color 0.15s;
 }
-
+.login-btn:hover:not(:disabled) {
+  background-color: #0052a3;
+}
 .login-btn:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+
+/* ── Responsive ─────────────────────────────────────────── */
+@media (max-width: 480px) {
+  .login-card {
+    width: calc(100% - 32px);
+    padding: 28px 20px;
+  }
+  .login-logo {
+    height: 48px;
+  }
 }
 </style>

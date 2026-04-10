@@ -86,8 +86,8 @@ describe('PODashboardPhase2 Component', () => {
 
     const wrapper = mount(PODashboardPhase2, { global: { plugins: [router] } });
 
-    expect(wrapper.text()).toContain('Internship Submissions');
-    expect(wrapper.text()).toContain('Review Queue');
+    expect(wrapper.text()).toContain('Health & Social Well-Being Internship');
+    expect(wrapper.text()).toContain('Submission Review Queue');
   });
 
   it('should render phase tabs with Phase 2 active', async () => {
@@ -100,7 +100,7 @@ describe('PODashboardPhase2 Component', () => {
 
     expect(wrapper.text()).toContain('Phase 1');
     expect(wrapper.text()).toContain('Phase 2');
-    expect(wrapper.find('.tab-active').text()).toContain('Phase 2');
+    expect(wrapper.find('button.tab-active').text()).toContain('Phase 2');
   });
 
   // ─── Contracts Table ──────────────────────────────────────────────────────
@@ -359,10 +359,108 @@ describe('PODashboardPhase2 Component', () => {
 
     const wrapper = mount(PODashboardPhase2, { global: { plugins: [router] } });
 
+    await vi.waitFor(() => {
+      expect(wrapper.vm.loading).toBe(false);
+    });
+
     expect(wrapper.text()).toContain('Student');
     expect(wrapper.text()).toContain('Year');
     expect(wrapper.text()).toContain('Organization / Position');
     expect(wrapper.text()).toContain('Status');
     expect(wrapper.text()).toContain('Actions');
+  });
+
+  // ─── Logo & Heading ───────────────────────────────────────────────────────
+
+  it('should display HKBU logo in navigation bar', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => mockContracts,
+    });
+
+    const wrapper = mount(PODashboardPhase2, { global: { plugins: [router] } });
+
+    const logo = wrapper.find('.nav-logo');
+    expect(logo.exists()).toBe(true);
+    expect(logo.attributes('src')).toBe('/hkbu-logo.png');
+  });
+
+  it('should display page heading as Submission Review Queue', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => mockContracts,
+    });
+
+    const wrapper = mount(PODashboardPhase2, { global: { plugins: [router] } });
+
+    expect(wrapper.find('.page-title').text()).toBe('Submission Review Queue');
+  });
+
+  // ─── Stat Cards ───────────────────────────────────────────────────────────
+
+  it('should display stat cards with correct counts', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => mockContracts,
+    });
+
+    const wrapper = mount(PODashboardPhase2, { global: { plugins: [router] } });
+
+    await vi.waitFor(() => {
+      expect(wrapper.vm.submissions.length).toBe(3);
+    });
+
+    expect(wrapper.vm.submittedCount).toBe(1);
+    expect(wrapper.vm.approvedCount).toBe(1);
+    expect(wrapper.vm.rejectedCount).toBe(1);
+
+    const cards = wrapper.findAll('.stat-card');
+    expect(cards.length).toBe(4);
+  });
+
+  // ─── Year Filter ──────────────────────────────────────────────────────────
+
+  it('should populate year filter from API', async () => {
+    globalThis.fetch = vi.fn()
+      .mockResolvedValueOnce({ ok: true, json: async () => ['2024-2025', '2025-2026'] })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ data: mockContracts, total: 3, page: 1, pages: 1 }) });
+
+    const wrapper = mount(PODashboardPhase2, { global: { plugins: [router] } });
+
+    await vi.waitFor(() => {
+      expect(wrapper.vm.availableYears.length).toBe(2);
+    });
+
+    expect(wrapper.vm.availableYears).toContain('2024-2025');
+    expect(wrapper.vm.availableYears).toContain('2025-2026');
+  });
+
+  // ─── Student name fallback ────────────────────────────────────────────────
+
+  it('should display student name from "student" field when "studentName" is absent', async () => {
+    const apiContracts = [
+      {
+        id: '10',
+        student: 'Fallback Name',
+        studentId: 'S010',
+        organization: 'Org X',
+        position: 'Intern',
+        academicYear: '2025-2026',
+        phase2Status: 'Submitted',
+      },
+    ];
+
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => apiContracts,
+    });
+
+    const wrapper = mount(PODashboardPhase2, { global: { plugins: [router] } });
+
+    await vi.waitFor(() => {
+      expect(wrapper.vm.submissions.length).toBe(1);
+    });
+
+    expect(wrapper.text()).toContain('Fallback Name');
   });
 });

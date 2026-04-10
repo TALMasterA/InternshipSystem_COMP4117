@@ -37,6 +37,16 @@ describe('StudentPhase2Contract Component', () => {
 
   // ─── Rendering ──────────────────────────────────────────────────────────
 
+  it('should render the HKBU logo in navigation', () => {
+    const logo = wrapper.find('.nav-logo');
+    expect(logo.exists()).toBe(true);
+    expect(logo.attributes('src')).toBe('/hkbu-logo.png');
+  });
+
+  it('should render the nav title', () => {
+    expect(wrapper.find('.nav-title').text()).toBe('Health & Social Well-Being Internship');
+  });
+
   it('should render the page title', () => {
     expect(wrapper.text()).toContain('Phase 2: Contract Submission');
   });

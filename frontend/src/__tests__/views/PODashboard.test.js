@@ -56,7 +56,7 @@ describe('PODashboard Component', () => {
 
     const wrapper = mount(PODashboard, { global: { plugins: [router] } });
 
-    expect(wrapper.text()).toContain('Internship Submissions');
+    expect(wrapper.text()).toContain('Health & Social Well-Being Internship');
   });
 
   it('should render phase tabs', async () => {
@@ -324,5 +324,107 @@ describe('PODashboard Component', () => {
     });
 
     expect(wrapper.find('.reviewed-by').exists()).toBe(false);
+  });
+
+  // ─── Summary Stats ────────────────────────────────────────────────────────
+
+  it('should render summary stat cards', async () => {
+    globalThis.fetch = vi.fn()
+      .mockResolvedValueOnce({ ok: true, json: async () => ['2025-2026'] })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          data: [
+            { id: '1', studentName: 'A', studentId: 'S1', organization: 'O', position: 'P', status: 'Pending', academicYear: '2025-2026' },
+            { id: '2', studentName: 'B', studentId: 'S2', organization: 'O', position: 'P', status: 'Approved', academicYear: '2025-2026' },
+            { id: '3', studentName: 'C', studentId: 'S3', organization: 'O', position: 'P', status: 'Rejected', academicYear: '2025-2026' },
+          ],
+          total: 3, page: 1, limit: 20, pages: 1,
+        }),
+      });
+
+    const wrapper = mount(PODashboard, { global: { plugins: [router] } });
+
+    await vi.waitFor(() => {
+      expect(wrapper.vm.loading).toBe(false);
+    });
+
+    expect(wrapper.vm.pendingCount).toBe(1);
+    expect(wrapper.vm.approvedCount).toBe(1);
+    expect(wrapper.vm.rejectedCount).toBe(1);
+    expect(wrapper.findAll('.stat-card').length).toBe(4);
+  });
+
+  // ─── Navigation ───────────────────────────────────────────────────────────
+
+  it('should show admin panel link for admin role', async () => {
+    authStore.role = 'admin';
+    globalThis.fetch = vi.fn()
+      .mockResolvedValueOnce({ ok: true, json: async () => [] })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ data: [], total: 0, page: 1, limit: 20, pages: 0 }) });
+
+    const wrapper = mount(PODashboard, { global: { plugins: [router] } });
+    expect(wrapper.text()).toContain('Admin Panel');
+  });
+
+  it('should not show admin panel link for PO role', async () => {
+    authStore.role = 'po';
+    globalThis.fetch = vi.fn()
+      .mockResolvedValueOnce({ ok: true, json: async () => [] })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ data: [], total: 0, page: 1, limit: 20, pages: 0 }) });
+
+    const wrapper = mount(PODashboard, { global: { plugins: [router] } });
+    expect(wrapper.text()).not.toContain('Admin Panel');
+  });
+
+  // ─── Year Filter Population ────────────────────────────────────────────────
+
+  it('should populate year filter from API', async () => {
+    globalThis.fetch = vi.fn()
+      .mockResolvedValueOnce({ ok: true, json: async () => ['2025-2026', '2024-2025'] })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ data: [], total: 0, page: 1, limit: 20, pages: 0 }) });
+
+    const wrapper = mount(PODashboard, { global: { plugins: [router] } });
+
+    await vi.waitFor(() => {
+      expect(wrapper.vm.availableYears).toEqual(['2025-2026', '2024-2025']);
+    });
+  });
+
+  // ─── Review Navigation ─────────────────────────────────────────────────────
+
+  it('should navigate to review details on Review click', async () => {
+    globalThis.fetch = vi.fn()
+      .mockResolvedValueOnce({ ok: true, json: async () => [] })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ data: [], total: 0, page: 1, limit: 20, pages: 0 }) });
+
+    const wrapper = mount(PODashboard, { global: { plugins: [router] } });
+    wrapper.vm.goToReviewDetails('abc123');
+
+    await vi.waitFor(() => {
+      expect(router.currentRoute.value.path).toBe('/po-review-details/abc123');
+    });
+  });
+
+  // ─── Branding ──────────────────────────────────────────────────────────────
+
+  it('should render HKBU logo in navigation bar', async () => {
+    globalThis.fetch = vi.fn()
+      .mockResolvedValueOnce({ ok: true, json: async () => [] })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ data: [], total: 0, page: 1, limit: 20, pages: 0 }) });
+
+    const wrapper = mount(PODashboard, { global: { plugins: [router] } });
+    const logo = wrapper.find('.nav-logo');
+    expect(logo.exists()).toBe(true);
+    expect(logo.attributes('alt')).toBe('HKBU');
+  });
+
+  it('should render Submission Review Queue heading', async () => {
+    globalThis.fetch = vi.fn()
+      .mockResolvedValueOnce({ ok: true, json: async () => [] })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ data: [], total: 0, page: 1, limit: 20, pages: 0 }) });
+
+    const wrapper = mount(PODashboard, { global: { plugins: [router] } });
+    expect(wrapper.text()).toContain('Submission Review Queue');
   });
 });

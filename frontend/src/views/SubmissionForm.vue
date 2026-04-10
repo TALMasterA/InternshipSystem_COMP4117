@@ -1,246 +1,250 @@
 <template>
-  <div class="form-page">
+  <div class="po-page">
+    <!-- Top Navigation Bar -->
+    <nav class="top-nav">
+      <div class="top-nav-inner">
+        <div class="nav-brand">
+          <img :src="logoUrl" alt="HKBU" class="nav-logo" />
+          <span class="nav-title">Health & Social Well-Being Internship</span>
+        </div>
+        <div class="nav-actions">
+          <span class="nav-link" @click="$router.push('/student-dashboard')">
+            <svg class="nav-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            Dashboard
+          </span>
+        </div>
+      </div>
+    </nav>
+
+    <div class="dashboard-container">
 
     <!-- ===== SUCCESS STATE ===== -->
-    <div v-if="submitSuccess" style="text-align: center; padding: 48px 24px; max-width: 480px; margin: 48px auto;">
-      <div style="width: 64px; height: 64px; background: #e8f5e9; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 24px; font-size: 32px; color: #388e3c;">&#10003;</div>
-      <h2 style="font-size: 22px; font-weight: 600; color: #1a1a1a; margin: 0 0 12px;">Application Submitted!</h2>
-      <p style="font-size: 14px; color: #555; line-height: 1.6; margin: 0 0 32px;">Your internship application has been received and is under review. The Programme Office will notify you of the outcome.</p>
+    <div v-if="submitSuccess" class="success-card">
+      <div class="success-icon-circle">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <h2 class="success-heading">Application Submitted!</h2>
+      <p class="success-text">Your internship application has been received and is under review. The Programme Office will notify you of the outcome.</p>
       <button class="btn-submit" style="width: auto; padding: 10px 28px;" @click="$router.push('/student-dashboard')">Go to My Dashboard</button>
     </div>
 
     <!-- ===== FORM CONTENT ===== -->
     <template v-if="!submitSuccess">
-    
-    <!-- Resubmission Banner -->
-    <div v-if="isResubmission" style="background: #e3f2fd; border: 1px solid #1976d2; border-left: 4px solid #1976d2; padding: 12px 16px; border-radius: 4px; margin-bottom: var(--spacing-lg)">
-      <div style="font-weight: 600; color: #1565c0; margin-bottom: 4px">📝 Resubmission Mode</div>
-      <div style="font-size: 13px; color: #1976d2">You are submitting a new application. Your previous rejected submission will be kept for records. Please review and update the information below.</div>
+
+    <!-- Page heading -->
+    <div class="page-heading">
+      <h1 class="page-title">Information Submission</h1>
+      <p class="page-subtitle">HSWB3005 Summer Internship - Complete all required fields below</p>
     </div>
-    
-    <!-- Header -->
-    <div style="margin-bottom: var(--spacing-lg)">
-      <h1
-        style="
-          font-size: 28px;
-          font-weight: 600;
-          margin: 0;
-          color: var(--color-foreground);
-        "
-      >
-        Internship Information Submission
-      </h1>
-      <p
-        style="
-          font-size: 14px;
-          color: var(--color-foreground-secondary);
-          margin: 8px 0 0 0;
-        "
-      >
-        HSWB3005 Summer Internship - Complete all required fields below
-      </p>
+
+    <!-- Resubmission Banner -->
+    <div v-if="isResubmission" class="resubmission-banner">
+      <svg class="resubmission-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      <div>
+        <div class="resubmission-title">Resubmission Mode</div>
+        <div class="resubmission-text">You are submitting a new application. Your previous rejected submission will be kept for records. Please review and update the information below.</div>
+      </div>
     </div>
 
     <!-- Section 1: Student Details -->
-    <div class="section-header">
-      <div class="section-title">Student Details</div>
-    </div>
-    <div class="form-section">
-      <div>
-        <div class="input-label">Full Name *</div>
-        <input type="text" :class="['input-field', errors.fullName ? 'input-error' : '']" v-model="formData.fullName" @blur="touch('fullName')" />
-        <div v-if="errors.fullName" class="field-error">{{ errors.fullName }}</div>
+    <div class="section-card">
+      <div class="section-card-header">
+        <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <h2 class="section-card-title">Student Details</h2>
       </div>
-      <div>
-        <div class="input-label">Student ID *</div>
-        <input type="text" :class="['input-field', errors.studentId ? 'input-error' : '']" v-model="formData.studentId" @blur="touch('studentId')" />
-        <div v-if="errors.studentId" class="field-error">{{ errors.studentId }}</div>
-      </div>
-      <div>
-        <div class="input-label">Programme & Concentration *</div>
-        <select :class="['input-field', errors.programme ? 'input-error' : '']" v-model="formData.programme" @change="touch('programme')">
-          <option value="">Select Programme...</option>
-          <option value="bsc-computing">HSWB Health and Social Wellness</option>
-          <option value="bsc-data-science">HSWB Health Technology and Informatics</option>
-    
-        </select>
-        <div v-if="errors.programme" class="field-error">{{ errors.programme }}</div>
+      <div class="form-section">
+        <div>
+          <div class="input-label">Full Name *</div>
+          <input type="text" :class="['input-field', errors.fullName ? 'input-error' : '']" v-model="formData.fullName" @blur="touch('fullName')" />
+          <div v-if="errors.fullName" class="field-error">{{ errors.fullName }}</div>
+        </div>
+        <div>
+          <div class="input-label">Student ID *</div>
+          <input type="text" :class="['input-field', errors.studentId ? 'input-error' : '']" v-model="formData.studentId" @blur="touch('studentId')" />
+          <div v-if="errors.studentId" class="field-error">{{ errors.studentId }}</div>
+        </div>
+        <div>
+          <div class="input-label">Programme & Concentration *</div>
+          <select :class="['input-field', errors.programme ? 'input-error' : '']" v-model="formData.programme" @change="touch('programme')">
+            <option value="">Select Programme...</option>
+            <option value="bsc-computing">HSWB Health and Social Wellness</option>
+            <option value="bsc-data-science">HSWB Health Technology and Informatics</option>
+          </select>
+          <div v-if="errors.programme" class="field-error">{{ errors.programme }}</div>
+        </div>
       </div>
     </div>
 
     <!-- Section 2: Internship Details -->
-    <div class="section-header">
-      <div class="section-title">Internship Details</div>
-    </div>
-    <div class="form-section">
-      <div>
-        <div class="input-label">Organization Name *</div>
-        <input type="text" :class="['input-field', errors.organizationName ? 'input-error' : '']" v-model="formData.organizationName" @blur="touch('organizationName')" />
-        <div v-if="errors.organizationName" class="field-error">{{ errors.organizationName }}</div>
+    <div class="section-card">
+      <div class="section-card-header">
+        <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/></svg>
+        <h2 class="section-card-title">Internship Details</h2>
       </div>
-      <div>
-        <div class="input-label">Position Title *</div>
-        <input type="text" :class="['input-field', errors.positionTitle ? 'input-error' : '']" v-model="formData.positionTitle" @blur="touch('positionTitle')" />
-        <div v-if="errors.positionTitle" class="field-error">{{ errors.positionTitle }}</div>
-      </div>
+      <div class="form-section">
+        <div>
+          <div class="input-label">Organization Name *</div>
+          <input type="text" :class="['input-field', errors.organizationName ? 'input-error' : '']" v-model="formData.organizationName" @blur="touch('organizationName')" />
+          <div v-if="errors.organizationName" class="field-error">{{ errors.organizationName }}</div>
+        </div>
+        <div>
+          <div class="input-label">Position Title *</div>
+          <input type="text" :class="['input-field', errors.positionTitle ? 'input-error' : '']" v-model="formData.positionTitle" @blur="touch('positionTitle')" />
+          <div v-if="errors.positionTitle" class="field-error">{{ errors.positionTitle }}</div>
+        </div>
 
-      <div style="display: flex; gap: var(--spacing-md)">
-        <div style="flex: 1">
-          <div class="input-label">Internship Duration (Text) *</div>
+        <div class="form-row">
+          <div class="form-col">
+            <div class="input-label">Internship Duration (Text) *</div>
+            <input
+              type="text"
+              :class="['input-field', errors.duration ? 'input-error' : '']"
+              v-model="formData.duration"
+              placeholder="e.g. 3 months"
+              @blur="touch('duration')"
+            />
+            <div v-if="errors.duration" class="field-error">{{ errors.duration }}</div>
+          </div>
+          <div class="form-col">
+            <div class="input-label">Hours per Week *</div>
+            <input
+              type="number"
+              min="1"
+              max="80"
+              :class="['input-field', errors.hoursPerWeek ? 'input-error' : '']"
+              v-model="formData.hoursPerWeek"
+              @blur="touch('hoursPerWeek')"
+            />
+            <div v-if="errors.hoursPerWeek" class="field-error">{{ errors.hoursPerWeek }}</div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-col">
+            <div class="input-label">Start Date *</div>
+            <input
+              type="date"
+              :class="['input-field', errors.startDate ? 'input-error' : '']"
+              v-model="formData.startDate"
+              @blur="touch('startDate')"
+            />
+            <div v-if="errors.startDate" class="field-error">{{ errors.startDate }}</div>
+          </div>
+          <div class="form-col">
+            <div class="input-label">End Date *</div>
+            <input
+              type="date"
+              :class="['input-field', errors.endDate ? 'input-error' : '']"
+              v-model="formData.endDate"
+              @blur="touch('endDate')"
+            />
+            <div v-if="errors.endDate" class="field-error">{{ errors.endDate }}</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="input-label">Organization Website</div>
+          <input type="url" :class="['input-field', errors.website ? 'input-error' : '']" v-model="formData.website" @blur="touch('website')" />
+          <div v-if="errors.website" class="field-error">{{ errors.website }}</div>
+        </div>
+        <div>
+          <div class="input-label">Supervisor Name (Q9) *</div>
+          <input type="text" :class="['input-field', errors.supervisorName ? 'input-error' : '']" v-model="formData.supervisorName" @blur="touch('supervisorName')" />
+          <div v-if="errors.supervisorName" class="field-error">{{ errors.supervisorName }}</div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-col">
+            <div class="input-label">Supervisor Email *</div>
+            <input type="email" :class="['input-field', errors.supervisorEmail ? 'input-error' : '']" v-model="formData.supervisorEmail" @blur="touch('supervisorEmail')" />
+            <div v-if="errors.supervisorEmail" class="field-error">{{ errors.supervisorEmail }}</div>
+          </div>
+          <div class="form-col">
+            <div class="input-label">Supervisor Phone *</div>
+            <input type="tel" :class="['input-field', errors.supervisorPhone ? 'input-error' : '']" v-model="formData.supervisorPhone" @blur="touch('supervisorPhone')" />
+            <div v-if="errors.supervisorPhone" class="field-error">{{ errors.supervisorPhone }}</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="input-label">
+            Supporting Documents (Q10) - e.g., Job Advertisement
+          </div>
+          <div class="upload-box" @click="triggerFileInput">
+            <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            {{
+              uploadedFile
+                ? `File: ${uploadedFile.name}`
+                : "Click to upload document"
+            }}
+          </div>
           <input
-            type="text"
-            :class="['input-field', errors.duration ? 'input-error' : '']"
-            v-model="formData.duration"
-            placeholder="e.g. 3 months"
-            @blur="touch('duration')"
+            ref="fileInput"
+            type="file"
+            style="display: none"
+            @change="handleFileSelect"
           />
-          <div v-if="errors.duration" class="field-error">{{ errors.duration }}</div>
         </div>
-        <div style="flex: 1">
-          <div class="input-label">Hours per Week *</div>
-          <input
-            type="number"
-            min="1"
-            max="80"
-            :class="['input-field', errors.hoursPerWeek ? 'input-error' : '']"
-            v-model="formData.hoursPerWeek"
-            @blur="touch('hoursPerWeek')"
-          />
-          <div v-if="errors.hoursPerWeek" class="field-error">{{ errors.hoursPerWeek }}</div>
-        </div>
-      </div>
-
-      <div style="display: flex; gap: var(--spacing-md)">
-        <div style="flex: 1">
-          <div class="input-label">Start Date *</div>
-          <input
-            type="date"
-            :class="['input-field', errors.startDate ? 'input-error' : '']"
-            v-model="formData.startDate"
-            @blur="touch('startDate')"
-          />
-          <div v-if="errors.startDate" class="field-error">{{ errors.startDate }}</div>
-        </div>
-        <div style="flex: 1">
-          <div class="input-label">End Date *</div>
-          <input
-            type="date"
-            :class="['input-field', errors.endDate ? 'input-error' : '']"
-            v-model="formData.endDate"
-            @blur="touch('endDate')"
-          />
-          <div v-if="errors.endDate" class="field-error">{{ errors.endDate }}</div>
-        </div>
-      </div>
-
-      <div>
-        <div class="input-label">Organization Website</div>
-        <input type="url" :class="['input-field', errors.website ? 'input-error' : '']" v-model="formData.website" @blur="touch('website')" />
-        <div v-if="errors.website" class="field-error">{{ errors.website }}</div>
-      </div>
-      <div>
-        <div class="input-label">Supervisor Name (Q9) *</div>
-        <input type="text" :class="['input-field', errors.supervisorName ? 'input-error' : '']" v-model="formData.supervisorName" @blur="touch('supervisorName')" />
-        <div v-if="errors.supervisorName" class="field-error">{{ errors.supervisorName }}</div>
-      </div>
-
-      <div style="display: flex; gap: var(--spacing-md)">
-        <div style="flex: 1">
-          <div class="input-label">Supervisor Email *</div>
-          <input type="email" :class="['input-field', errors.supervisorEmail ? 'input-error' : '']" v-model="formData.supervisorEmail" @blur="touch('supervisorEmail')" />
-          <div v-if="errors.supervisorEmail" class="field-error">{{ errors.supervisorEmail }}</div>
-        </div>
-        <div style="flex: 1">
-          <div class="input-label">Supervisor Phone *</div>
-          <input type="tel" :class="['input-field', errors.supervisorPhone ? 'input-error' : '']" v-model="formData.supervisorPhone" @blur="touch('supervisorPhone')" />
-          <div v-if="errors.supervisorPhone" class="field-error">{{ errors.supervisorPhone }}</div>
-        </div>
-      </div>
-
-      <div>
-        <div class="input-label">
-          Supporting Documents (Q10) - e.g., Job Advertisement
-        </div>
-        <div class="upload-box" @click="triggerFileInput">
-          {{
-            uploadedFile
-              ? `File: ${uploadedFile.name}`
-              : "Click to upload document"
-          }}
-        </div>
-        <input
-          ref="fileInput"
-          type="file"
-          style="display: none"
-          @change="handleFileSelect"
-        />
       </div>
     </div>
 
     <!-- Section 3: Description & Declaration -->
-    <div class="section-header">
-      <div class="section-title">Internship Description & Declaration</div>
-    </div>
-    <div class="form-section">
-      <div>
-        <div class="input-label">
-          Q11: Internship Description & Alignment with Programme (Max 300 words)
-          *
-        </div>
-        <textarea
-          :class="['input-field', errors.description ? 'input-error' : '']"
-          style="height: 120px"
-          v-model="formData.description"
-          @input="updateCharCount"
-          @blur="touch('description')"
-        >
-        </textarea>
-        <div style="display: flex; justify-content: space-between; margin-top: 4px">
-          <div v-if="errors.description" class="field-error" style="margin: 0">{{ errors.description }}</div>
-          <div style="font-size: 11px; color: var(--color-foreground-secondary); margin-left: auto">
-            {{ charCount }} / 300 characters
+    <div class="section-card">
+      <div class="section-card-header">
+        <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        <h2 class="section-card-title">Internship Description & Declaration</h2>
+      </div>
+      <div class="form-section">
+        <div>
+          <div class="input-label">
+            Q11: Internship Description & Alignment with Programme (Max 300 words)
+            *
+          </div>
+          <textarea
+            :class="['input-field', errors.description ? 'input-error' : '']"
+            v-model="formData.description"
+            @input="updateCharCount"
+            @blur="touch('description')"
+          >
+          </textarea>
+          <div class="char-count-row">
+            <div v-if="errors.description" class="field-error" style="margin: 0">{{ errors.description }}</div>
+            <div class="char-count">
+              {{ charCount }} / 300 characters
+            </div>
           </div>
         </div>
-      </div>
 
-      <div
-        style="
-          font-size: 14px;
-          font-weight: 600;
-          color: var(--color-foreground);
-          margin-top: 8px;
-        "
-      >
-        Declarations & Confirmations
-      </div>
-
-      <div>
-        <div style="display: flex; gap: var(--spacing-md); align-items: flex-start">
-          <input type="checkbox" style="width: 20px; height: 20px; margin-top: 2px; flex-shrink: 0" v-model="formData.confirmNotStarted" />
-          <div style="font-size: 12px; line-height: 1.5">
-            Q12: I confirm that I have not yet started this internship and will only begin after receiving final approval from the Programme Office. (1)
-          </div>
+        <div class="declaration-heading">
+          Declarations & Confirmations
         </div>
-        <div v-if="errors.confirmNotStarted" class="field-error">{{ errors.confirmNotStarted }}</div>
-      </div>
 
-      <div>
-        <div style="display: flex; gap: var(--spacing-md); align-items: flex-start">
-          <input type="checkbox" style="width: 20px; height: 20px; margin-top: 2px; flex-shrink: 0" v-model="formData.confirmCompliance" />
-          <div style="font-size: 12px; line-height: 1.5">
-            Q13: I understand that failure to comply with submission guidelines may result in no academic credit. (1)
-          </div>
+        <div>
+          <label class="checkbox-row">
+            <input type="checkbox" class="checkbox-input" v-model="formData.confirmNotStarted" />
+            <span class="checkbox-label-text">
+              Q12: I confirm that I have not yet started this internship and will only begin after receiving final approval from the Programme Office. (1)
+            </span>
+          </label>
+          <div v-if="errors.confirmNotStarted" class="field-error">{{ errors.confirmNotStarted }}</div>
         </div>
-        <div v-if="errors.confirmCompliance" class="field-error">{{ errors.confirmCompliance }}</div>
+
+        <div>
+          <label class="checkbox-row">
+            <input type="checkbox" class="checkbox-input" v-model="formData.confirmCompliance" />
+            <span class="checkbox-label-text">
+              Q13: I understand that failure to comply with submission guidelines may result in no academic credit. (1)
+            </span>
+          </label>
+          <div v-if="errors.confirmCompliance" class="field-error">{{ errors.confirmCompliance }}</div>
+        </div>
       </div>
     </div>
 
     <!-- Summary Error -->
-    <div
-      v-if="errorMessage"
-      style="color: #d32f2f; font-size: 13px; padding: 10px 14px; background-color: #ffebee; border: 1px solid #f5c6cb; border-left: 4px solid #d32f2f; border-radius: 4px; margin-top: var(--spacing-md);"
-    >
-      ⚠ {{ errorMessage }}
+    <div v-if="errorMessage" class="error-banner">
+      <svg class="error-banner-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      {{ errorMessage }}
     </div>
 
     <div class="action-container">
@@ -250,6 +254,7 @@
       </button>
     </div>
     </template><!-- end form content -->
+    </div>
   </div>
 </template>
 
@@ -264,6 +269,7 @@ export default {
   name: "SubmissionForm",
   data() {
     return {
+      logoUrl: '/hkbu-logo.png',
       formData: {
         fullName: "",
         studentId: "",
@@ -501,7 +507,7 @@ export default {
                     </style>
                 </head>
                 <body>
-                    <h1>Internship Information Submission</h1>
+                    <h1>Information Submission</h1>
                     <div class="section"><span class="label">Full Name:</span><span class="value">${this.escapeHtml(this.formData.fullName)}</span></div>
                     <div class="section"><span class="label">Student ID:</span><span class="value">${this.escapeHtml(this.formData.studentId)}</span></div>
                     <div class="section"><span class="label">Programme:</span><span class="value">${this.escapeHtml(this.formData.programme)}</span></div>
@@ -548,127 +554,387 @@ export default {
 </script>
 
 <style scoped>
-.form-page {
-  max-width: 900px;
+.po-page {
+  min-height: 100vh;
+  background-color: #f0f2f5;
+}
+
+/* ── Top Navigation ─────────────────────────────────────── */
+.top-nav {
+  background: #fff;
+  border-bottom: 1px solid #e0e0e0;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.top-nav-inner {
+  max-width: 1280px;
   margin: 0 auto;
-  padding: var(--spacing-xl);
-}
-
-.form-section {
-  background-color: var(--color-background-secondary);
-  border-radius: var(--radius-lg);
-  padding: var(--spacing-lg);
+  padding: 0 24px;
+  height: 56px;
   display: flex;
-  flex-direction: column;
-  gap: var(--spacing-md);
-  margin-top: var(--spacing-sm);
+  align-items: center;
+  justify-content: space-between;
+}
+.nav-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.nav-logo {
+  height: 32px;
+  width: auto;
+  object-fit: contain;
+}
+.nav-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: #1a1a1a;
+  letter-spacing: -0.02em;
+}
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  color: #555;
+  cursor: pointer;
+  transition: color 0.15s;
+}
+.nav-link:hover {
+  color: #0066cc;
+}
+.nav-link-icon {
+  width: 16px;
+  height: 16px;
 }
 
-.section-header {
-  margin-top: var(--spacing-lg);
-  padding-bottom: var(--spacing-xs);
-  border-bottom: 2px solid var(--color-border);
-  margin-bottom: var(--spacing-md);
+/* ── Dashboard Container ────────────────────────────────── */
+.dashboard-container {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 32px 24px 48px;
 }
 
-.section-title {
-  color: var(--color-foreground);
+/* ── Page Heading ───────────────────────────────────────── */
+.page-heading {
+  margin-bottom: 24px;
+}
+.page-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin: 0;
+}
+.page-subtitle {
+  font-size: 14px;
+  color: #666;
+  margin: 6px 0 0;
+}
+
+/* ── Section Card ───────────────────────────────────────── */
+.section-card {
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  padding: 24px;
+  margin-bottom: 20px;
+}
+.section-card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #e8e8e8;
+}
+.section-icon {
+  width: 20px;
+  height: 20px;
+  color: #0066cc;
+  flex-shrink: 0;
+}
+.section-card-title {
   font-size: 16px;
   font-weight: 600;
+  color: #1a1a1a;
+  margin: 0;
 }
 
+/* ── Form Section ───────────────────────────────────────── */
+.form-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.form-row {
+  display: flex;
+  gap: 16px;
+}
+.form-col {
+  flex: 1;
+}
+
+/* ── Input Fields ───────────────────────────────────────── */
 .input-label {
-  color: var(--color-foreground);
+  color: #333;
   font-size: 13px;
   font-weight: 500;
-  margin-bottom: var(--spacing-xs);
+  margin-bottom: 6px;
 }
-
 .input-field {
   width: 100%;
   height: 40px;
-  background-color: var(--color-background);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  background-color: #fff;
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
   padding: 0 12px;
   box-sizing: border-box;
   font-family: "Inter", sans-serif;
+  font-size: 14px;
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
-
+.input-field:focus {
+  outline: none;
+  border-color: #0066cc;
+  box-shadow: 0 0 0 3px rgba(0,102,204,0.1);
+}
+select.input-field {
+  cursor: pointer;
+}
 textarea.input-field {
   height: 120px;
   padding: 12px;
   resize: vertical;
 }
 
-.upload-box {
-  width: 100%;
-  height: 80px;
-  background-color: var(--color-background);
-  border: 2px solid var(--color-border);
-  border-radius: var(--radius-md);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--color-foreground-secondary);
-  font-size: 13px;
-  cursor: pointer;
-  transition: background-color 0.2s ease;
-}
-
-.upload-box:hover {
-  background-color: #f5f5f5;
-}
-
-.action-container {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--spacing-md);
-  margin-top: var(--spacing-lg);
-}
-
-.btn-reset {
-  width: 120px;
-  height: 44px;
-  background-color: var(--color-background-secondary);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  font-weight: 500;
-  cursor: pointer;
-}
-
-.btn-reset:hover {
-  opacity: 0.9;
-}
-
 .input-error {
   border-color: #d32f2f !important;
   background-color: #fff8f8;
 }
-
 .field-error {
   color: #d32f2f;
   font-size: 11px;
-  margin-top: 3px;
+  margin-top: 4px;
 }
 
-.btn-submit {
-  width: 140px;
-  height: 44px;
-  background-color: var(--color-success);
-  border: none;
-  border-radius: var(--radius-md);
-  color: white;
+/* ── Char Count ─────────────────────────────────────────── */
+.char-count-row {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+}
+.char-count {
+  font-size: 11px;
+  color: #888;
+  margin-left: auto;
+}
+
+/* ── Declaration ────────────────────────────────────────── */
+.declaration-heading {
+  font-size: 14px;
   font-weight: 600;
+  color: #1a1a1a;
+  margin-top: 8px;
+}
+.checkbox-row {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
   cursor: pointer;
 }
-
-.btn-submit:hover:not(:disabled) {
-  opacity: 0.9;
+.checkbox-input {
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  flex-shrink: 0;
+  accent-color: #0066cc;
+}
+.checkbox-label-text {
+  font-size: 12px;
+  line-height: 1.5;
+  color: #444;
 }
 
+/* ── Upload Box ─────────────────────────────────────────── */
+.upload-box {
+  width: 100%;
+  height: 80px;
+  background-color: #fafbfc;
+  border: 2px dashed #d0d5dd;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #666;
+  font-size: 13px;
+  cursor: pointer;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+.upload-box:hover {
+  border-color: #0066cc;
+  background-color: #f0f6ff;
+}
+.upload-icon {
+  width: 20px;
+  height: 20px;
+  color: #888;
+}
+
+/* ── Error Banner ───────────────────────────────────────── */
+.error-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #d32f2f;
+  font-size: 13px;
+  padding: 12px 16px;
+  background-color: #ffebee;
+  border: 1px solid #f5c6cb;
+  border-left: 4px solid #d32f2f;
+  border-radius: 8px;
+  margin-bottom: 20px;
+}
+.error-banner-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  color: #d32f2f;
+}
+
+/* ── Resubmission Banner ────────────────────────────────── */
+.resubmission-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: #e3f2fd;
+  border: 1px solid #90caf9;
+  border-left: 4px solid #1976d2;
+  padding: 14px 18px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+}
+.resubmission-icon {
+  width: 20px;
+  height: 20px;
+  color: #1565c0;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.resubmission-title {
+  font-weight: 600;
+  color: #1565c0;
+  margin-bottom: 4px;
+  font-size: 14px;
+}
+.resubmission-text {
+  font-size: 13px;
+  color: #1976d2;
+  line-height: 1.5;
+}
+
+/* ── Success Card ───────────────────────────────────────── */
+.success-card {
+  text-align: center;
+  padding: 48px 24px;
+  max-width: 480px;
+  margin: 48px auto;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+}
+.success-icon-circle {
+  width: 64px;
+  height: 64px;
+  background: #e8f5e9;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 24px;
+}
+.success-icon-circle svg {
+  width: 32px;
+  height: 32px;
+  color: #388e3c;
+}
+.success-heading {
+  font-size: 22px;
+  font-weight: 600;
+  color: #1a1a1a;
+  margin: 0 0 12px;
+}
+.success-text {
+  font-size: 14px;
+  color: #555;
+  line-height: 1.6;
+  margin: 0 0 32px;
+}
+
+/* ── Action Buttons ─────────────────────────────────────── */
+.action-container {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+  padding-bottom: 24px;
+}
+.btn-reset {
+  padding: 10px 24px;
+  height: 44px;
+  background-color: #fff;
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+  font-weight: 500;
+  font-size: 14px;
+  cursor: pointer;
+  color: #333;
+  transition: background-color 0.15s;
+}
+.btn-reset:hover {
+  background-color: #f5f5f5;
+}
+.btn-submit {
+  padding: 10px 28px;
+  height: 44px;
+  background-color: #0066cc;
+  border: none;
+  border-radius: 8px;
+  color: white;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+.btn-submit:hover:not(:disabled) {
+  background-color: #0052a3;
+}
 .btn-submit:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+/* ── Responsive ─────────────────────────────────────────── */
+@media (max-width: 640px) {
+  .form-row {
+    flex-direction: column;
+    gap: 16px;
+  }
+  .top-nav-inner {
+    padding: 0 16px;
+  }
+  .dashboard-container {
+    padding: 20px 16px 32px;
+  }
+  .nav-title {
+    font-size: 13px;
+  }
 }
 </style>

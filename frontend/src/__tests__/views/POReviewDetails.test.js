@@ -347,4 +347,58 @@ describe('POReviewDetails Component', () => {
       expect(link.exists()).toBe(true);
     });
   });
+
+  // ─── Navigation Bar ──────────────────────────────────────────────────────
+
+  it('should display HKBU logo in navigation bar', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => mockSubmission,
+    });
+
+    const wrapper = mount(POReviewDetails, { global: { plugins: [router] } });
+
+    const logo = wrapper.find('.nav-logo');
+    expect(logo.exists()).toBe(true);
+    expect(logo.attributes('src')).toBe('/hkbu-logo.png');
+  });
+
+  it('should display nav title as Health & Social Well-Being Internship', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => mockSubmission,
+    });
+
+    const wrapper = mount(POReviewDetails, { global: { plugins: [router] } });
+
+    expect(wrapper.find('.nav-title').text()).toBe('Health & Social Well-Being Internship');
+  });
+
+  it('should display page title with student name and organization', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => mockSubmission,
+    });
+
+    const wrapper = mount(POReviewDetails, { global: { plugins: [router] } });
+
+    await vi.waitFor(() => {
+      expect(wrapper.find('.page-title').text()).toContain('Alice Wang');
+      expect(wrapper.find('.page-title').text()).toContain('Tech Corp');
+    });
+  });
+
+  it('should display status banner with current status', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ ...mockSubmission, status: 'Pending' }),
+    });
+
+    const wrapper = mount(POReviewDetails, { global: { plugins: [router] } });
+
+    await vi.waitFor(() => {
+      expect(wrapper.find('.status-banner').exists()).toBe(true);
+      expect(wrapper.find('.status-banner .status-badge').text()).toBe('Pending');
+    });
+  });
 });

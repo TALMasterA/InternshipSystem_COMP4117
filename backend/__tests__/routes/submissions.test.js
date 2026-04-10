@@ -308,7 +308,7 @@ describe('GET /api/submissions', () => {
 // ─── GET /api/submission/:id ──────────────────────────────────────────────────
 
 describe('GET /api/submission/:id', () => {
-  test('should return a single submission', async () => {
+  test('should return a single submission by ObjectId', async () => {
     const sub = await createSampleSubmission();
 
     const res = await request(app).get(`/api/submission/${sub._id}`);
@@ -318,9 +318,23 @@ describe('GET /api/submission/:id', () => {
     expect(res.body.organization).toBe('Tech Corp');
   });
 
+  test('should return a submission by studentId', async () => {
+    const sub = await createSampleSubmission({ studentId: 'S99001' });
+
+    const res = await request(app).get('/api/submission/S99001');
+    expect(res.status).toBe(200);
+    expect(res.body.studentId).toBe('S99001');
+    expect(res.body.studentName).toBe('John Doe');
+  });
+
   test('should return 404 for non-existent submission', async () => {
     const fakeId = '507f1f77bcf86cd799439011';
     const res = await request(app).get(`/api/submission/${fakeId}`);
+    expect(res.status).toBe(404);
+  });
+
+  test('should return 404 for non-existent studentId', async () => {
+    const res = await request(app).get('/api/submission/NONEXISTENT');
     expect(res.status).toBe(404);
   });
 });

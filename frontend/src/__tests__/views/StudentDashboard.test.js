@@ -377,7 +377,31 @@ describe('StudentDashboard Component', () => {
 
     const wrapper = mount(StudentDashboard, { global: { plugins: [router] } });
 
-    expect(wrapper.text()).toContain('My Internship Submission');
+    expect(wrapper.find('.page-title').text()).toBe('My Internship Submission');
+  });
+
+  it('should render HKBU logo in nav bar', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ data: [], total: 0 }),
+    });
+
+    const wrapper = mount(StudentDashboard, { global: { plugins: [router] } });
+
+    const logo = wrapper.find('.nav-logo');
+    expect(logo.exists()).toBe(true);
+    expect(logo.attributes('src')).toBe('/hkbu-logo.png');
+  });
+
+  it('should render nav title', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ data: [], total: 0 }),
+    });
+
+    const wrapper = mount(StudentDashboard, { global: { plugins: [router] } });
+
+    expect(wrapper.find('.nav-title').text()).toBe('Health & Social Well-Being Internship');
   });
 
   it('should show persisted user ID in header', async () => {

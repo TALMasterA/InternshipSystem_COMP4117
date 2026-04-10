@@ -1,121 +1,158 @@
 <template>
-  <div class="review-page">
-    <div class="header">
-      <div>
-        <div style="font-size: 18px; font-weight: 600">
-          Review Phase 2: {{ submission.studentName }} — {{ submission.organization }}
+  <div class="po-page">
+    <!-- Top Navigation Bar -->
+    <nav class="top-nav">
+      <div class="top-nav-inner">
+        <div class="nav-brand">
+          <img :src="logoUrl" alt="HKBU" class="nav-logo" />
+          <span class="nav-title">Health & Social Well-Being Internship</span>
         </div>
-        <div style="font-size: 12px; color: var(--color-foreground-secondary); margin-top: 4px">
-          Phase 2 Submitted {{ formatDate(submission.phase2SubmittedAt) }}
+        <div class="nav-actions">
+          <a class="nav-link" @click="goBack">
+            <svg class="nav-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+            Back to Queue
+          </a>
         </div>
       </div>
-      <a class="back-link" @click="goBack">← Back to Queue</a>
-    </div>
+    </nav>
 
-    <div v-if="loading" style="padding: 40px; text-align: center; color: var(--color-foreground-secondary)">
-      Loading submission…
-    </div>
-
-    <div v-else class="flex-column" style="gap: var(--spacing-lg)">
-
-      <!-- Current status banner -->
-      <div class="section-card" style="flex-direction: row; align-items: center; justify-content: space-between; padding: 12px var(--spacing-lg)">
-        <div style="font-size: 13px; font-weight: 600">Phase 2 Status</div>
-        <span class="status-badge" :class="'status-' + (submission.phase2Status || 'submitted').toLowerCase().replace(' ', '-')">
-          {{ submission.phase2Status || 'Submitted' }}
-        </span>
+    <div class="review-container">
+      <!-- Page heading -->
+      <div class="page-heading">
+        <h1 class="page-title">Review Phase 2: {{ submission.studentName || submission.student }} — {{ submission.organization }}</h1>
+        <p class="page-subtitle">Phase 2 Submitted {{ formatDate(submission.phase2SubmittedAt) }}</p>
       </div>
 
-      <!-- Section 1: Student & Phase 1 Details -->
-      <div class="section-card">
-        <div class="section-title">Student & Phase 1 Details</div>
-        <div class="info-grid">
-          <div class="info-field">
-            <div class="info-label">Full Name</div>
-            <div class="info-value">{{ submission.studentName }}</div>
-          </div>
-          <div class="info-field">
-            <div class="info-label">Student ID</div>
-            <div class="info-value">{{ submission.studentId }}</div>
-          </div>
-          <div class="info-field">
-            <div class="info-label">Organization</div>
-            <div class="info-value">{{ submission.organization }}</div>
-          </div>
-          <div class="info-field">
-            <div class="info-label">Position</div>
-            <div class="info-value">{{ submission.position }}</div>
-          </div>
-          <div class="info-field">
-            <div class="info-label">Phase 1 Status</div>
-            <div class="info-value">
-              <span class="status-badge" :class="'status-' + (submission.status || 'Pending').toLowerCase()">
-                {{ submission.status || 'Pending' }}
-              </span>
+      <div v-if="loading" class="loading-state">
+        <div class="spinner"></div>
+        <span>Loading submission…</span>
+      </div>
+
+      <div v-else class="content-stack">
+
+        <!-- Current status banner -->
+        <div class="section-card status-banner">
+          <div class="status-banner-label">Phase 2 Status</div>
+          <span class="status-badge" :class="'status-' + (submission.phase2Status || 'submitted').toLowerCase().replace(' ', '-')">
+            {{ submission.phase2Status || 'Submitted' }}
+          </span>
+        </div>
+
+        <!-- Section 1: Student & Phase 1 Details -->
+        <div class="section-card">
+          <div class="section-title">Student & Phase 1 Details</div>
+          <div class="info-grid">
+            <div class="info-field">
+              <div class="info-label">Full Name</div>
+              <div class="info-value">{{ submission.studentName || submission.student }}</div>
+            </div>
+            <div class="info-field">
+              <div class="info-label">Student ID</div>
+              <div class="info-value">{{ submission.studentId }}</div>
+            </div>
+            <div class="info-field">
+              <div class="info-label">Organization</div>
+              <div class="info-value">{{ submission.organization }}</div>
+            </div>
+            <div class="info-field">
+              <div class="info-label">Position</div>
+              <div class="info-value">{{ submission.position }}</div>
+            </div>
+            <div class="info-field">
+              <div class="info-label">Phase 1 Status</div>
+              <div class="info-value">
+                <span class="status-badge" :class="'status-' + (submission.status || 'Pending').toLowerCase()">
+                  {{ submission.status || 'Pending' }}
+                </span>
+              </div>
+            </div>
+            <div class="info-field">
+              <div class="info-label">Phase 1 Submitted</div>
+              <div class="info-value">{{ formatDate(submission.submittedAt) }}</div>
             </div>
           </div>
-          <div class="info-field">
-            <div class="info-label">Phase 1 Submitted</div>
-            <div class="info-value">{{ formatDate(submission.submittedAt) }}</div>
+        </div>
+
+        <!-- Section 2: Uploaded Agreement -->
+        <div class="section-card" v-if="submission.phase2UploadedFile">
+          <div class="section-title">Uploaded Agreement</div>
+          <a :href="phase2DownloadUrl()" target="_blank" class="file-link">
+            <svg class="file-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg>
+            {{ displayFileName(submission.phase2UploadedFile) }}
+          </a>
+          <button class="btn-download" @click="downloadPDF">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            Download PDF
+          </button>
+        </div>
+
+        <!-- Section 3: PO Decision -->
+        <div class="section-card">
+          <div class="section-title">Programme Officer Decision</div>
+
+          <div v-if="submission.phase2Message" class="previous-feedback">
+            <div class="info-label">Previous Feedback</div>
+            <div class="description-box feedback-box">{{ submission.phase2Message }}</div>
+          </div>
+
+          <div class="decision-label">Decision</div>
+          <div class="decision-btns">
+            <button
+              class="btn-decision btn-decision-approve"
+              :class="{ 'btn-decision-selected': poDecision === 'approved' }"
+              @click="poDecision = 'approved'">
+              <span class="btn-decision-indicator">
+                <svg v-if="poDecision === 'approved'" class="indicator-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+              </span>
+              <span class="btn-decision-content">
+                <svg class="btn-decision-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                <span class="btn-decision-text">Approve</span>
+                <span class="btn-decision-desc">Accept this agreement</span>
+              </span>
+            </button>
+            <button
+              class="btn-decision btn-decision-reject"
+              :class="{ 'btn-decision-selected': poDecision === 'rejected' }"
+              @click="poDecision = 'rejected'">
+              <span class="btn-decision-indicator">
+                <svg v-if="poDecision === 'rejected'" class="indicator-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+              </span>
+              <span class="btn-decision-content">
+                <svg class="btn-decision-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                <span class="btn-decision-text">Reject</span>
+                <span class="btn-decision-desc">Decline this agreement</span>
+              </span>
+            </button>
+          </div>
+
+          <div class="decision-label">
+            Feedback / Message <span v-if="poDecision === 'rejected'" class="required-mark">*</span>
+          </div>
+          <textarea
+            v-model="poMessage"
+            class="feedback-textarea"
+            placeholder="Enter feedback for the student (required when rejecting)"
+          ></textarea>
+
+          <div v-if="saveError" class="save-error">{{ saveError }}</div>
+          <div v-if="saveSuccess" class="save-success">Decision saved successfully.</div>
+
+          <div class="action-row">
+            <button class="btn-export" @click="exportCSV">
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+              Export CSV
+            </button>
+            <button class="btn-export" @click="exportPDF">
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              Export PDF
+            </button>
+            <button class="btn-save" @click="saveDecision" :disabled="saving">
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+              {{ saving ? 'Saving…' : 'Save Decision' }}
+            </button>
           </div>
         </div>
-      </div>
 
-      <!-- Section 2: Uploaded Agreement -->
-      <div class="section-card" v-if="submission.phase2UploadedFile">
-        <div class="section-title">Uploaded Agreement</div>
-        <a :href="phase2DownloadUrl()" target="_blank" style="color: var(--color-primary); font-size: 13px">
-          📎 {{ displayFileName(submission.phase2UploadedFile) }}
-        </a>
-        <button class="btn-download" @click="downloadPDF" style="margin-top: 12px; width: fit-content">
-          📄 Download PDF
-        </button>
-      </div>
-
-      <!-- Section 3: PO Decision -->
-      <div class="section-card">
-        <div class="section-title">Programme Officer Decision</div>
-
-        <div v-if="submission.phase2Message" style="margin-bottom: var(--spacing-md)">
-          <div class="info-label">Previous Feedback</div>
-          <div class="description-box" style="color: var(--color-foreground-secondary)">{{ submission.phase2Message }}</div>
-        </div>
-
-        <div style="font-size: 13px; font-weight: 500; margin-bottom: 6px">Decision</div>
-        <div style="display: flex; gap: var(--spacing-md); margin-bottom: var(--spacing-md)">
-          <button
-            class="btn-decision"
-            :class="poDecision === 'approved' ? 'btn-approve-active' : 'btn-approve'"
-            @click="poDecision = 'approved'">
-            ✓ Approve
-          </button>
-          <button
-            class="btn-decision"
-            :class="poDecision === 'rejected' ? 'btn-reject-active' : 'btn-reject'"
-            @click="poDecision = 'rejected'">
-            ✗ Reject
-          </button>
-        </div>
-
-        <div style="font-size: 13px; font-weight: 500; margin-bottom: 6px">
-          Feedback / Message <span v-if="poDecision === 'rejected'" style="color: var(--color-error)">*</span>
-        </div>
-        <textarea
-          v-model="poMessage"
-          placeholder="Enter feedback for the student (required when rejecting)"
-          style="width: 100%; height: 80px; border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 8px; resize: none; font-size: 13px; box-sizing: border-box"
-        ></textarea>
-
-        <div v-if="saveError" style="color: var(--color-error); font-size: 12px; margin-top: 4px">{{ saveError }}</div>
-        <div v-if="saveSuccess" style="color: var(--color-success); font-size: 12px; margin-top: 4px">Decision saved successfully.</div>
-
-        <div class="action-row" style="margin-top: var(--spacing-md)">
-          <button class="btn-reset" @click="exportCSV">📊 Export CSV</button>
-          <button class="btn-reset" @click="exportPDF">📄 Export PDF</button>
-          <button class="btn-save" @click="saveDecision" :disabled="saving">
-            {{ saving ? 'Saving…' : 'Save Decision' }}
-          </button>
-        </div>
       </div>
     </div>
   </div>
@@ -130,6 +167,7 @@ export default {
   data() {
     return {
       authStore,
+      logoUrl: '/hkbu-logo.png',
       loading: true,
       submission: {},
       poDecision: "pending",
@@ -267,182 +305,421 @@ export default {
 </script>
 
 <style scoped>
-.review-page {
+/* ── Page base ────────────────────────────────────────────────────────── */
+.po-page {
+  min-height: 100vh;
+  background: #f0f2f5;
+}
+
+/* ── Top navigation ───────────────────────────────────────────────────── */
+.top-nav {
+  background: #fff;
+  border-bottom: 1px solid var(--color-border);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+.top-nav-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--spacing-lg);
+  height: 56px;
+}
+.nav-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.nav-logo {
+  height: 32px;
+  width: auto;
+  object-fit: contain;
+}
+.nav-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--color-foreground);
+  letter-spacing: -0.02em;
+}
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 6px 12px;
+  border-radius: var(--radius-md);
+  color: var(--color-primary);
+  transition: all 0.15s;
+  text-decoration: none;
+}
+.nav-link:hover { background: var(--color-background-secondary); }
+.nav-link-icon { width: 16px; height: 16px; }
+
+/* ── Review container ─────────────────────────────────────────────────── */
+.review-container {
   max-width: 1000px;
   margin: 0 auto;
   padding: var(--spacing-lg);
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-lg);
+  gap: 20px;
 }
 
-.header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  border-bottom: 1px solid var(--color-border);
-  padding-bottom: var(--spacing-md);
-}
+/* ── Page heading ─────────────────────────────────────────────────────── */
+.page-heading { padding: 4px 0 0; }
+.page-title { font-size: 24px; font-weight: 700; color: var(--color-foreground); letter-spacing: -0.02em; }
+.page-subtitle { font-size: 14px; color: var(--color-foreground-secondary); margin-top: 2px; }
 
-.back-link {
-  color: var(--color-primary);
-  font-size: 12px;
-  text-decoration: none;
-  cursor: pointer;
-  white-space: nowrap;
-  margin-top: 4px;
-}
-.back-link:hover { opacity: 0.8; }
-
-.section-card {
-  background-color: var(--color-background-secondary);
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--color-border);
-  padding: var(--spacing-lg);
+/* ── Loading state ────────────────────────────────────────────────────── */
+.loading-state {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-md);
+  align-items: center;
+  gap: 12px;
+  padding: 60px 0;
+  color: var(--color-foreground-secondary);
+  font-size: 14px;
+}
+.spinner {
+  width: 32px;
+  height: 32px;
+  border: 3px solid var(--color-border);
+  border-top-color: var(--color-primary);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Content stack ────────────────────────────────────────────────────── */
+.content-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ── Section cards ────────────────────────────────────────────────────── */
+.section-card {
+  background: #fff;
+  border-radius: var(--radius-lg);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.status-banner {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 24px;
+}
+.status-banner-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-foreground);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
 }
 
 .section-title {
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 15px;
+  font-weight: 700;
   color: var(--color-foreground);
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--color-border);
+  letter-spacing: -0.01em;
 }
 
+/* ── Info grid ────────────────────────────────────────────────────────── */
 .info-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: var(--spacing-md);
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
 }
-
 .info-field {
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
-
 .info-label {
   font-size: 11px;
-  font-weight: 500;
   color: var(--color-foreground-secondary);
+  font-weight: 600;
   text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
-
 .info-value {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--color-foreground);
-  word-break: break-word;
+  font-weight: 500;
 }
 
+/* ── Description ──────────────────────────────────────────────────────── */
 .description-box {
-  background-color: var(--color-background);
+  background: #f8fafc;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  padding: 12px;
+  padding: 14px 16px;
   font-size: 13px;
-  line-height: 1.5;
+  line-height: 1.6;
   white-space: pre-wrap;
-  word-break: break-word;
+  color: var(--color-foreground);
 }
 
-.btn-decision {
-  padding: 10px 16px;
+/* ── Status badges ────────────────────────────────────────────────────── */
+.status-badge {
+  padding: 5px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-block;
+  letter-spacing: 0.01em;
+}
+.status-pending   { background: #fef9c3; color: #92400e; }
+.status-submitted { background: #fef9c3; color: #92400e; }
+.status-approved  { background: #dcfce7; color: #166534; }
+.status-rejected  { background: #fee2e2; color: #991b1b; }
+
+/* ── File link ────────────────────────────────────────────────────────── */
+.file-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-primary);
   font-size: 13px;
   font-weight: 500;
+  text-decoration: none;
+  padding: 8px 14px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background-color: var(--color-background);
-  color: var(--color-foreground);
-  cursor: pointer;
-  transition: all 0.2s ease;
+  background: #f8fafc;
+  transition: all 0.15s;
+  width: fit-content;
 }
+.file-link:hover { background: var(--color-background-secondary); border-color: var(--color-primary); }
+.file-link-icon { width: 16px; height: 16px; flex-shrink: 0; }
 
-.btn-approve:hover {
-  border-color: #388e3c;
-  background-color: #e8f5e9;
-  color: #388e3c;
-}
-
-.btn-approve-active {
-  border-color: #388e3c;
-  background-color: #388e3c;
-  color: white;
-}
-
-.btn-reject:hover {
-  border-color: #d32f2f;
-  background-color: #ffebee;
-  color: #d32f2f;
-}
-
-.btn-reject-active {
-  border-color: #d32f2f;
-  background-color: #d32f2f;
-  color: white;
-}
-
-.btn-save {
-  padding: 10px 24px;
-  font-size: 13px;
-  font-weight: 600;
-  border: none;
-  border-radius: var(--radius-md);
-  background-color: var(--color-primary);
-  color: white;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.btn-save:hover:not(:disabled) {
-  background-color: var(--color-primary-light);
-  opacity: 0.9;
-}
-
-.btn-save:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
+/* ── Download button ──────────────────────────────────────────────────── */
 .btn-download {
-  padding: 8px 12px;
-  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 500;
   border: 1px solid var(--color-primary);
   border-radius: var(--radius-md);
   background-color: transparent;
   color: var(--color-primary);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all 0.15s;
+  width: fit-content;
 }
-
 .btn-download:hover {
-  background-color: var(--color-primary-light);
+  background-color: var(--color-primary);
+  color: #fff;
 }
 
-.flex-column {
+/* ── Previous feedback ────────────────────────────────────────────────── */
+.previous-feedback { margin-bottom: 4px; }
+.feedback-box { color: var(--color-foreground-secondary); }
+
+/* ── Decision section ─────────────────────────────────────────────────── */
+.decision-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-foreground);
+  margin-bottom: 6px;
+}
+.required-mark { color: var(--color-error); }
+
+.decision-btns {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.btn-decision {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 12px;
+  cursor: pointer;
+  border: 2px solid var(--color-border);
+  background: #fff;
+  transition: all 0.2s ease;
+  text-align: left;
+}
+.btn-decision:hover {
+  border-color: #bbb;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  transform: translateY(-1px);
+}
+
+.btn-decision-indicator {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+  transition: all 0.2s ease;
+  background: #fff;
+}
+.indicator-check { width: 12px; height: 12px; }
+
+.btn-decision-content {
   display: flex;
   flex-direction: column;
+  gap: 2px;
+  min-width: 0;
 }
 
-.btn-reset {
-  height: 40px;
-  padding: 0 16px;
-  background-color: var(--color-background);
+.btn-decision-icon { width: 20px; height: 20px; flex-shrink: 0; margin-bottom: 2px; }
+
+.btn-decision-text {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.btn-decision-desc {
+  font-size: 11px;
+  font-weight: 400;
+  opacity: 0.65;
+  line-height: 1.3;
+}
+
+/* Approve variant */
+.btn-decision-approve { border-color: #d1d5db; }
+.btn-decision-approve:hover { border-color: #86efac; background: #f0fdf4; }
+.btn-decision-approve .btn-decision-icon { color: #16a34a; }
+.btn-decision-approve .btn-decision-text { color: #15803d; }
+.btn-decision-approve .btn-decision-desc { color: #166534; }
+
+.btn-decision-approve.btn-decision-selected {
+  border-color: #16a34a;
+  background: #f0fdf4;
+  box-shadow: 0 0 0 1px #16a34a, 0 2px 8px rgba(22,163,74,0.12);
+}
+.btn-decision-approve.btn-decision-selected .btn-decision-indicator {
+  border-color: #16a34a;
+  background: #16a34a;
+  color: #fff;
+}
+
+/* Reject variant */
+.btn-decision-reject { border-color: #d1d5db; }
+.btn-decision-reject:hover { border-color: #fca5a5; background: #fef2f2; }
+.btn-decision-reject .btn-decision-icon { color: #dc2626; }
+.btn-decision-reject .btn-decision-text { color: #b91c1c; }
+.btn-decision-reject .btn-decision-desc { color: #991b1b; }
+
+.btn-decision-reject.btn-decision-selected {
+  border-color: #dc2626;
+  background: #fef2f2;
+  box-shadow: 0 0 0 1px #dc2626, 0 2px 8px rgba(220,38,38,0.12);
+}
+.btn-decision-reject.btn-decision-selected .btn-decision-indicator {
+  border-color: #dc2626;
+  background: #dc2626;
+  color: #fff;
+}
+
+/* ── Feedback textarea ────────────────────────────────────────────────── */
+.feedback-textarea {
+  width: 100%;
+  height: 80px;
   border: 1px solid var(--color-border);
-  color: var(--color-foreground);
   border-radius: var(--radius-md);
+  padding: 10px 12px;
+  resize: none;
   font-size: 13px;
-  cursor: pointer;
+  font-family: inherit;
+  box-sizing: border-box;
+  outline: none;
+  transition: all 0.15s;
+  background: #fff;
+}
+.feedback-textarea:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(0,102,204,0.1);
 }
 
-.btn-reset:hover {
-  background-color: var(--color-background-secondary);
-}
+/* ── Save messages ────────────────────────────────────────────────────── */
+.save-error   { color: var(--color-error);   font-size: 12px; margin-top: 4px; }
+.save-success { color: var(--color-success); font-size: 12px; margin-top: 4px; }
 
+/* ── Action row ───────────────────────────────────────────────────────── */
 .action-row {
   display: flex;
-  gap: var(--spacing-md);
-  justify-content: flex-start;
-  margin-top: var(--spacing-md);
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.btn-export {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 16px;
+  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+  color: var(--color-foreground);
+}
+.btn-icon { width: 15px; height: 15px; flex-shrink: 0; }
+.btn-export:hover { transform: translateY(-1px); box-shadow: 0 2px 4px rgba(0,0,0,0.08); }
+
+.btn-save {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 24px;
+  background: var(--color-primary);
+  border: none;
+  color: #fff;
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 13px;
+  transition: all 0.15s;
+}
+.btn-save:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-save:hover:not(:disabled) { background: #0055aa; box-shadow: 0 2px 4px rgba(0,102,204,0.25); }
+
+/* ── Responsive ───────────────────────────────────────────────────────── */
+@media (max-width: 640px) {
+  .review-container { padding: var(--spacing-md); }
+  .top-nav-inner { padding: 0 var(--spacing-md); }
+  .section-card { padding: 16px; }
+  .info-grid { grid-template-columns: 1fr; }
+  .decision-btns { grid-template-columns: 1fr; }
+  .action-row { flex-direction: column; }
+  .action-row .btn-export, .action-row .btn-save { width: 100%; justify-content: center; }
 }
 </style>

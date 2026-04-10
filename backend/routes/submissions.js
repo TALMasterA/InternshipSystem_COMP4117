@@ -387,7 +387,20 @@ router.get('/submissions', async (req, res) => {
 
 router.get('/submission/:id', async (req, res) => {
   try {
-    const record = await Submission.findById(req.params.id).lean();
+    const param = req.params.id.trim();
+    const mongoose = require('mongoose');
+    let record = null;
+
+    // Try ObjectId first if it looks like one
+    if (mongoose.Types.ObjectId.isValid(param) && String(new mongoose.Types.ObjectId(param)) === param) {
+      record = await Submission.findById(param).lean();
+    }
+
+    // Fallback: search by studentId (case-insensitive)
+    if (!record) {
+      record = await Submission.findOne({ studentId: { $regex: `^${param.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, $options: 'i' } }).sort({ _id: -1 }).lean();
+    }
+
     if (!record) return res.status(404).json({ error: 'Submission not found' });
     res.json({ ...record, id: record._id });
   } catch (err) {

@@ -43,10 +43,69 @@ describe('POReviewDetailsPhase2 Component', () => {
     await router.isReady();
   });
 
+  it('should render HKBU logo in nav bar', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ ...mockSubmission }),
+    });
+
+    const wrapper = mount(POReviewDetailsPhase2, { global: { plugins: [router] } });
+
+    await vi.waitFor(() => {
+      const logo = wrapper.find('.nav-logo');
+      expect(logo.exists()).toBe(true);
+      expect(logo.attributes('src')).toBe('/hkbu-logo.png');
+    });
+  });
+
+  it('should render nav title', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ ...mockSubmission }),
+    });
+
+    const wrapper = mount(POReviewDetailsPhase2, { global: { plugins: [router] } });
+
+    await vi.waitFor(() => {
+      expect(wrapper.find('.nav-title').text()).toBe('Health & Social Well-Being Internship');
+    });
+  });
+
+  it('should render page title with student name and organization', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ ...mockSubmission }),
+    });
+
+    const wrapper = mount(POReviewDetailsPhase2, { global: { plugins: [router] } });
+
+    await vi.waitFor(() => {
+      const title = wrapper.find('.page-title');
+      expect(title.exists()).toBe(true);
+      expect(title.text()).toContain('Review Phase 2');
+      expect(title.text()).toContain('Chan Tai Man');
+      expect(title.text()).toContain('Future Tech');
+    });
+  });
+
+  it('should render status banner with phase 2 status', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ ...mockSubmission }),
+    });
+
+    const wrapper = mount(POReviewDetailsPhase2, { global: { plugins: [router] } });
+
+    await vi.waitFor(() => {
+      expect(wrapper.find('.status-banner-label').text()).toBe('Phase 2 Status');
+      expect(wrapper.find('.status-badge').text()).toBe('Submitted');
+    });
+  });
+
   it('should render loaded phase 2 submission details', async () => {
     globalThis.fetch = vi.fn().mockResolvedValue({
       ok: true,
-      json: async () => mockSubmission,
+      json: async () => ({ ...mockSubmission }),
     });
 
     const wrapper = mount(POReviewDetailsPhase2, { global: { plugins: [router] } });
@@ -62,7 +121,7 @@ describe('POReviewDetailsPhase2 Component', () => {
   it('should render phase 2 download link via API URL helper', async () => {
     globalThis.fetch = vi.fn().mockResolvedValue({
       ok: true,
-      json: async () => mockSubmission,
+      json: async () => ({ ...mockSubmission }),
     });
 
     const wrapper = mount(POReviewDetailsPhase2, { global: { plugins: [router] } });
@@ -75,10 +134,60 @@ describe('POReviewDetailsPhase2 Component', () => {
     });
   });
 
+  it('should render Approve and Reject decision buttons', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ ...mockSubmission }),
+    });
+
+    const wrapper = mount(POReviewDetailsPhase2, { global: { plugins: [router] } });
+
+    await vi.waitFor(() => {
+      const buttons = wrapper.findAll('.btn-decision');
+      expect(buttons.length).toBe(2);
+      expect(buttons[0].text()).toContain('Approve');
+      expect(buttons[1].text()).toContain('Reject');
+    });
+  });
+
+  it('should update decision when Approve button is clicked', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ ...mockSubmission }),
+    });
+
+    const wrapper = mount(POReviewDetailsPhase2, { global: { plugins: [router] } });
+
+    await vi.waitFor(() => {
+      expect(wrapper.findAll('.btn-decision').length).toBe(2);
+    });
+
+    await wrapper.findAll('.btn-decision')[0].trigger('click');
+    expect(wrapper.vm.poDecision).toBe('approved');
+    expect(wrapper.find('.btn-decision-approve').classes()).toContain('btn-decision-selected');
+  });
+
+  it('should update decision when Reject button is clicked', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ ...mockSubmission }),
+    });
+
+    const wrapper = mount(POReviewDetailsPhase2, { global: { plugins: [router] } });
+
+    await vi.waitFor(() => {
+      expect(wrapper.findAll('.btn-decision').length).toBe(2);
+    });
+
+    await wrapper.findAll('.btn-decision')[1].trigger('click');
+    expect(wrapper.vm.poDecision).toBe('rejected');
+    expect(wrapper.find('.btn-decision-reject').classes()).toContain('btn-decision-selected');
+  });
+
   it('should require feedback before rejection', async () => {
     globalThis.fetch = vi.fn().mockResolvedValue({
       ok: true,
-      json: async () => mockSubmission,
+      json: async () => ({ ...mockSubmission }),
     });
 
     const wrapper = mount(POReviewDetailsPhase2, { global: { plugins: [router] } });
@@ -98,7 +207,7 @@ describe('POReviewDetailsPhase2 Component', () => {
     globalThis.fetch = vi.fn()
       .mockResolvedValueOnce({
         ok: true,
-        json: async () => mockSubmission,
+        json: async () => ({ ...mockSubmission }),
       })
       .mockResolvedValueOnce({
         ok: true,
@@ -123,5 +232,31 @@ describe('POReviewDetailsPhase2 Component', () => {
       createApiUrl('/api/submission/phase2-123/phase2-approval'),
       expect.objectContaining({ method: 'POST' }),
     );
+  });
+
+  it('should render loading spinner initially', () => {
+    globalThis.fetch = vi.fn().mockReturnValue(new Promise(() => {}));
+
+    const wrapper = mount(POReviewDetailsPhase2, { global: { plugins: [router] } });
+
+    expect(wrapper.find('.spinner').exists()).toBe(true);
+    expect(wrapper.text()).toContain('Loading submission');
+  });
+
+  it('should render export CSV and PDF buttons with SVG icons', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ ...mockSubmission }),
+    });
+
+    const wrapper = mount(POReviewDetailsPhase2, { global: { plugins: [router] } });
+
+    await vi.waitFor(() => {
+      const exports = wrapper.findAll('.btn-export');
+      expect(exports.length).toBe(2);
+      expect(exports[0].text()).toContain('Export CSV');
+      expect(exports[1].text()).toContain('Export PDF');
+      expect(exports[0].find('svg').exists()).toBe(true);
+    });
   });
 });
