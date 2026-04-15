@@ -81,6 +81,12 @@ AzuriteConfig/
 .serena/
 tmpclaude-*
 
+# VS Code MCP config (contains connection strings)
+.vscode/mcp.json
+
+# Account credentials file (contains plaintext passwords)
+accounts.xlsx
+
 # Local env overrides
 .env.local
 .env.development.local

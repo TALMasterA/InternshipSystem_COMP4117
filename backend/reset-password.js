@@ -4,10 +4,14 @@ const connectDB = require('./config/database.js');
 const User = require('./models/User.js');
 
 async function resetPassword() {
+  const email = process.argv[2];
+  const newPassword = process.argv[3];
+  if (!email || !newPassword) {
+    console.error('Usage: node reset-password.js <email> <newPassword>');
+    process.exit(1);
+  }
+
   await connectDB();
-  
-  const email = 'dpecha3@phpbb.com';
-  const newPassword = 'Test123!';
   const SALT_ROUNDS = 10;
   
   try {

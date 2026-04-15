@@ -19,6 +19,10 @@
 - Screenshot/trace capture on failure
 - Auto-starts dev server
 
+✅ **Chrome DevTools MCP** available in `.vscode/mcp.json`
+- Lets the VS Code agent drive a live Chrome session for manual end-to-end checks
+- Useful for reproducing UI bugs, inspecting console/network issues, and capturing browser evidence outside the Playwright runner
+
 ✅ **Test Files** created in `frontend/src/__tests__/e2e/`:
 - `flows.spec.js` - Core user journeys (login, submit, review, approve)
 - `integration.spec.js` - API integration and error handling
@@ -95,6 +99,11 @@ npm run test:e2e
 ```
 
 Runs tests in: Chromium, Firefox, WebKit
+
+**Option D: Ask the agent to run a browser-driven check via Chrome MCP**
+- Use this when you want the agent to walk the UI, inspect the console/network, or capture screenshots during a manual end-to-end flow.
+- The workspace MCP config now includes `chrome-devtools-mcp`, so the agent can use Chrome DevTools tools directly against the local app.
+- Keep using Playwright for repeatable scripted regression coverage.
 
 ---
 

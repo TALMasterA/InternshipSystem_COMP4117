@@ -3,23 +3,27 @@ import { test, expect } from '@playwright/test';
 /**
  * E2E Test — Core User Flows (37 tests across 8 suites)
  *
- * Credentials are loaded from environment variables so nothing
- * sensitive is hard-coded in source control.
+ * Credentials MUST be supplied via environment variables.
+ * No real passwords are stored in source control.
  *
- * Set the following env vars (or add to .env read by Playwright):
+ * Set the following env vars (or add to a local .env read by Playwright):
  *   TEST_STUDENT_EMAIL / TEST_STUDENT_PASSWORD
  *   TEST_PO_EMAIL      / TEST_PO_PASSWORD
  *   TEST_ADMIN_EMAIL   / TEST_ADMIN_PASSWORD
- *
- * Fallbacks are the accounts from the shared team spreadsheet.
  */
 
-const STUDENT_EMAIL    = process.env.TEST_STUDENT_EMAIL    || 'marcowan829@gmail.com';
-const STUDENT_PASSWORD = process.env.TEST_STUDENT_PASSWORD || 'Marco0829';
-const PO_EMAIL         = process.env.TEST_PO_EMAIL         || 'marcochi777@gmail.com';
-const PO_PASSWORD      = process.env.TEST_PO_PASSWORD      || 'Marco0829';
-const ADMIN_EMAIL      = process.env.TEST_ADMIN_EMAIL      || '23234237@life.hkbu.edu.hk';
-const ADMIN_PASSWORD   = process.env.TEST_ADMIN_PASSWORD   || 'Marco20050829!';
+function requireEnv(name) {
+  const val = process.env[name];
+  if (!val) throw new Error(`Missing required env var: ${name}. See frontend/src/__tests__/e2e/README.md`);
+  return val;
+}
+
+const STUDENT_EMAIL    = requireEnv('TEST_STUDENT_EMAIL');
+const STUDENT_PASSWORD = requireEnv('TEST_STUDENT_PASSWORD');
+const PO_EMAIL         = requireEnv('TEST_PO_EMAIL');
+const PO_PASSWORD      = requireEnv('TEST_PO_PASSWORD');
+const ADMIN_EMAIL      = requireEnv('TEST_ADMIN_EMAIL');
+const ADMIN_PASSWORD   = requireEnv('TEST_ADMIN_PASSWORD');
 
 // ─── Helper ──────────────────────────────────────────────────────────────────
 async function loginAs(page, email, password) {
@@ -326,8 +330,8 @@ test.describe('Navigation Guards', () => {
 // ═════════════════════════════════════════════════════════════════════════════
 
 test.describe('Multiple Student Accounts', () => {
-  const STUDENT2_EMAIL    = process.env.TEST_STUDENT2_EMAIL    || '22233156@life.hkbu.edu.hk';
-  const STUDENT2_PASSWORD = process.env.TEST_STUDENT2_PASSWORD || '22233156';
+  const STUDENT2_EMAIL    = requireEnv('TEST_STUDENT2_EMAIL');
+  const STUDENT2_PASSWORD = requireEnv('TEST_STUDENT2_PASSWORD');
 
   test('should login as second student account', async ({ page }) => {
     await loginAs(page, STUDENT2_EMAIL, STUDENT2_PASSWORD);
