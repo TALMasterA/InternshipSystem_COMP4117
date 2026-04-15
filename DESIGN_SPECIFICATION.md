@@ -92,11 +92,13 @@ The app redirects automatically to the login page.
 
 ### Test Accounts (Development Stage)
 
-| Role | Email | Password | Landing Page after Login |
-|------|-------|----------|--------------------------|
-| Student | `student@internship.com` (or any student account) | `Student@1234` | `/student-dashboard` |
-| Programme Officer | `teacher@internship.com` (or any po account) | `Teacher@1234` | `/po-dashboard` |
-| Admin | `admin@internship.com` (or any admin account) | `Admin@1234` | `/admin` |
+Test credentials are managed in the **team-shared spreadsheet** and are **not** committed to the repository.
+
+| Role | Env Variable Prefix | Landing Page after Login |
+|------|---------------------|--------------------------|
+| Student | `TEST_STUDENT_*` | `/student-dashboard` |
+| Programme Officer | `TEST_PO_*` | `/po-dashboard` |
+| Admin | `TEST_ADMIN_*` | `/admin` |
 
 All user accounts are assigned a unique 8-digit `userId` in `Phase1FormDB.users` (applies to student, PO, and admin roles).
 When creating users from the Admin panel, admins can provide an 8-digit `userId`; if left blank, the backend assigns one automatically.

@@ -417,11 +417,8 @@ Create script to populate missing fields in historical submission records.
 - **Template Files:** Repository root (served by backend)
 
 ### Test Accounts
-| Role | Email | Password |
-|------|-------|----------|
-| Student | `student@internship.com` | `Student@1234` |
-| PO | `teacher@internship.com` | `Teacher@1234` |
-| Admin | `admin@internship.com` | `Admin@1234` |
+Test credentials are managed in the **team-shared spreadsheet** and are **not** committed to the repository.  
+E2E tests load credentials from env vars (`TEST_STUDENT_EMAIL`, `TEST_PO_EMAIL`, `TEST_ADMIN_EMAIL`, etc.).
 
 ---
 

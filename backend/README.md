@@ -62,7 +62,7 @@ backend/
 │   ├── Submission.js      # Internship application schema (Phase 1)
 │   └── Contract.js        # Signed contract schema (Phase 2)
 ├── routes/
-│   ├── auth.js            # POST /api/login  — seeds default users on first run
+│   ├── auth.js            # POST /api/login  — authentication & password migration
 │   ├── submissions.js     # Submission CRUD, approval, CSV/PDF download
 │   ├── contracts.js       # Phase 2 contract upload & listing
 │   ├── exports.js         # Bulk PDF / CSV export

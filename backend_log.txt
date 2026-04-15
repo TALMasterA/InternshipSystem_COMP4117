@@ -1,0 +1,22 @@
+[dotenv@17.3.1] injecting env (0) from .env -- tip: 🤖 agentic secret storage: https://dotenvx.com/as2
+[azure-blob] WARNING: Azure Storage NOT configured.
+[azure-blob] Checked keys: AZURE_STORAGE_CONNECTION_STRING, CUSTOMCONNSTR_AZURE_STORAGE_CONNECTION_STRING, AZURE_STORAGE_CONN_STRING, AZURE_STORAGE_CONNECTIONSTRING, AzureWebJobsStorage
+[azure-blob] File uploads will fail until AZURE_STORAGE_CONNECTION_STRING is set.
+c:\Users\f2233156\InternshipSystem_COMP4117\backend\config\database.js:14
+    throw new Error(
+          ^
+
+Error: [db] MONGODB_URI is not set.
+     Create backend/.env with: MONGODB_URI=mongodb://.../Phase1FormDB?...
+    at connectDB (c:\Users\f2233156\InternshipSystem_COMP4117\backend\config\database.js:14:11)
+    at main (c:\Users\f2233156\InternshipSystem_COMP4117\backend\server.js:158:9)
+    at Object.<anonymous> (c:\Users\f2233156\InternshipSystem_COMP4117\backend\server.js:162:1)
+    at Module._compile (node:internal/modules/cjs/loader:1730:14)
+    at Object..js (node:internal/modules/cjs/loader:1895:10)
+    at Module.load (node:internal/modules/cjs/loader:1465:32)
+    at Function._load (node:internal/modules/cjs/loader:1282:12)
+    at TracingChannel.traceSync (node:diagnostics_channel:322:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:235:24)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+
+Node.js v22.17.0
