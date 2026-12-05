@@ -1,6 +1,31 @@
 # COMP4117 / HSWB3005 Internship System
 
-A full-stack internship application management system built with Vue.js 3 (frontend) and Express.js + MongoDB (backend).
+A full-stack web app that runs the summer-internship approval process for the HSWB3005 programme at Hong Kong Baptist University (HKBU). Built with Vue.js 3 (frontend) and Express.js + MongoDB (backend), deployed on Azure.
+
+It was built as a **group project** for the COMP4117 course (Spring 2026). Several team members committed to this repository, so the work here is the team's, not one person's.
+
+> **Status: finished, archived.** The course ended in April 2026. The last commit (15 Apr 2026) passed the end-to-end test run. See [Current status](#-current-status) for what works and the known problems.
+
+---
+
+## 🎯 What It Does
+
+The system replaces a paper-and-email process with two online phases:
+
+| Phase | Student does | Programme Office (PO) / Admin does |
+|-------|--------------|-------------------------------------|
+| **Phase 1 — Pre-internship approval** | Fills in the internship information form (questions Q1–Q13 from the HSWB3005 template) and uploads a supporting document | Reviews the submission, approves or rejects it with a note, downloads it as PDF/CSV |
+| **Phase 2 — Final agreement** | Downloads the agreement template, signs it, uploads the signed PDF | Reviews the agreement, approves or rejects it |
+
+There are three roles:
+
+- **Student** — submits forms and sees their own status on a dashboard.
+- **PO (Programme Office)** — review queues for Phase 1 and Phase 2, filters by academic year, bulk PDF (ZIP) and CSV export.
+- **Admin** — everything a PO can do, plus user management, editing any record, Excel import of students, and sending emails.
+
+Uploaded files go to Azure Blob Storage. Form data goes to Azure Cosmos DB (MongoDB API). Email notifications use Azure Communication Services, or SMTP as a fallback.
+
+The flow diagram is in [`4117systemflow.jpeg`](4117systemflow.jpeg).
 
 ---
 
@@ -63,9 +88,11 @@ InternshipSystem_COMP4117/
 │   │   └── required-submission-content.md
 │   └── reports/
 │       ├── e2e-checklist-evidence.md
-│       └── teammate-issue-brief-2026-03-25.md
+│       └── Team-Todo-List.md        # Known bugs and open tasks (Mar 2026)
 ├── .github/workflows/               # GitHub Actions (Azure deployment)
 ├── DEPLOYMENT.md                    # Deployment guide
+├── DESIGN_SPECIFICATION.md          # Screens, roles, workflow states
+├── AGENTS.md                        # Rules for AI coding agents (CLAUDE.md points here)
 └── README.md                        # This file
 ```
 
@@ -215,11 +242,27 @@ cd ../frontend && npm install
 cd backend && node server.js
 cd frontend && npm run dev
 
-# 5. Commit changes
+# 5. Commit on a branch and open a pull request
+git checkout -b my-change
 git add .
 git commit -m "describe your changes"
-git push origin main
+git push -u origin my-change
+# Then open a PR into main. Do not push to main directly:
+# a push to main deploys to Azure (see Deployment Architecture).
 ```
+
+---
+
+## 🧪 Testing
+
+| Command | What it runs | Needs |
+|---------|--------------|-------|
+| `cd backend && npm test` | Jest + Supertest route, model and util tests (9 suites) | Downloads a MongoDB binary for `mongodb-memory-server` on first run (needs access to `fastdl.mongodb.org`) |
+| `cd frontend && npm test` | Vitest view, service, store and router tests (17 files) | Nothing extra |
+| `cd frontend && npm run build` | Production build into `frontend/dist/` | Nothing extra |
+| `cd frontend && npm run test:e2e` | Playwright end-to-end flows | Running backend with a real database, and test accounts in `TEST_*` env vars — see [PLAYWRIGHT_SETUP.md](PLAYWRIGHT_SETUP.md) |
+
+GitHub Actions only build and deploy; they do not run the tests. Run them yourself before you merge.
 
 ---
 
@@ -240,10 +283,16 @@ git push origin main
 - [Frontend Guide](frontend/README.md)
 - [Backend Guide](backend/README.md)
 - [Deployment Guide](DEPLOYMENT.md)
+- [Design Specification](DESIGN_SPECIFICATION.md)
+- [Playwright E2E Setup](PLAYWRIGHT_SETUP.md)
+- [Prototype Files](prototypes/README.md)
+- [Rules for AI coding agents](AGENTS.md)
 
 ## 🤖 Copilot Agent Skills
 
 Repository skills are stored under `.github/skills/` and are intended to speed up common development tasks (backend changes, frontend changes, release checks, and documentation sync).
+
+The rules for any AI coding agent (Copilot, Claude, Codex and others) are in [AGENTS.md](AGENTS.md). `CLAUDE.md` and `.github/copilot-instructions.md` point to it.
 
 ---
 
@@ -281,5 +330,30 @@ Repository skills are stored under `.github/skills/` and are intended to speed u
 - `GET /api/export/submissions/zip` — ZIP of individual PDFs (`?year` + `?status` filters)
 - `GET /api/admin/stats` — dashboard stats
 - `POST /api/admin/import-students` — Excel import
-- `POST /api/admin/send-email` — SMTP email dispatch (requires `SMTP_*` env vars)
-- [Prototype Files](prototypes/README.md)
+- `POST /api/admin/send-email` — email dispatch (Azure Communication Services, or SMTP via `SMTP_*` env vars)
+
+---
+
+## 📌 Current Status
+
+_Last updated: 5 December 2026._
+
+**Done (finished for the course, April 2026)**
+- Phase 1 and Phase 2 flows for students, PO and admin, with role-based routes in the frontend.
+- Uploads to Azure Blob Storage, data in Cosmos DB (`Phase1FormDB`), PDF/CSV/ZIP exports, Excel import.
+- Email notifications for submissions and reviews (Azure Communication Services or SMTP).
+- Unified UI design across all pages; Playwright end-to-end flows passed on 15 Apr 2026.
+
+**In progress**
+- Nothing. The repository is archived after the course.
+
+**Next (only if the project is picked up again)**
+- Server-side authentication and role checks (the main gap, see below).
+- The other items in [docs/reports/Team-Todo-List.md](docs/reports/Team-Todo-List.md).
+- Run the tests in CI on pull requests.
+
+**Known problems**
+- **No server-side auth.** Login checks the password, but the API routes do not check who is calling. Role checks happen only in the frontend router (`frontend/src/router.js`), and the session is kept in `sessionStorage`. Anyone who can reach the API can read or change data. This is BUG-001 to BUG-003 in the Team Todo List.
+- Other open items from the Team Todo List (Mar 2026): input validation, CSV export injection, contract ownership checks, rate limiting on bulk email, missing DB indexes. They were found by AI review and not all were confirmed by the team.
+- Backend tests need to download a MongoDB binary, so they fail on machines without internet access to `fastdl.mongodb.org`.
+- The Azure resources may no longer be running, so the live URLs may not work.
