@@ -1,5 +1,7 @@
 # Copilot Instructions for InternshipSystem_COMP4117
 
+> The full rules for all AI agents are in [`AGENTS.md`](../AGENTS.md). This file is a short Copilot summary; if the two differ, `AGENTS.md` wins.
+
 ## Priority
 - Keep backend and frontend behavior backward-compatible unless task explicitly requires change.
 - Preserve role-based access controls: `student`, `po`, `admin`.
